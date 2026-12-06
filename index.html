@@ -1058,32 +1058,64 @@
             </form>
           </div>
 
-          <!-- Card 2: Resumo Rápido -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>Resumo de Encomendas Online</h3>
-                <p class="muted">Encomendas recebidas diretamente do site público.</p>
+          <!-- Coluna Direita: Resumo + Guia de Prompts -->
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <!-- Card 2: Resumo Rápido -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Resumo de Encomendas Online</h3>
+                  <p class="muted">Encomendas recebidas diretamente do site público.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
+              <div class="orders-kpi-grid">
+                <div class="mini-kpi">
+                  <span>Pendentes</span>
+                  <strong id="kpi-orders-pending">0</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Pagas / Em Produção</span>
+                  <strong id="kpi-orders-active">0</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span>Total Recebido</span>
+                  <strong id="kpi-orders-total">0,00 €</strong>
+                </div>
+              </div>
+              <p class="tiny-note" style="margin-top:14px;">
+                Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
+              </p>
             </div>
-            <div class="orders-kpi-grid">
-              <div class="mini-kpi">
-                <span>Pendentes</span>
-                <strong id="kpi-orders-pending">0</strong>
+
+            <!-- Card 3: Prompt Guidance para Fundos do Hero -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Prompt Guidance — Fundos Profissionais (IA)</h3>
+                  <p class="muted">Prompts prontos para melhorar o fundo das fotos de produto (telemóvel → estúdio) ou criar novos fundos para o Hero.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-hero-prompt">📋 Copiar Prompt</button>
               </div>
-              <div class="mini-kpi">
-                <span>Pagas / Em Produção</span>
-                <strong id="kpi-orders-active">0</strong>
+
+              <div class="prompt-presets" id="prompt-presets">
+                <button type="button" class="prompt-pill active" data-prompt-preset="produto_estudio">📸 Foto Produto (Estúdio)</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="produto_natal">🎁 Foto Produto (Natal)</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="natal">🎄 Hero Natal</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="namorados">💌 Hero Namorados</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="primavera">🌸 Hero Dia da Mãe</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="eventos">🌿 Hero Casamentos</button>
+                <button type="button" class="prompt-pill" data-prompt-preset="atelier">✨ Hero Atelier</button>
               </div>
-              <div class="mini-kpi">
-                <span>Total Recebido</span>
-                <strong id="kpi-orders-total">0,00 €</strong>
+
+              <textarea id="hero-prompt-output" class="prompt-textarea" rows="7" readonly></textarea>
+
+              <div class="prompt-tips">
+                <span><strong>Formato:</strong> 16:9 (≥ 2K)</span>
+                <span><strong>Topo:</strong> 55% livre em creme <code>#F7F2EA</code></span>
+                <span><strong>Regra:</strong> Sem texto nem molduras</span>
               </div>
             </div>
-            <p class="tiny-note" style="margin-top:14px;">
-              Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
-            </p>
           </div>
         </div>
 

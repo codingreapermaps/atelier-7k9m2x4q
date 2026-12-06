@@ -2218,6 +2218,53 @@ function initWebOrdersEvents() {
     });
   }
 
+  // Prompt Guidance for Product Photo Background Upgrade + Fine-Art Hero Backgrounds
+  const HERO_PROMPTS = {
+    produto_estudio:
+      "Professional luxury e-commerce product photography retouch. KEEP the exact handmade craft item from the uploaded photo 100% UNCHANGED — preserve its exact shape, stitching, fabric texture, embroidery, ribbon, colors, and proportions without altering or hallucinating details. Replace ONLY the background with a refined minimalist European editorial studio setting: warm cream natural linen cloth and matte travertine stone surface (#F7F2EA), soft diffused morning window daylight from the left casting gentle realistic natural contact shadows beneath the product, shallow depth of field (85mm lens, f/2.8), quiet-luxury boutique aesthetic (Zara Home / Kinfolk magazine style). Ultra-clean, photorealistic, NO text, NO logos, NO clutter, NO artificial plastic reflections.",
+    produto_natal:
+      "Professional luxury Christmas editorial product photography retouch. KEEP the exact handmade craft item from the uploaded photo 100% UNCHANGED — preserve every stitch, fabric texture, ribbon, pearl, and color faithfully. Replace ONLY the background with a warm, high-end European holiday tabletop: soft cream linen surface (#F7F2EA) with a subtle softly-blurred evergreen pine sprig and a hint of warm golden bokeh in the distant background, natural diffused window light, realistic soft shadows grounding the piece, calm luxury editorial palette (cream, deep pine #183127, warm antique gold #B58943). Photorealistic, clean composition with generous breathing room, NO text, NO watermarks, NO tacky glitter.",
+    natal:
+      "Wide 16:9 ultra-sharp fine-art European storybook gouache and delicate ink-stipple illustration for a luxury Portuguese craft brand website hero. The UPPER 58% of the canvas MUST be completely clean, uncluttered warm cotton-paper cream (#F7F2EA) negative space for website typography. Along ONLY the bottom 40%, illustrate rolling snowy hills, a cozy sunlit stone cottage on the bottom-left with warm glowing windows and a decorated pine tree, tiny lanterns along a snow path, and deep pine-green evergreen trees (#183127) rising gently on the bottom-right under a soft warm golden winter sun (#B58943). Subtle crimson (#8B2626) accents, fine paper grain, refined editorial luxury aesthetic. Strictly NO text, NO logos, NO borders, NO watermarks, 4K crisp details.",
+    namorados:
+      "Wide 16:9 ultra-sharp fine-art European editorial gouache and fine ink illustration for a luxury artisanal craft brand hero. The UPPER 58% of the canvas MUST be completely clean, airy warm blush-cream cotton paper (#F9F1EF) negative space for website typography. Along ONLY the bottom 38%, illustrate delicate botanical garden roses, eucalyptus sprigs, hand-stitched linen ribbons, and subtle scattered petals in deep burgundy (#9C2B3D), dusty rose (#C96A78), warm gold (#B58943), and soft sage green. Romantic, poetic, high-end European stationery style with fine cotton paper texture. Strictly NO text, NO logos, NO cheesy clip-art hearts, NO borders, NO watermarks, 4K crisp details.",
+    primavera:
+      "Wide 16:9 ultra-sharp fine-art European botanical gouache and delicate ink-stipple illustration for a luxury Portuguese handmade atelier hero. The UPPER 58% of the canvas MUST be completely clean, calm warm cream cotton paper (#F7F2EA) negative space for website typography. Along ONLY the bottom 38%, illustrate a gentle Portuguese spring meadow with wild olive branches, chamomile, lavender, soft terracotta poppies, and warm sunlit hills in muted sage (#2C4F3E), honey gold (#B58943), dusty rose, and cream. Refined editorial luxury aesthetic, fine paper grain. Strictly NO text, NO logos, NO borders, NO watermarks, 4K crisp details.",
+    eventos:
+      "Wide 16:9 ultra-sharp fine-art European botanical gouache and delicate gold-ink illustration for a luxury wedding and bespoke event favors atelier hero. The UPPER 58% of the canvas MUST be completely clean, serene ivory-cream cotton paper (#F5F4EE) negative space for website typography. Along ONLY the bottom 38%, illustrate airy olive and eucalyptus branches, white wax flowers, delicate silk ribbons, and subtle antique gold accents (#B58943) with deep forest-sage tones (#2C4F3E). Timeless luxury wedding stationery aesthetic, fine paper texture. Strictly NO text, NO logos, NO borders, NO watermarks, 4K crisp details.",
+    atelier:
+      "Wide 16:9 ultra-sharp fine-art European editorial gouache and delicate ink illustration for a bespoke Portuguese tailoring and craft atelier hero. The UPPER 58% of the canvas MUST be completely clean, minimalist warm cream cotton paper (#F5EFE7) negative space for website typography. Along ONLY the bottom 36%, illustrate subtle artistic vignettes of natural linen fabric folds, brass tailor shears, spools of golden silk thread (#B58943), wooden buttons, and soft botanical sprigs in charcoal ink (#181614), warm sand, and deep pine. Quiet-luxury editorial aesthetic, crisp fine paper grain. Strictly NO text, NO logos, NO borders, NO watermarks, 4K crisp details."
+  };
+
+  const promptArea = document.getElementById("hero-prompt-output");
+  const promptBtns = document.querySelectorAll("[data-prompt-preset]");
+  if (promptArea) {
+    promptArea.value = HERO_PROMPTS.produto_estudio;
+    promptBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.promptPreset;
+        if (HERO_PROMPTS[key]) {
+          promptArea.value = HERO_PROMPTS[key];
+          promptBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        }
+      });
+    });
+  }
+
+  const copyPromptBtn = document.getElementById("btn-copy-hero-prompt");
+  if (copyPromptBtn && promptArea) {
+    copyPromptBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(promptArea.value);
+        showToast("Prompt copiado! Cole no seu gerador de imagem.");
+      } catch {
+        promptArea.select();
+        document.execCommand("copy");
+        showToast("Prompt copiado!");
+      }
+    });
+  }
+
   const refreshBtn = document.getElementById("btn-refresh-orders");
   if (refreshBtn) {
     refreshBtn.addEventListener("click", async () => {

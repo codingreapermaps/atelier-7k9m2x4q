@@ -1976,3 +1976,53 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Prompt Guidance Card (Backoffice) */
+.prompt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.prompt-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+  background: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink, #181614);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.prompt-pill.active,
+.prompt-pill:hover {
+  background: #181614;
+  color: #faf4e4;
+  border-color: #181614;
+}
+
+.prompt-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  background: #faf7f2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #2b2622;
+  resize: vertical;
+}
+
+.prompt-tips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--ink-soft, #5f584f);
+}
