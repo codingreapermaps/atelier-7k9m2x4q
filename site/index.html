@@ -254,15 +254,15 @@
     </div>
   </section>
 
-  <!-- ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO -->
+  <!-- COMPACT INTERACTIVE CUSTOMIZER PREVIEW + LINK TO FULL STUDIO -->
   <section class="section swatch-section" id="materiais">
     <div class="customizer-shell reveal">
-      <!-- Left: Detailed Interactive Controls -->
+      <!-- Left: Compact Quick Controls -->
       <div class="customizer-controls">
-        <span class="eyebrow">02 / ESTÚDIO DE PERSONALIZAÇÃO</span>
-        <h2>Desenhe a sua <em>peça</em> ao detalhe</h2>
+        <span class="eyebrow">02 / PERSONALIZAÇÃO RÁPIDA</span>
+        <h2>Experimente a sua <em>peça</em> em segundos</h2>
         <p class="muted" style="margin-bottom:22px;">
-          Escolha o formato, as cores do feltro e do laço, o acabamento, adicione iniciais ou nome e veja o preço atualizado em tempo real.
+          Combine o formato, as cores do tecido, do ponto e do laço. Quer escolher padrões, apliques exclusivos ou bordar nomes? Abra o Estúdio Completo.
         </p>
 
         <!-- 1. Tipo de Peça -->
@@ -289,25 +289,26 @@
           </div>
         </div>
 
-        <!-- 3. Cor do Laço de Cetim -->
+        <!-- 3. Cor do Ponto / Pesponto -->
         <div class="cust-group">
-          <span class="cust-label">3. Cor do Laço de Cetim — <strong id="lbl-ribbon-color">Creme</strong></span>
-          <div class="color-dots" id="cust-ribbon-group">
-            <button type="button" class="cdot active" data-ribbon-hex="#e8dcc9" data-ribbon-name="Creme" style="background:#e8dcc9;" title="Creme"></button>
-            <button type="button" class="cdot" data-ribbon-hex="#b58943" data-ribbon-name="Dourado" style="background:#b58943;" title="Dourado"></button>
-            <button type="button" class="cdot" data-ribbon-hex="#8b2626" data-ribbon-name="Vermelho" style="background:#8b2626;" title="Vermelho"></button>
-            <button type="button" class="cdot" data-ribbon-hex="#1f382e" data-ribbon-name="Verde Floresta" style="background:#1f382e;" title="Verde Floresta"></button>
+          <span class="cust-label">3. Cor do Ponto — <strong id="lbl-stitch-color">Ponto Dourado</strong></span>
+          <div class="color-dots" id="cust-stitch-group">
+            <button type="button" class="cdot active" data-stitch-hex="#d4a853" data-stitch-name="Ponto Dourado" style="background:#d4a853;" title="Ponto Dourado"></button>
+            <button type="button" class="cdot" data-stitch-hex="#b82e2e" data-stitch-name="Ponto Vermelho" style="background:#b82e2e;" title="Ponto Vermelho"></button>
+            <button type="button" class="cdot" data-stitch-hex="#fffaf2" data-stitch-name="Ponto Branco" style="background:#fffaf2;" title="Ponto Branco"></button>
+            <button type="button" class="cdot" data-stitch-hex="#1f4a38" data-stitch-name="Ponto Verde" style="background:#1f4a38;" title="Ponto Verde"></button>
           </div>
         </div>
 
-        <!-- 4. Acabamento / Detalhe -->
+        <!-- 4. Cor do Laço de Cetim -->
         <div class="cust-group">
-          <span class="cust-label">4. Acabamento &amp; Detalhe</span>
-          <div class="cust-pills" id="cust-finish-group">
-            <button type="button" class="cpill active" data-cust-finish="pearl">Pérola Central</button>
-            <button type="button" class="cpill" data-cust-finish="goldstitch">Pesponto Dourado</button>
-            <button type="button" class="cpill" data-cust-finish="wood">Aplique Madeira</button>
-            <button type="button" class="cpill" data-cust-finish="minimal">Minimalista</button>
+          <span class="cust-label">4. Cor do Laço de Cetim — <strong id="lbl-ribbon-color">Creme Pérola</strong></span>
+          <div class="color-dots" id="cust-ribbon-group">
+            <button type="button" class="cdot active" data-ribbon-hex="#e8dcc9" data-ribbon-name="Creme Pérola" style="background:#e8dcc9;" title="Creme Pérola"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#b58943" data-ribbon-name="Dourado Champagne" style="background:#b58943;" title="Dourado Champagne"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#8b2626" data-ribbon-name="Vermelho Natal" style="background:#8b2626;" title="Vermelho Natal"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#1f382e" data-ribbon-name="Verde Floresta" style="background:#1f382e;" title="Verde Floresta"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#c48a8e" data-ribbon-name="Rosa Antigo" style="background:#c48a8e;" title="Rosa Antigo"></button>
           </div>
         </div>
 
@@ -323,24 +324,17 @@
           </select>
         </div>
 
-        <!-- 6. Construtor Visual de Nomes / Iniciais (Chips individuais!) -->
-        <div class="cust-group">
-          <div class="cust-label-row">
-            <span class="cust-label" style="margin:0;">6. Nomes / Iniciais (+1,50 €/peça)</span>
-            <span class="names-counter" id="names-counter">0 / 4 peças</span>
+        <!-- Editorial Upgrade Banner to Dedicated Full Studio Page -->
+        <div class="studio-upgrade-card">
+          <div>
+            <strong>Quer personalizar ainda mais ao detalhe?</strong>
+            <p>Padrões (xadrez, riscas, floral), 6 apliques exclusivos, mais cores de laço e ponto, e nomes individuais por peça.</p>
           </div>
-          <div class="name-input-row">
-            <input type="text" id="cust-text" maxlength="16" placeholder="Escreve um nome e carrega Enter ou +" />
-            <button type="button" class="btn-add-name" id="btn-add-name">+ Adicionar</button>
-          </div>
-          <div class="name-chips" id="name-chips"></div>
-          <span class="tiny-hint" id="names-hint">Toque num nome adicionado para o pré-visualizar na peça.</span>
+          <a href="personalizar.html" class="btn-studio-deep">
+            <span>Abrir Estúdio Completo</span>
+            <span>→</span>
+          </a>
         </div>
-
-        <label class="cust-checkbox">
-          <input type="checkbox" id="cust-giftbox" checked />
-          <span><strong>Caixa de Presente B&amp;D</strong> (papel de seda + selo dourado + cartão) <em>+2,50 €</em></span>
-        </label>
       </div>
 
       <!-- Right: Live Interactive Visual Stage + Price Summary -->
@@ -350,8 +344,8 @@
           <div class="stage-emblem" id="stage-emblem">
             <svg id="customizer-svg" viewBox="0 0 280 280" width="250" height="250" role="img" aria-label="Pré-visualização da peça personalizada"></svg>
           </div>
-          <h3 id="stage-title">Coração c/ Laço • Pack 4</h3>
-          <p id="stage-summary-line" class="stage-summary-line">Vermelho Natal • Laço Creme • Pérola Central</p>
+          <h3 id="stage-title">Coração c/ Laço • 4 un</h3>
+          <p id="stage-summary-line" class="stage-summary-line">Vermelho Natal • Liso Clássico • Ponto Dourado • Laço Creme Pérola</p>
 
           <div class="stage-price-box">
             <div>
@@ -361,10 +355,11 @@
             <small id="cust-unit-note">Inclui Caixa de Presente B&amp;D</small>
           </div>
 
-          <button class="btn-editorial full" id="btn-order-custom-studio" type="button" data-cursor="PEDIR">
-            <span>Pedir esta Criação via WhatsApp</span>
+          <button class="btn-editorial full" id="btn-add-custom-bag" type="button">
+            <span>+ Adicionar à Encomenda</span>
             <span>→</span>
           </button>
+          <a href="personalizar.html" class="stage-more-link">Mais opções: padrões, apliques &amp; nomes →</a>
         </div>
       </div>
     </div>
@@ -414,7 +409,7 @@
           <span>Pedir Orçamento</span>
           <span>→</span>
         </button>
-        <a class="btn-cta-light" href="#materiais">
+        <a class="btn-cta-light" href="personalizar.html">
           <span>Personalizar Peça</span>
           <span>→</span>
         </a>
@@ -431,67 +426,112 @@
       </div>
       <div class="footer-links">
         <a href="#colecao">Coleção</a>
-        <a href="#materiais">Materiais</a>
+        <a href="personalizar.html">Estúdio de Personalização</a>
         <a href="#processo">Atelier</a>
         <a href="#eventos">Eventos</a>
       </div>
-      <p class="footer-copy">© 2026 Bella &amp; Daniel — Protótipo Criativo Multi-Temático</p>
+      <p class="footer-copy">© 2026 Bella &amp; Daniel — Atelier Artesanal</p>
     </div>
   </footer>
 
-  <!-- SLIDE-OUT BESPOKE ORDER DRAWER -->
+  <!-- SMART ORDER BAG & QUICK ORDER DRAWER -->
   <div class="drawer-backdrop hidden" id="order-drawer">
     <aside class="drawer-panel">
       <div class="drawer-head">
         <div>
-          <span class="eyebrow">ENCOMENDA PERSONALIZADA</span>
-          <h3 id="drawer-title">Criar o seu pedido</h3>
+          <span class="eyebrow">ATELIER BELLA &amp; DANIEL</span>
+          <h3 id="drawer-title">A Sua Encomenda</h3>
         </div>
         <button class="drawer-close" id="btn-close-drawer" aria-label="Fechar">✕</button>
       </div>
 
-      <form id="order-form" class="drawer-form">
-        <label>
-          <span>Peça ou Pack</span>
-          <select id="ord-product">
-            <option value="Pack 4 Estrelas de Natal c/ Pérola (15 €)">Pack 4 Estrelas de Natal c/ Pérola — 15 €</option>
-            <option value="Pack 4 Corações com Laço (14 €)">Pack 4 Corações com Laço — 14 €</option>
-            <option value="Pack 4 Peças Personalizadas c/ Nome (20 €)">Pack 4 Peças Personalizadas c/ Nome — 20 €</option>
-            <option value="Coroa Botânica de Porta (25 €)">Coroa Botânica de Porta — 25 €</option>
-            <option value="Porta-Chaves Coração c/ Laço (6 €)">Porta-Chaves Coração c/ Laço — 6 €</option>
-            <option value="Encomenda para Evento (20+ unidades)">Encomenda para Evento (20+ unidades)</option>
-          </select>
-        </label>
+      <div class="drawer-tabs">
+        <button type="button" class="dtab active" id="drawer-tab-bag">
+          O Seu Saco <span class="dtab-count" id="drawer-tab-bag-count">0</span>
+        </button>
+        <button type="button" class="dtab" id="drawer-tab-quick">Encomenda Rápida</button>
+      </div>
 
-        <label>
-          <span>Paleta de Cores</span>
-          <select id="ord-palette">
-            <option value="Vermelho Natal & Pérola">Vermelho Natal &amp; Pérola</option>
-            <option value="Verde Pinheiro & Ouro">Verde Pinheiro &amp; Ouro</option>
-            <option value="Linho Cru & Dourado">Linho Cru &amp; Dourado</option>
-            <option value="Preto Atelier & Ouro">Preto Atelier &amp; Ouro</option>
-          </select>
-        </label>
-
-        <label>
-          <span>Personalização / Iniciais (opcional)</span>
-          <input type="text" id="ord-custom" placeholder="Ex: Nomes da família ou iniciais..." />
-        </label>
-
-        <label>
-          <span>O seu nome</span>
-          <input type="text" id="ord-name" placeholder="Como devemos tratá-lo(a)?" required />
-        </label>
-
-        <div class="drawer-summary">
-          <p>Ao clicar abaixo, abrimos uma mensagem pronta com todos os detalhes do seu pedido para confirmar prazos e envio.</p>
+      <!-- TAB 1: SMART BAG -->
+      <div class="drawer-pane" id="drawer-pane-bag">
+        <div class="bag-empty" id="bag-empty-state">
+          <div class="bag-empty-icon">✦</div>
+          <h4>O seu saco está vazio</h4>
+          <p>Crie uma peça única no nosso Estúdio ou adicione rapidamente um pack da coleção.</p>
+          <div class="bag-empty-actions">
+            <a href="personalizar.html" class="btn-editorial full">
+              <span>Abrir Estúdio de Personalização</span>
+              <span>→</span>
+            </a>
+            <button type="button" class="btn-outline-dark full" id="btn-empty-quick">
+              Fazer Encomenda Rápida
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="btn-editorial full">
-          <span>Enviar Pedido via WhatsApp</span>
-          <span>→</span>
-        </button>
-      </form>
+        <div class="bag-items-list" id="bag-items-list"></div>
+
+        <div class="bag-checkout-footer hidden" id="bag-checkout-footer">
+          <div class="bag-total-row">
+            <span>Total Estimado</span>
+            <strong id="bag-total-value">0,00 €</strong>
+          </div>
+          <label class="bag-name-field">
+            <span>O seu nome (opcional)</span>
+            <input type="text" id="bag-customer-name" placeholder="Como devemos tratá-lo(a)?" />
+          </label>
+          <button type="button" class="btn-editorial full" id="btn-bag-whatsapp">
+            <span>Finalizar Encomenda via WhatsApp</span>
+            <span>→</span>
+          </button>
+          <a href="personalizar.html" class="bag-add-more-link">+ Personalizar outra peça no Estúdio →</a>
+        </div>
+      </div>
+
+      <!-- TAB 2: QUICK ORDER -->
+      <div class="drawer-pane hidden" id="drawer-pane-quick">
+        <form id="order-form" class="drawer-form">
+          <label>
+            <span>Peça ou Pack</span>
+            <select id="ord-product">
+              <option value="Pack 4 Estrelas de Natal c/ Pérola (15 €)">Pack 4 Estrelas de Natal c/ Pérola — 15 €</option>
+              <option value="Pack 4 Corações com Laço (14 €)">Pack 4 Corações com Laço — 14 €</option>
+              <option value="Pack 4 Peças Personalizadas c/ Nome (20 €)">Pack 4 Peças Personalizadas c/ Nome — 20 €</option>
+              <option value="Coroa Botânica de Porta (25 €)">Coroa Botânica de Porta — 25 €</option>
+              <option value="Porta-Chaves Coração c/ Laço (6 €)">Porta-Chaves Coração c/ Laço — 6 €</option>
+              <option value="Encomenda para Evento (20+ unidades)">Encomenda para Evento (20+ unidades)</option>
+            </select>
+          </label>
+
+          <div class="quick-color-block">
+            <span class="quick-lbl">Cor Principal — <strong id="quick-color-label">Vermelho Natal</strong></span>
+            <div class="color-dots">
+              <button type="button" class="cdot active" data-quick-hex="#8b2626" data-quick-name="Vermelho Natal" style="background:#8b2626;"></button>
+              <button type="button" class="cdot" data-quick-hex="#183127" data-quick-name="Verde Pinheiro" style="background:#183127;"></button>
+              <button type="button" class="cdot" data-quick-hex="#d8c3a5" data-quick-name="Linho Cru" style="background:#d8c3a5;"></button>
+              <button type="button" class="cdot" data-quick-hex="#f3eee6" data-quick-name="Branco Neve" style="background:#f3eee6;"></button>
+              <button type="button" class="cdot" data-quick-hex="#23211e" data-quick-name="Preto Atelier" style="background:#23211e;"></button>
+            </div>
+          </div>
+
+          <label>
+            <span>Nomes / Iniciais ou notas (opcional)</span>
+            <input type="text" id="ord-custom" placeholder="Ex: Maria, João, Sofia..." />
+          </label>
+
+          <div class="quick-price-row">
+            <span>Estimativa</span>
+            <strong id="quick-price-preview">15,00 €</strong>
+          </div>
+
+          <button type="submit" class="btn-editorial full">
+            <span>+ Adicionar ao Saco de Encomenda</span>
+            <span>→</span>
+          </button>
+
+          <a href="personalizar.html" class="bag-add-more-link">Prefere escolher padrões, ponto &amp; apliques? Abrir Estúdio →</a>
+        </form>
+      </div>
     </aside>
   </div>
 

@@ -524,29 +524,100 @@ function renderCollection(filter = "all") {
 }
 
 // ============================================================
-// ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO
+// ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO + SMART BAG
 // ============================================================
+const BAG_STORAGE_KEY = "bd_atelier_bag_v1";
+
+function formatEur(val) {
+  return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(val || 0);
+}
+
+function loadOrderBag() {
+  try {
+    const raw = localStorage.getItem(BAG_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+let orderBag = loadOrderBag();
+
+function saveOrderBag() {
+  try {
+    localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(orderBag));
+  } catch {
+    // ignore storage quota errors
+  }
+  updateHeaderBagBadge();
+  renderBagDrawer();
+}
+
+function updateHeaderBagBadge() {
+  const btn = document.getElementById("btn-header-order");
+  if (!btn) return;
+  const count = orderBag.length;
+  btn.innerHTML = count > 0 ? `Encomendar <span class="order-badge">${count}</span>` : "Encomendar";
+}
+
+function addToOrderBag(item) {
+  orderBag.push({ id: Date.now() + Math.random(), ...item });
+  saveOrderBag();
+}
+
+function removeFromOrderBag(idx) {
+  orderBag.splice(idx, 1);
+  saveOrderBag();
+}
+
 const customState = {
   shape: "heart",
   shapeLabel: "Coração c/ Laço",
   baseHex: "#8b2626",
   baseName: "Vermelho Natal",
+  pattern: "solid",
+  patternName: "Liso Clássico",
+  stitchHex: "#d4a853",
+  stitchName: "Ponto Dourado",
   ribbonHex: "#e8dcc9",
-  ribbonName: "Creme",
+  ribbonName: "Creme Pérola",
   finish: "pearl",
-  finishLabel: "Pérola Central",
+  finishLabel: "Pérola Natural",
   names: [],
   activeNameIdx: 0,
   qty: 4,
-  giftbox: true
+  giftbox: true,
+  note: ""
 };
 
 const SHAPE_BASE_PRICES = {
   heart: 3.5,
   star: 3.75,
   keychain: 5.5,
-  wreath: 22
+  wreath: 22,
+  stocking: 12
 };
+
+function calculateCustomPrice() {
+  const { shape, qty, names, giftbox } = customState;
+  const baseUnit = SHAPE_BASE_PRICES[shape] || 4;
+  const personalizedCount = Math.min(qty, names.length);
+  let subtotal = baseUnit * qty + personalizedCount * 1.5;
+  let discountNote = "";
+  if (qty >= 40) {
+    subtotal *= 0.8;
+    discountNote = "Desconto evento −20%";
+  } else if (qty >= 20) {
+    subtotal *= 0.85;
+    discountNote = "Desconto evento −15%";
+  } else if (qty >= 10) {
+    subtotal *= 0.9;
+    discountNote = "Desconto pack −10%";
+  }
+  const boxExtra = giftbox ? 2.5 : 0;
+  return { total: subtotal + boxExtra, discountNote };
+}
 
 function renderNameChips() {
   const wrap = document.getElementById("name-chips");
@@ -554,7 +625,7 @@ function renderNameChips() {
   const hint = document.getElementById("names-hint");
   if (!wrap) return;
 
-  counter.textContent = `${customState.names.length} / ${customState.qty} peças`;
+  if (counter) counter.textContent = `${customState.names.length} / ${customState.qty} peças`;
   if (!customState.names.length) {
     wrap.innerHTML = "";
     if (hint) hint.textContent = "Opcional: adicione 1 nome por cada peça que quiser personalizar.";
@@ -573,16 +644,55 @@ function renderNameChips() {
     .join("");
 }
 
+function buildPatternDefs(pattern, isLightBase) {
+  const ink = isLightBase ? "rgba(24,22,20,0.14)" : "rgba(255,250,242,0.22)";
+  const accent = isLightBase ? "rgba(139,38,38,0.18)" : "rgba(212,168,83,0.28)";
+  if (pattern === "tartan") {
+    return `
+      <pattern id="fabric-pattern" width="28" height="28" patternUnits="userSpaceOnUse">
+        <rect width="28" height="6" y="4" fill="${ink}" />
+        <rect width="6" height="28" x="4" fill="${ink}" />
+        <line x1="0" y1="20" x2="28" y2="20" stroke="${accent}" stroke-width="1.5" />
+        <line x1="20" y1="0" x2="20" y2="28" stroke="${accent}" stroke-width="1.5" />
+      </pattern>`;
+  }
+  if (pattern === "stripes") {
+    return `
+      <pattern id="fabric-pattern" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+        <line x1="0" y1="0" x2="0" y2="14" stroke="${ink}" stroke-width="3.2" />
+        <line x1="7" y1="0" x2="7" y2="14" stroke="${accent}" stroke-width="1" />
+      </pattern>`;
+  }
+  if (pattern === "stars") {
+    return `
+      <pattern id="fabric-pattern" width="26" height="26" patternUnits="userSpaceOnUse">
+        <circle cx="6" cy="7" r="1.4" fill="${accent}" />
+        <path d="M19 14 L20.2 17 L23 18 L20.2 19 L19 22 L17.8 19 L15 18 L17.8 17 Z" fill="${ink}" />
+      </pattern>`;
+  }
+  if (pattern === "botanical") {
+    return `
+      <pattern id="fabric-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M6 22 Q12 12 20 8 M12 15 Q9 10 13 7 M14 14 Q19 14 21 18" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" />
+        <circle cx="23" cy="23" r="1.6" fill="${accent}" />
+      </pattern>`;
+  }
+  return "";
+}
+
 function renderCustomizer() {
   const svg = document.getElementById("customizer-svg");
   if (!svg) return;
 
-  const { shape, baseHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
-  const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5";
-  const stitchStroke = finish === "goldstitch" ? "#d4a853" : isLightBase ? "#8f7d69" : "#fffaf2";
+  const { shape, baseHex, pattern, stitchHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
+  const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5" || baseHex === "#efe4d2";
+  const hasStitch = stitchHex !== "none";
+  const stitchStroke = hasStitch ? stitchHex : "transparent";
   const textFill = isLightBase ? "#1d2c3a" : "#fffaf2";
   const activeRaw = names.length ? names[Math.min(activeNameIdx, names.length - 1)] : "";
   const safeText = activeRaw.replace(/[<>&"]/g, "").slice(0, 16);
+  const patternDef = buildPatternDefs(pattern, isLightBase);
+  const hasPattern = pattern !== "solid";
 
   const defs = `
     <defs>
@@ -593,62 +703,79 @@ function renderCustomizer() {
         <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
         <stop offset="100%" stop-color="#000000" stop-opacity="0.14"/>
       </radialGradient>
+      ${patternDef}
     </defs>
   `;
 
   let shapeSvg = "";
   if (shape === "heart") {
+    const heartPath = "M140 242 C140 242 44 180 44 114 C44 76 72 52 104 52 C123 52 134 62 140 74 C146 62 157 52 176 52 C208 52 236 76 236 114 C236 180 140 242 140 242 Z";
     shapeSvg = `
       <line x1="140" y1="6" x2="140" y2="70" stroke="#b58943" stroke-width="2" />
       <g filter="url(#piece-shadow)">
-        <path d="M140 242 C140 242 44 180 44 114 C44 76 72 52 104 52 C123 52 134 62 140 74 C146 62 157 52 176 52 C208 52 236 76 236 114 C236 180 140 242 140 242 Z" fill="${baseHex}" />
-        <path d="M140 242 C140 242 44 180 44 114 C44 76 72 52 104 52 C123 52 134 62 140 74 C146 62 157 52 176 52 C208 52 236 76 236 114 C236 180 140 242 140 242 Z" fill="url(#felt-sheen)" />
-        <path d="M140 230 C140 230 55 174 55 116 C55 85 78 64 106 64 C122 64 134 73 140 84 C146 73 158 64 174 64 C202 64 225 85 225 116 C225 174 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.8 : 1.7}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="6 5"'} />
-        <!-- Flowing satin ribbon bow + tails -->
-        <path d="M138 78 C126 100, 118 118, 114 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.92" />
-        <path d="M142 78 C154 100, 162 118, 166 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.92" />
+        <path d="${heartPath}" fill="${baseHex}" />
+        ${hasPattern ? `<path d="${heartPath}" fill="url(#fabric-pattern)" />` : ""}
+        <path d="${heartPath}" fill="url(#felt-sheen)" />
+        <path d="M140 230 C140 230 55 174 55 116 C55 85 78 64 106 64 C122 64 134 73 140 84 C146 73 158 64 174 64 C202 64 225 85 225 116 C225 174 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.4" stroke-dasharray="6 5" ${hasStitch ? "" : 'opacity="0"'} />
+        <path d="M138 78 C126 100, 118 118, 114 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.94" />
+        <path d="M142 78 C154 100, 162 118, 166 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.94" />
         <path d="M140 76 C112 54, 82 64, 94 84 C104 98, 128 86, 140 79 Z" fill="${ribbonHex}" />
         <path d="M140 76 C168 54, 198 64, 186 84 C176 98, 152 86, 140 79 Z" fill="${ribbonHex}" />
       </g>
     `;
   } else if (shape === "star") {
+    const starPts = "140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114";
     shapeSvg = `
       <line x1="140" y1="4" x2="140" y2="50" stroke="#b58943" stroke-width="2" />
       <g filter="url(#piece-shadow)">
-        <polygon points="140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114" fill="${baseHex}" />
-        <polygon points="140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114" fill="url(#felt-sheen)" />
-        <polygon points="140,58 163,118 228,121 178,162 196,224 140,187 84,224 102,162 52,121 117,118" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.8 : 1.7}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="6 5"'} />
+        <polygon points="${starPts}" fill="${baseHex}" />
+        ${hasPattern ? `<polygon points="${starPts}" fill="url(#fabric-pattern)" />` : ""}
+        <polygon points="${starPts}" fill="url(#felt-sheen)" />
+        <polygon points="140,58 163,118 228,121 178,162 196,224 140,187 84,224 102,162 52,121 117,118" fill="none" stroke="${stitchStroke}" stroke-width="2.4" stroke-dasharray="6 5" ${hasStitch ? "" : 'opacity="0"'} />
         <path d="M140 50 C115 32, 90 42, 102 58 C110 70, 128 60, 140 54 Z" fill="${ribbonHex}" />
         <path d="M140 50 C165 32, 190 42, 178 58 C170 70, 152 60, 140 54 Z" fill="${ribbonHex}" />
       </g>
     `;
   } else if (shape === "keychain") {
+    const keyPath = "M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z";
     shapeSvg = `
       <g filter="url(#piece-shadow)">
         <circle cx="140" cy="38" r="22" fill="none" stroke="#c79b4b" stroke-width="5.5" />
         <line x1="140" y1="60" x2="140" y2="88" stroke="#c79b4b" stroke-width="4.5" />
-        <path d="M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z" fill="${baseHex}" />
-        <path d="M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z" fill="url(#felt-sheen)" />
-        <path d="M140 230 C140 230 76 188 76 145 C76 121 94 104 114 104 C126 104 135 111 140 120 C145 111 154 104 166 104 C186 104 204 121 204 145 C204 188 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.6 : 1.6}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="5 4"'} />
+        <path d="${keyPath}" fill="${baseHex}" />
+        ${hasPattern ? `<path d="${keyPath}" fill="url(#fabric-pattern)" />` : ""}
+        <path d="${keyPath}" fill="url(#felt-sheen)" />
+        <path d="M140 230 C140 230 76 188 76 145 C76 121 94 104 114 104 C126 104 135 111 140 120 C145 111 154 104 166 104 C186 104 204 121 204 145 C204 188 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.2" stroke-dasharray="5 4" ${hasStitch ? "" : 'opacity="0"'} />
         <path d="M140 104 C120 88, 100 96, 109 111 C116 121, 131 112, 140 107 Z" fill="${ribbonHex}" />
         <path d="M140 104 C160 88, 180 96, 171 111 C164 121, 149 112, 140 107 Z" fill="${ribbonHex}" />
       </g>
     `;
+  } else if (shape === "stocking") {
+    const sockPath = "M104 72 L182 72 L182 178 C182 214 156 238 114 238 C80 238 66 218 68 194 C70 174 88 164 104 160 Z";
+    shapeSvg = `
+      <path d="M174 52 C192 42, 198 60, 182 72" fill="none" stroke="#b58943" stroke-width="3.2" stroke-linecap="round" />
+      <g filter="url(#piece-shadow)">
+        <path d="${sockPath}" fill="${baseHex}" />
+        ${hasPattern ? `<path d="${sockPath}" fill="url(#fabric-pattern)" />` : ""}
+        <path d="${sockPath}" fill="url(#felt-sheen)" />
+        <path d="M112 84 L174 84 L174 178 C174 208 152 228 115 228 C88 228 77 212 79 194 C81 178 96 170 112 167 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.2" stroke-dasharray="5 4" ${hasStitch ? "" : 'opacity="0"'} />
+        <!-- Soft cream cuff -->
+        <rect x="96" y="54" width="94" height="36" rx="10" fill="#f5ede1" stroke="${stitchStroke}" stroke-width="1.6" />
+        <!-- Satin bow on cuff -->
+        <path d="M168 92 C152 76, 134 84, 142 96 C149 105, 161 98, 168 94 Z" fill="${ribbonHex}" />
+        <path d="M168 92 C184 76, 202 84, 194 96 C187 105, 175 98, 168 94 Z" fill="${ribbonHex}" />
+      </g>
+    `;
   } else {
-    // REALISTIC LAYERED BOTANICAL WREATH using our fine-art transparent holly/pine artwork!
     shapeSvg = `
       <g filter="url(#piece-shadow)">
-        <!-- Woven natural base ring -->
         <circle cx="140" cy="140" r="88" fill="none" stroke="${baseHex}" stroke-width="20" opacity="0.88" />
-        <circle cx="140" cy="140" r="88" fill="none" stroke="#183127" stroke-width="14" stroke-dasharray="14 6" opacity="0.5" />
-        <!-- 4 Real painted botanical holly/pine sprays arranged seamlessly around the wreath -->
+        <circle cx="140" cy="140" r="88" fill="none" stroke="${hasStitch ? stitchStroke : "#183127"}" stroke-width="4" stroke-dasharray="10 7" opacity="0.72" />
         <image href="assets/layer-holly.png" x="12" y="10" width="132" height="118" transform="rotate(-24 78 69)" />
         <image href="assets/layer-holly.png" x="136" y="10" width="132" height="118" transform="rotate(62 202 69)" />
         <image href="assets/layer-holly.png" x="136" y="142" width="132" height="118" transform="rotate(155 202 201)" />
         <image href="assets/layer-holly.png" x="12" y="142" width="132" height="118" transform="rotate(-118 78 201)" />
-        <!-- Center wooden/linen custom name plaque when personalized -->
         ${safeText ? `<rect x="74" y="122" width="132" height="36" rx="18" fill="#faf4e4" stroke="#b58943" stroke-width="1.6" />` : ""}
-        <!-- Satin ribbon bow at bottom -->
         <path d="M138 226 C126 248, 118 262, 114 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
         <path d="M142 226 C154 248, 162 262, 166 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
         <path d="M140 222 C108 198, 78 210, 92 230 C102 244, 126 232, 140 225 Z" fill="${ribbonHex}" />
@@ -657,51 +784,102 @@ function renderCustomizer() {
     `;
   }
 
+  // Live Appliqué / Center Detail
+  const bowX = shape === "stocking" ? 168 : 140;
+  const bowY = shape === "wreath" ? 224 : shape === "star" ? 53 : shape === "keychain" ? 106 : shape === "stocking" ? 94 : 78;
   let finishSvg = "";
   if (finish === "pearl") {
-    const py = shape === "wreath" ? 224 : shape === "star" ? 53 : shape === "keychain" ? 106 : 78;
-    finishSvg = `<circle cx="140" cy="${py}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
+    finishSvg = `<circle cx="${bowX}" cy="${bowY}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
   } else if (finish === "wood") {
-    const wy = shape === "wreath" ? 44 : 136;
-    finishSvg = `<polygon points="140,${wy - 14} 144,${wy - 4} 155,${wy - 4} 146,${wy + 3} 149,${wy + 13} 140,${wy + 7} 131,${wy + 13} 134,${wy + 3} 125,${wy - 4} 136,${wy - 4}" fill="#d8b589" stroke="#8a673e" stroke-width="1.2" />`;
+    finishSvg = `
+      <g transform="translate(${bowX}, ${bowY})">
+        <circle cx="0" cy="0" r="9.5" fill="#cfa678" stroke="#8a6239" stroke-width="1.6" />
+        <circle cx="-2.8" cy="-2.2" r="1.2" fill="#6f4c2a" />
+        <circle cx="2.8" cy="-2.2" r="1.2" fill="#6f4c2a" />
+        <circle cx="-2.8" cy="2.6" r="1.2" fill="#6f4c2a" />
+        <circle cx="2.8" cy="2.6" r="1.2" fill="#6f4c2a" />
+      </g>`;
+  } else if (finish === "bell") {
+    finishSvg = `
+      <g transform="translate(${bowX}, ${bowY + 4})">
+        <circle cx="0" cy="4" r="8.5" fill="#d4a853" stroke="#8c6825" stroke-width="1.4" />
+        <path d="M-5 5 L5 5" stroke="#6f4c12" stroke-width="1.4" stroke-linecap="round" />
+        <circle cx="0" cy="5" r="2.2" fill="#6f4c12" />
+      </g>`;
+  } else if (finish === "holly") {
+    finishSvg = `
+      <g transform="translate(${bowX}, ${bowY})">
+        <path d="M0 0 C-10 -8, -18 -2, -16 6 C-10 4, -5 6, 0 0 Z" fill="#1f4a38" />
+        <path d="M0 0 C10 -8, 18 -2, 16 6 C10 4, 5 6, 0 0 Z" fill="#275c46" />
+        <circle cx="-3" cy="2" r="3" fill="#a82020" />
+        <circle cx="3" cy="2" r="3" fill="#a82020" />
+        <circle cx="0" cy="-2" r="3" fill="#c22929" />
+      </g>`;
+  } else if (finish === "goldstar") {
+    finishSvg = `
+      <g transform="translate(${bowX}, ${bowY})">
+        <polygon points="0,-11 3,-3 11,-3 5,2 7,10 0,5 -7,10 -5,2 -11,-3 -3,-3" fill="#e0b865" stroke="#9b7328" stroke-width="1.1" />
+      </g>`;
   }
 
-  const textY = shape === "wreath" ? 146 : shape === "keychain" ? 174 : 160;
+  const textX = shape === "stocking" ? 143 : 140;
+  const textY = shape === "wreath" ? 146 : shape === "keychain" ? 174 : shape === "stocking" ? 78 : 160;
+  const textColor = shape === "wreath" || shape === "stocking" ? "#1d2c3a" : textFill;
   const textSvg = safeText
-    ? `<text x="140" y="${textY}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="22" font-weight="600" fill="${shape === "wreath" ? "#1d2c3a" : textFill}">${safeText}</text>`
+    ? `<text x="${textX}" y="${textY}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="${shape === "stocking" ? 18 : 22}" font-weight="600" fill="${textColor}">${safeText}</text>`
     : "";
 
   svg.innerHTML = defs + shapeSvg + finishSvg + textSvg;
 
-  // Live Price Calculation (charges +1.50 only for each named piece!)
-  const baseUnit = SHAPE_BASE_PRICES[shape] || 4;
-  const personalizedCount = Math.min(qty, names.length);
-  let subtotal = baseUnit * qty + personalizedCount * 1.5;
-  let discountNote = "";
-  if (qty >= 40) {
-    subtotal *= 0.8;
-    discountNote = "Desconto evento −20%";
-  } else if (qty >= 20) {
-    subtotal *= 0.85;
-    discountNote = "Desconto evento −15%";
-  } else if (qty >= 10) {
-    subtotal *= 0.9;
-    discountNote = "Desconto pack −10%";
-  }
-  const boxExtra = giftbox ? 2.5 : 0;
-  const total = subtotal + boxExtra;
+  const { total, discountNote } = calculateCustomPrice();
 
-  document.getElementById("stage-title").textContent = `${customState.shapeLabel} • ${qty === 1 ? "1 un" : `${qty} un`}`;
-  document.getElementById("stage-summary-line").textContent = `${customState.baseName} • Laço ${customState.ribbonName} • ${customState.finishLabel}${names.length ? ` • ${names.length} nome(s)` : ""}`;
-  document.getElementById("cust-total-price").textContent = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(total);
-  document.getElementById("cust-unit-note").textContent = [
-    discountNote,
-    giftbox ? "Inclui Caixa de Presente B&D" : "Inclui Saco de Atelier"
-  ]
-    .filter(Boolean)
-    .join(" • ");
+  const titleEl = document.getElementById("stage-title");
+  const sumEl = document.getElementById("stage-summary-line");
+  const priceEl = document.getElementById("cust-total-price");
+  const unitEl = document.getElementById("cust-unit-note");
+  const specsEl = document.getElementById("stage-spec-pills");
+
+  if (titleEl) titleEl.textContent = `${customState.shapeLabel} • ${qty === 1 ? "1 un" : `${qty} un`}`;
+  if (sumEl) {
+    sumEl.textContent = `${customState.baseName} • ${customState.patternName} • ${customState.stitchName} • Laço ${customState.ribbonName}`;
+  }
+  if (specsEl) {
+    specsEl.innerHTML = [
+      customState.baseName,
+      customState.patternName,
+      customState.stitchName,
+      `Laço ${customState.ribbonName}`,
+      customState.finishLabel
+    ]
+      .map((s) => `<span>${s}</span>`)
+      .join("");
+  }
+  if (priceEl) priceEl.textContent = formatEur(total);
+  if (unitEl) {
+    unitEl.textContent = [discountNote, giftbox ? "Inclui Caixa de Presente B&D" : "Inclui Saco de Atelier"]
+      .filter(Boolean)
+      .join(" • ");
+  }
 
   renderNameChips();
+}
+
+function buildCustomBagItem() {
+  const { total } = calculateCustomPrice();
+  return {
+    title: customState.shapeLabel,
+    qty: customState.qty,
+    baseName: customState.baseName,
+    baseHex: customState.baseHex,
+    patternName: customState.patternName,
+    stitchName: customState.stitchName,
+    ribbonName: customState.ribbonName,
+    finishLabel: customState.finishLabel,
+    names: [...customState.names],
+    giftbox: customState.giftbox,
+    note: customState.note,
+    total
+  };
 }
 
 function initSwatches() {
@@ -718,8 +896,29 @@ function initSwatches() {
     btn.addEventListener("click", () => {
       customState.baseHex = btn.dataset.baseHex;
       customState.baseName = btn.dataset.baseName;
-      document.getElementById("lbl-base-color").textContent = customState.baseName;
+      const lbl = document.getElementById("lbl-base-color");
+      if (lbl) lbl.textContent = customState.baseName;
       document.querySelectorAll("[data-base-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
+    });
+  });
+
+  document.querySelectorAll("[data-cust-pattern]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      customState.pattern = btn.dataset.custPattern;
+      customState.patternName = btn.textContent.trim();
+      document.querySelectorAll("[data-cust-pattern]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
+    });
+  });
+
+  document.querySelectorAll("[data-stitch-hex]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      customState.stitchHex = btn.dataset.stitchHex;
+      customState.stitchName = btn.dataset.stitchName;
+      const lbl = document.getElementById("lbl-stitch-color");
+      if (lbl) lbl.textContent = customState.stitchName;
+      document.querySelectorAll("[data-stitch-hex]").forEach((b) => b.classList.toggle("active", b === btn));
       renderCustomizer();
     });
   });
@@ -728,7 +927,8 @@ function initSwatches() {
     btn.addEventListener("click", () => {
       customState.ribbonHex = btn.dataset.ribbonHex;
       customState.ribbonName = btn.dataset.ribbonName;
-      document.getElementById("lbl-ribbon-color").textContent = customState.ribbonName;
+      const lbl = document.getElementById("lbl-ribbon-color");
+      if (lbl) lbl.textContent = customState.ribbonName;
       document.querySelectorAll("[data-ribbon-hex]").forEach((b) => b.classList.toggle("active", b === btn));
       renderCustomizer();
     });
@@ -751,7 +951,6 @@ function initSwatches() {
     if (!textInp) return;
     const raw = textInp.value.trim();
     if (!raw) return;
-    // Allow pasting multiple names separated by comma, semicolon, or slash too!
     const parts = raw.split(/[,;/\n]+/).map((s) => s.trim()).filter(Boolean);
     parts.forEach((p) => {
       if (customState.names.length < customState.qty) {
@@ -810,19 +1009,38 @@ function initSwatches() {
     });
   }
 
+  const noteInp = document.getElementById("cust-note");
+  if (noteInp) {
+    noteInp.addEventListener("input", () => {
+      customState.note = noteInp.value.trim();
+    });
+  }
+
+  // Add configured piece directly to Smart Order Bag
+  const addBagBtn = document.getElementById("btn-add-custom-bag");
+  if (addBagBtn) {
+    addBagBtn.addEventListener("click", () => {
+      addToOrderBag(buildCustomBagItem());
+      if (window.openSmartDrawer) window.openSmartDrawer("bag");
+    });
+  }
+
+  // Direct WhatsApp button (optional secondary action)
   const orderCustomBtn = document.getElementById("btn-order-custom-studio");
   if (orderCustomBtn) {
     orderCustomBtn.addEventListener("click", () => {
-      const totalStr = document.getElementById("cust-total-price").textContent;
+      const item = buildCustomBagItem();
       const msg = [
         "Olá Bella & Daniel! Criei esta peça no vosso Estúdio de Personalização:",
-        `• Peça: ${customState.shapeLabel} (${customState.qty} un)`,
-        `• Cor Base: ${customState.baseName}`,
-        `• Laço de Cetim: ${customState.ribbonName}`,
-        `• Acabamento: ${customState.finishLabel}`,
-        customState.names.length ? `• Nomes (${customState.names.length}): ${customState.names.join(" | ")}` : null,
-        `• Embalagem: ${customState.giftbox ? "Caixa de Presente B&D" : "Saco de Atelier"}`,
-        `• Estimativa: ${totalStr}`
+        `• Peça: ${item.title} (${item.qty} un)`,
+        `• Tecido: ${item.baseName} (${item.patternName})`,
+        `• Ponto: ${item.stitchName}`,
+        `• Laço de Cetim: ${item.ribbonName}`,
+        `• Aplique: ${item.finishLabel}`,
+        item.names.length ? `• Nomes (${item.names.length}): ${item.names.join(" | ")}` : null,
+        `• Embalagem: ${item.giftbox ? "Caixa de Presente B&D" : "Saco de Atelier"}`,
+        item.note ? `• Nota: ${item.note}` : null,
+        `• Estimativa: ${formatEur(item.total)}`
       ]
         .filter(Boolean)
         .join("\n");
@@ -833,41 +1051,206 @@ function initSwatches() {
   renderCustomizer();
 }
 
+// ============================================================
+// SMART ORDER BAG DRAWER (SYNCED ACROSS HOME & STUDIO PAGE)
+// ============================================================
+const QUICK_PRICES = {
+  "Pack 4 Estrelas de Natal c/ Pérola (15 €)": 15,
+  "Pack 4 Corações com Laço (14 €)": 14,
+  "Pack 4 Peças Personalizadas c/ Nome (20 €)": 20,
+  "Coroa Botânica de Porta (25 €)": 25,
+  "Porta-Chaves Coração c/ Laço (6 €)": 6,
+  "Encomenda para Evento (20+ unidades)": 0
+};
+
+function renderBagDrawer() {
+  const listEl = document.getElementById("bag-items-list");
+  const emptyEl = document.getElementById("bag-empty-state");
+  const footerEl = document.getElementById("bag-checkout-footer");
+  const totalEl = document.getElementById("bag-total-value");
+  const tabCountEl = document.getElementById("drawer-tab-bag-count");
+
+  if (tabCountEl) tabCountEl.textContent = orderBag.length;
+  if (!listEl) return;
+
+  if (!orderBag.length) {
+    listEl.innerHTML = "";
+    if (emptyEl) emptyEl.classList.remove("hidden");
+    if (footerEl) footerEl.classList.add("hidden");
+    return;
+  }
+
+  if (emptyEl) emptyEl.classList.add("hidden");
+  if (footerEl) footerEl.classList.remove("hidden");
+
+  const grandTotal = orderBag.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
+  if (totalEl) totalEl.textContent = grandTotal > 0 ? formatEur(grandTotal) : "Sob orçamento";
+
+  listEl.innerHTML = orderBag
+    .map(
+      (item, idx) => `
+      <div class="bag-item">
+        <span class="bag-swatch" style="background:${item.baseHex || "#8b2626"};"></span>
+        <div class="bag-item-info">
+          <div class="bag-item-top">
+            <strong>${item.title} <small>(${item.qty} un)</small></strong>
+            <button type="button" class="bag-remove" data-remove-bag="${idx}" aria-label="Remover peça">✕</button>
+          </div>
+          <p class="bag-meta">${[item.baseName, item.patternName, item.stitchName, item.ribbonName ? `Laço ${item.ribbonName}` : null, item.finishLabel].filter(Boolean).join(" • ")}</p>
+          ${item.names && item.names.length ? `<p class="bag-names">Nomes: ${item.names.join(", ")}</p>` : ""}
+          ${item.note ? `<p class="bag-names">Nota: ${item.note}</p>` : ""}
+          <div class="bag-item-bottom">
+            <span>${item.giftbox ? "Caixa Presente B&D" : "Saco de Atelier"}</span>
+            <strong>${item.total > 0 ? formatEur(item.total) : "Sob orçamento"}</strong>
+          </div>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
 function initOrderDrawer() {
   const drawer = document.getElementById("order-drawer");
-  const prodSelect = document.getElementById("ord-product");
-  const palSelect = document.getElementById("ord-palette");
+  if (!drawer) return;
 
-  function openDrawer(pieceOption) {
-    if (pieceOption) prodSelect.value = pieceOption;
-    palSelect.value = activePaletteName;
+  const prodSelect = document.getElementById("ord-product");
+  const quickPriceEl = document.getElementById("quick-price-preview");
+  const tabBagBtn = document.getElementById("drawer-tab-bag");
+  const tabQuickBtn = document.getElementById("drawer-tab-quick");
+  const paneBag = document.getElementById("drawer-pane-bag");
+  const paneQuick = document.getElementById("drawer-pane-quick");
+  let quickColor = { hex: "#8b2626", name: "Vermelho Natal" };
+
+  function switchTab(tab) {
+    const isBag = tab === "bag";
+    if (tabBagBtn) tabBagBtn.classList.toggle("active", isBag);
+    if (tabQuickBtn) tabQuickBtn.classList.toggle("active", !isBag);
+    if (paneBag) paneBag.classList.toggle("hidden", !isBag);
+    if (paneQuick) paneQuick.classList.toggle("hidden", isBag);
+  }
+
+  function openDrawer(tabOrPiece) {
+    if (tabOrPiece === "bag" || tabOrPiece === "quick") {
+      switchTab(tabOrPiece);
+    } else if (typeof tabOrPiece === "string" && tabOrPiece.length > 0 && prodSelect) {
+      prodSelect.value = tabOrPiece;
+      updateQuickPrice();
+      switchTab("quick");
+    } else {
+      switchTab("bag");
+    }
+    renderBagDrawer();
     drawer.classList.remove("hidden");
   }
 
-  document.getElementById("btn-header-order").addEventListener("click", () => openDrawer());
-  document.getElementById("btn-events-order").addEventListener("click", () => openDrawer("Encomenda para Evento (20+ unidades)"));
+  window.openSmartDrawer = openDrawer;
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-order-piece]");
-    if (btn) openDrawer(btn.dataset.orderPiece);
+  function updateQuickPrice() {
+    if (!prodSelect || !quickPriceEl) return;
+    const price = QUICK_PRICES[prodSelect.value] || 0;
+    quickPriceEl.textContent = price > 0 ? formatEur(price) : "Sob orçamento";
+  }
+
+  if (prodSelect) {
+    prodSelect.addEventListener("change", updateQuickPrice);
+    updateQuickPrice();
+  }
+
+  if (tabBagBtn) tabBagBtn.addEventListener("click", () => switchTab("bag"));
+  if (tabQuickBtn) tabQuickBtn.addEventListener("click", () => switchTab("quick"));
+
+  const switchQuickLink = document.getElementById("btn-empty-quick");
+  if (switchQuickLink) switchQuickLink.addEventListener("click", () => switchTab("quick"));
+
+  document.querySelectorAll("[data-quick-hex]").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      quickColor = { hex: dot.dataset.quickHex, name: dot.dataset.quickName };
+      const lbl = document.getElementById("quick-color-label");
+      if (lbl) lbl.textContent = quickColor.name;
+      document.querySelectorAll("[data-quick-hex]").forEach((d) => d.classList.toggle("active", d === dot));
+    });
   });
 
-  document.getElementById("btn-close-drawer").addEventListener("click", () => drawer.classList.add("hidden"));
+  const headerBtn = document.getElementById("btn-header-order");
+  if (headerBtn) headerBtn.addEventListener("click", () => openDrawer("bag"));
+
+  const eventsBtn = document.getElementById("btn-events-order");
+  if (eventsBtn) eventsBtn.addEventListener("click", () => openDrawer("Encomenda para Evento (20+ unidades)"));
+
+  document.addEventListener("click", (e) => {
+    const pieceBtn = e.target.closest("[data-order-piece]");
+    if (pieceBtn) {
+      openDrawer(pieceBtn.dataset.orderPiece);
+      return;
+    }
+    const remBag = e.target.closest("[data-remove-bag]");
+    if (remBag) {
+      removeFromOrderBag(Number(remBag.dataset.removeBag));
+    }
+  });
+
+  const closeBtn = document.getElementById("btn-close-drawer");
+  if (closeBtn) closeBtn.addEventListener("click", () => drawer.classList.add("hidden"));
   drawer.addEventListener("click", (e) => {
     if (e.target === drawer) drawer.classList.add("hidden");
   });
 
-  document.getElementById("order-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const piece = prodSelect.value;
-    const palette = palSelect.value;
-    const custom = document.getElementById("ord-custom").value.trim();
-    const name = document.getElementById("ord-name").value.trim();
+  // Quick order form -> Adds item directly into Smart Bag so user can combine pieces
+  const quickForm = document.getElementById("order-form");
+  if (quickForm) {
+    quickForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const piece = prodSelect.value;
+      const custom = document.getElementById("ord-custom").value.trim();
+      const price = QUICK_PRICES[piece] || 0;
+      addToOrderBag({
+        title: piece.replace(/\s*\([^)]*\)/, ""),
+        qty: piece.includes("4 ") ? 4 : piece.includes("20+") ? 20 : 1,
+        baseName: quickColor.name,
+        baseHex: quickColor.hex,
+        patternName: "Liso Clássico",
+        stitchName: "Ponto Dourado",
+        ribbonName: "Creme Pérola",
+        finishLabel: "Pérola Natural",
+        names: custom ? custom.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean) : [],
+        giftbox: false,
+        note: "",
+        total: price
+      });
+      document.getElementById("ord-custom").value = "";
+      switchTab("bag");
+    });
+  }
 
-    const msg = `Olá Bella & Daniel! Chamo-me ${name} e gostaria de encomendar:\n• Peça: ${piece}\n• Paleta: ${palette}${custom ? `\n• Personalização: ${custom}` : ""}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-    drawer.classList.add("hidden");
-  });
+  // Send entire Smart Bag via WhatsApp
+  const bagSendBtn = document.getElementById("btn-bag-whatsapp");
+  if (bagSendBtn) {
+    bagSendBtn.addEventListener("click", () => {
+      if (!orderBag.length) return;
+      const customerInp = document.getElementById("bag-customer-name");
+      const customerName = customerInp ? customerInp.value.trim() : "";
+      const grandTotal = orderBag.reduce((acc, i) => acc + (Number(i.total) || 0), 0);
+
+      const lines = [
+        `Olá Bella & Daniel!${customerName ? ` Chamo-me ${customerName} e` : ""} gostaria de encomendar:`,
+        ""
+      ];
+      orderBag.forEach((item, i) => {
+        lines.push(`${i + 1}. ${item.title} (${item.qty} un) — ${item.total > 0 ? formatEur(item.total) : "Sob orçamento"}`);
+        lines.push(`   • ${[item.baseName, item.patternName, item.stitchName, item.ribbonName ? `Laço ${item.ribbonName}` : null, item.finishLabel].filter(Boolean).join(" | ")}`);
+        if (item.names && item.names.length) lines.push(`   • Nomes: ${item.names.join(", ")}`);
+        if (item.giftbox) lines.push("   • Caixa de Presente B&D");
+        if (item.note) lines.push(`   • Nota: ${item.note}`);
+      });
+      lines.push("");
+      lines.push(`Total estimado: ${grandTotal > 0 ? formatEur(grandTotal) : "Sob orçamento"}`);
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  updateHeaderBagBadge();
+  renderBagDrawer();
 }
 
 function initFilters() {
