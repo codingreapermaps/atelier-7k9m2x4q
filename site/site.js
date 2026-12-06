@@ -1481,6 +1481,50 @@ window.addEventListener("load", () => {
   }, 650);
 });
 
+// Clean Editorial Privacy & Essential Storage Banner (RGPD)
+function initPrivacyBanner() {
+  const CONSENT_KEY = "bd_privacy_accepted_v1";
+  try {
+    if (localStorage.getItem(CONSENT_KEY) === "1") return;
+  } catch {
+    return;
+  }
+
+  const banner = document.createElement("aside");
+  banner.className = "privacy-banner";
+  banner.setAttribute("role", "dialog");
+  banner.setAttribute("aria-label", "Aviso de Privacidade e Cookies");
+  banner.innerHTML = `
+    <div class="privacy-banner-text">
+      <strong>Privacidade &amp; Transparência</strong>
+      <p>
+        Usamos apenas armazenamento essencial para guardar o seu saco de encomenda — sem cookies de publicidade.
+        Ao continuar, concorda com a nossa <a href="legal.html#privacidade">Política de Privacidade</a> e <a href="legal.html#termos">Termos e Condições</a>.
+      </p>
+    </div>
+    <div class="privacy-banner-actions">
+      <a href="legal.html#privacidade" class="privacy-btn-link">Saber mais</a>
+      <button type="button" class="privacy-btn-accept" id="btn-accept-privacy">Aceitar</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+
+  requestAnimationFrame(() => banner.classList.add("show"));
+
+  const acceptBtn = banner.querySelector("#btn-accept-privacy");
+  if (acceptBtn) {
+    acceptBtn.addEventListener("click", () => {
+      try {
+        localStorage.setItem(CONSENT_KEY, "1");
+      } catch {
+        // ignore
+      }
+      banner.classList.remove("show");
+      setTimeout(() => banner.remove(), 300);
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initCursor();
   initScrollEffects();
@@ -1490,6 +1534,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initFilters();
   initSwatches();
   initOrderDrawer();
+  initPrivacyBanner();
 
   document.querySelectorAll("[data-season-btn]").forEach((btn) => {
     btn.addEventListener("click", () => {
