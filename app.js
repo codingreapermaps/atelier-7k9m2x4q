@@ -1195,6 +1195,24 @@ function initEvents() {
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches(".upgrade-chk")) {
+      const checked = document.querySelectorAll(".upgrade-chk:checked").length;
+      const box = document.getElementById("upgrade-verdict");
+      if (!box) return;
+      if (checked === 0) {
+        box.className = "verdict-box verdict-stay";
+        box.innerHTML = `
+          <strong>🟢 Recomendação Atual: Continua no Regime Simplificado!</strong>
+          <p>Enquanto nenhum destes pontos se aplicar, poupas ~1.200–2.400 €/ano em contabilista mensal e só pagas IRS sobre 15% das vendas de produtos.</p>`;
+      } else {
+        box.className = "verdict-box verdict-upgrade";
+        box.innerHTML = `
+          <strong>🟡 Próxima Fase: Hora de planear Contabilidade Organizada ou Lda.!</strong>
+          <p><strong>Próximos passos:</strong> (1) Marcar simulação com Contabilista Certificado (IRS vs. IRC); (2) Avaliar criar Lda. na Empresa na Hora com os dois como sócios; (3) Abrir conta bancária empresarial dedicada; (4) Alterar o regime nas Finanças até 31 de março (ou criar a Lda. em qualquer altura).</p>`;
+      }
+      return;
+    }
+
     if (e.target.matches("[data-toggle-legal]")) {
       const step = state.legalSteps.find((s) => s.id === e.target.dataset.toggleLegal);
       if (step) {

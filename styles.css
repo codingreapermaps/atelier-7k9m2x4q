@@ -1285,6 +1285,36 @@ select:focus {
   line-height: 1.5;
 }
 
+.verdict-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.verdict-box strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.verdict-box p {
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.verdict-stay {
+  background: #edf5f0;
+  border-color: #b9d4c4;
+  color: #1c3a2d;
+}
+
+.verdict-upgrade {
+  background: #fdf4e4;
+  border-color: #dfb97a;
+  color: #5c3c0e;
+}
+
 /* Modal Sheet */
 .modal-backdrop {
   position: fixed;

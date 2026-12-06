@@ -655,14 +655,60 @@
 
         <div class="two-col">
           <!-- Passo a passo interativo -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>Passo a Passo para Abrir de Forma Segura</h3>
-                <p class="muted">Podem ir marcando cada etapa à medida que avançam.</p>
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Passo a Passo para Abrir de Forma Segura</h3>
+                  <p class="muted">Podem ir marcando cada etapa à medida que avançam.</p>
+                </div>
+              </div>
+              <div id="legal-steps-list" class="legal-steps"></div>
+            </div>
+
+            <!-- Teste Interativo: Quando passar para Contabilidade Organizada / Lda. -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Estás pronto para Contabilidade Organizada / Lda.?</h3>
+                  <p class="muted">Marca os pontos que já se aplicam a ti para saberes quando compensa dar o próximo salto.</p>
+                </div>
+              </div>
+              <div class="legal-steps" id="upgrade-checks">
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Despesas reais acima de 85% do faturado</h4>
+                    <p>Gastas quase tudo em materiais, publicidade ou equipamento (e o Regime Simplificado já não compensa).</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Faturação alta (30.000 €–50.000 €+/ano) e IRS alto</h4>
+                    <p>O lucro já te empurra para escalões de IRS de 35%+ onde o IRC de uma Lda. sai mais barato.</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Vais alugar atelier/loja, contratar ou ser sócio oficial com a Bella</h4>
+                    <p>Precisas de proteger o património pessoal e deduzir rendas, máquinas e salários.</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Faturação acima de 200.000 €/ano (Obrigatório por lei)</h4>
+                    <p>Passagem automática e obrigatória para Contabilidade Organizada.</p>
+                  </div>
+                </label>
+              </div>
+              <div id="upgrade-verdict" class="verdict-box verdict-stay">
+                <strong>🟢 Recomendação Atual: Continua no Regime Simplificado!</strong>
+                <p>Enquanto nenhum destes pontos se aplicar, poupas ~1.200–2.400 €/ano em contabilista mensal e só pagas IRS sobre 15% das vendas de produtos.</p>
               </div>
             </div>
-            <div id="legal-steps-list" class="legal-steps"></div>
           </div>
 
           <!-- CAEs + Perguntas Frequentes -->
