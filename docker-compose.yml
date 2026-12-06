@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-atelier_bd}
+      POSTGRES_USER: ${POSTGRES_USER:-atelier_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troca_esta_password_forte}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atelier_user} -d ${POSTGRES_DB:-atelier_bd}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-atelier_user}:${POSTGRES_PASSWORD:-troca_esta_password_forte}@db:5432/${POSTGRES_DB:-atelier_bd}
+      SESSION_SECRET: ${SESSION_SECRET:-troca_por_um_segredo_longo_aleatorio}
+      DANIEL_PASSWORD: ${DANIEL_PASSWORD:-TrocaDaniel2026!}
+      BELLA_PASSWORD: ${BELLA_PASSWORD:-TrocaBella2026!}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -16,6 +16,30 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Ecrã de Login Privado (ativo automaticamente quando ligado à VPS PostgreSQL) -->
+  <div class="login-overlay hidden" id="login-overlay">
+    <div class="login-card">
+      <div class="brand-mark" style="margin:0 auto 12px;width:54px;height:54px;font-size:1.4rem;">B&amp;D</div>
+      <h2>Bella &amp; Daniel</h2>
+      <p class="muted" style="margin-bottom:18px;">Acesso privado ao painel e base de dados do atelier.</p>
+      <form id="login-form" class="sale-modal-form">
+        <label>
+          <span>Utilizador</span>
+          <select id="login-user" required>
+            <option value="daniel">Daniel</option>
+            <option value="bella">Bella</option>
+          </select>
+        </label>
+        <label>
+          <span>Palavra-passe</span>
+          <input type="password" id="login-pass" placeholder="Introduz a tua palavra-passe" required autocomplete="current-password" />
+        </label>
+        <p class="login-error hidden" id="login-error"></p>
+        <button type="submit" class="btn btn-primary btn-lg">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -100,6 +124,7 @@
         </div>
         <div class="topbar-right">
           <span class="save-indicator" id="save-indicator">● Guardado</span>
+          <button class="btn btn-outline-dark btn-sm hidden" id="btn-logout" type="button">Sair</button>
           <button class="btn btn-outline-dark btn-sm mobile-sync-btn" id="btn-open-sync" type="button">Sincronizar</button>
         </div>
       </header>

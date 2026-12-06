@@ -1,0 +1,13 @@
+{
+  "name": "bella-daniel-atelier",
+  "version": "1.0.0",
+  "description": "Painel de Gestão Global & Guia de Alfaiataria — Bella & Daniel (PostgreSQL + Express)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "pg": "^8.13.1"
+  }
+}

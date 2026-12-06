@@ -37,6 +37,152 @@ const TAB_META = {
 
 let state = loadState();
 let shopPhaseFilter = "Presente";
+let apiMode = false;
+let currentUser = null;
+let saveTimer = null;
+
+function setSaveIndicator(text) {
+  const ind = document.getElementById("save-indicator");
+  if (ind) ind.textContent = text;
+}
+
+async function initBackendSync() {
+  try {
+    const healthRes = await fetch("/api/health", { cache: "no-store" });
+    if (!healthRes.ok) return;
+    const health = await healthRes.json();
+    if (!health.ok) return;
+
+    apiMode = true;
+    const meRes = await fetch("/api/me", { cache: "no-store" });
+    const me = await meRes.json();
+
+    if (!me.authenticated) {
+      showLoginScreen();
+      return;
+    }
+
+    currentUser = me.user;
+    onAuthenticated();
+  } catch {
+    // Modo estático / offline (GitHub Pages ou ficheiro local) — mantém localStorage
+    apiMode = false;
+  }
+}
+
+function showLoginScreen() {
+  document.getElementById("login-overlay").classList.remove("hidden");
+  document.getElementById("login-pass").focus();
+}
+
+async function onAuthenticated() {
+  document.getElementById("login-overlay").classList.add("hidden");
+  const logoutBtn = document.getElementById("btn-logout");
+  if (logoutBtn) logoutBtn.classList.remove("hidden");
+  setSaveIndicator(`● PostgreSQL (${currentUser.displayName})`);
+
+  await pullFromDatabase();
+
+  // Auto-sync ao voltar para a aba/app no telemóvel
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && apiMode && currentUser && !saveTimer) {
+      pullFromDatabase();
+    }
+  });
+}
+
+async function pullFromDatabase() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (res.status === 401) {
+      showLoginScreen();
+      return;
+    }
+    const payload = await res.json();
+    if (payload.empty) {
+      // Primeira inicialização da BD PostgreSQL: envia os dados iniciais
+      await pushToDatabase();
+    } else if (payload.data) {
+      state = {
+        ...structuredClone(DEFAULT_DATA),
+        ...payload.data
+      };
+      if (!Array.isArray(state.sales)) state.sales = [];
+      if (!Array.isArray(state.expenses)) state.expenses = [];
+      if (!Array.isArray(state.legalSteps) || !state.legalSteps.length) {
+        state.legalSteps = structuredClone(DEFAULT_DATA.legalSteps);
+      }
+      renderAll();
+    }
+  } catch (e) {
+    console.warn("Erro ao sincronizar com PostgreSQL:", e);
+  }
+}
+
+async function pushToDatabase() {
+  if (!apiMode || !currentUser) return;
+  try {
+    setSaveIndicator("● A gravar na BD...");
+    const res = await fetch("/api/state", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    });
+    if (res.status === 401) {
+      showLoginScreen();
+      return;
+    }
+    if (!res.ok) throw new Error("Falha ao gravar");
+    setSaveIndicator(`● PostgreSQL (${currentUser.displayName})`);
+  } catch (e) {
+    console.error("Erro ao gravar na BD:", e);
+    setSaveIndicator("● Erro ao sincronizar BD");
+    showToast("Erro ao gravar na base de dados.");
+  }
+}
+
+function initAuthEvents() {
+  const loginForm = document.getElementById("login-form");
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      const username = document.getElementById("login-user").value;
+      const password = document.getElementById("login-pass").value;
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || "Credenciais inválidas.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("login-pass").value = "";
+        currentUser = data.user;
+        await onAuthenticated();
+        showToast(`Bem-vindo(a), ${currentUser.displayName}!`);
+      } catch {
+        errEl.textContent = "Sem ligação ao servidor.";
+        errEl.classList.remove("hidden");
+      }
+    });
+  }
+
+  const logoutBtn = document.getElementById("btn-logout");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" });
+      currentUser = null;
+      logoutBtn.classList.add("hidden");
+      showLoginScreen();
+    });
+  }
+}
 
 function loadState() {
   try {
@@ -65,11 +211,16 @@ function loadState() {
 function saveState(msg) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const ind = document.getElementById("save-indicator");
-    if (ind) {
-      ind.textContent = "● Guardado agora";
+    if (apiMode && currentUser) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        pushToDatabase();
+      }, 250);
+    } else {
+      setSaveIndicator("● Guardado agora");
       setTimeout(() => {
-        ind.textContent = "● Guardado";
+        setSaveIndicator("● Guardado");
       }, 1500);
     }
     if (msg) showToast(msg);
@@ -1504,5 +1655,7 @@ function initEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   initNav();
   initEvents();
+  initAuthEvents();
   renderAll();
+  initBackendSync();
 });
