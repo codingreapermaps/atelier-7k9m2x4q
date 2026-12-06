@@ -2357,6 +2357,18 @@ function initWebOrdersEvents() {
   });
 
   initCustomizerConfigManager();
+
+  // Horizontal sub-tabs inside Encomendas do Site
+  const subtabBtns = document.querySelectorAll("[data-orders-subtab]");
+  subtabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.ordersSubtab;
+      subtabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".orders-subpane").forEach((pane) => {
+        pane.classList.toggle("active", pane.id === `orders-pane-${target}`);
+      });
+    });
+  });
 }
 
 // ============================================================

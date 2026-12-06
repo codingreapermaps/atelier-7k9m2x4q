@@ -966,17 +966,66 @@
         </div>
       </section>
 
-      <!-- TAB: ENCOMENDAS DO SITE & CONFIGURAÇÃO PAGAMENTOS -->
+      <!-- TAB: ENCOMENDAS DO SITE & CONFIGURAÇÃO DA LOJA (SUB-ABAS HORIZONTAIS) -->
       <section class="tab-panel" id="tab-orders">
-        <div class="panel-grid-2">
-          <!-- Card 1: Configuração WhatsApp / MB WAY / Ifthenpay -->
+        <div class="subtabs-bar" role="tablist" aria-label="Secções da Loja Online">
+          <button type="button" class="subtab-btn active" data-orders-subtab="list">📦 Encomendas</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="store">🎨 Hero &amp; Pagamentos</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="studio">✂ Estúdio de Personalização</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="prompts">✨ Prompts IA</button>
+          <a href="./site/" target="_blank" rel="noopener" class="subtab-site-link">Abrir Site ↗</a>
+        </div>
+
+        <!-- SUB-ABA 1: ENCOMENDAS RECEBIDAS -->
+        <div class="orders-subpane active" id="orders-pane-list">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Configuração do Site &amp; Pagamentos</h3>
-                <p class="muted">Estes dados atualizam automaticamente o site público (WhatsApp e MB WAY).</p>
+                <h3>Resumo de Encomendas Online</h3>
+                <p class="muted">Encomendas recebidas diretamente do site público.</p>
               </div>
-              <a href="./site/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Abrir Site ↗</a>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
+            </div>
+            <div class="orders-kpi-grid">
+              <div class="mini-kpi">
+                <span>Pendentes</span>
+                <strong id="kpi-orders-pending">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Pagas / Em Produção</span>
+                <strong id="kpi-orders-active">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Total Recebido</span>
+                <strong id="kpi-orders-total">0,00 €</strong>
+              </div>
+            </div>
+            <p class="tiny-note" style="margin-top:14px;">
+              Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header">
+              <div>
+                <h3>Lista de Encomendas do Site</h3>
+                <p class="muted">Gerir estado, contactar cliente por WhatsApp e enviar para as Finanças.</p>
+              </div>
+            </div>
+            <div id="web-orders-list" class="web-orders-list">
+              <p class="muted">Ainda não existem encomendas recebidas pelo site.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 2: HERO & PAGAMENTOS -->
+        <div class="orders-subpane" id="orders-pane-store">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configuração do Site, Hero &amp; Pagamentos</h3>
+                <p class="muted">Estes dados atualizam automaticamente o site público (WhatsApp, MB WAY, temática e imagem do topo).</p>
+              </div>
             </div>
             <form id="store-settings-form" class="store-settings-form">
               <div class="form-row-2">
@@ -1057,150 +1106,107 @@
               <button type="submit" class="btn btn-primary" style="margin-top:12px;">Guardar Configurações da Loja</button>
             </form>
           </div>
+        </div>
 
-          <!-- Coluna Direita: Resumo + Guia de Prompts -->
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <!-- Card 2: Resumo Rápido -->
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h3>Resumo de Encomendas Online</h3>
-                  <p class="muted">Encomendas recebidas diretamente do site público.</p>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
+        <!-- SUB-ABA 3: ESTÚDIO DE PERSONALIZAÇÃO DINÂMICO -->
+        <div class="orders-subpane" id="orders-pane-studio">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configurador do Estúdio de Personalização (Dinâmico)</h3>
+                <p class="muted">Ative/desative peças sazonais, mude preços, adicione novas peças, apliques ou cores — tudo atualiza automaticamente no site.</p>
               </div>
-              <div class="orders-kpi-grid">
-                <div class="mini-kpi">
-                  <span>Pendentes</span>
-                  <strong id="kpi-orders-pending">0</strong>
-                </div>
-                <div class="mini-kpi">
-                  <span>Pagas / Em Produção</span>
-                  <strong id="kpi-orders-active">0</strong>
-                </div>
-                <div class="mini-kpi">
-                  <span>Total Recebido</span>
-                  <strong id="kpi-orders-total">0,00 €</strong>
-                </div>
-              </div>
-              <p class="tiny-note" style="margin-top:14px;">
-                Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
-              </p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-customizer-cfg">Guardar Estúdio no Site</button>
             </div>
 
-            <!-- Card 3: Prompt Guidance para Fundos do Hero -->
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h3>Prompt Guidance — Fundos Profissionais (IA)</h3>
-                  <p class="muted">Prompts prontos para melhorar o fundo das fotos de produto (telemóvel → estúdio) ou criar novos fundos para o Hero.</p>
+            <div class="form-row-2" style="margin-bottom:16px;">
+              <label class="field-lbl">
+                <span>Preço por Nome Bordado (€ / peça)</span>
+                <input type="number" step="0.25" min="0" id="cfg-name-fee" value="1.5" />
+              </label>
+              <label class="field-lbl">
+                <span>Preço Caixa de Presente B&amp;D (€)</span>
+                <input type="number" step="0.25" min="0" id="cfg-giftbox-fee" value="2.5" />
+              </label>
+            </div>
+
+            <div class="cust-cfg-block">
+              <h4 class="cust-cfg-title">1. Peças Personalizáveis (Nome, Preço e Visibilidade)</h4>
+              <div id="cfg-shapes-list" class="cfg-items-list"></div>
+              <div class="cfg-add-row">
+                <input type="text" id="new-shape-label" placeholder="Nova peça (ex: Saco de Linho)" />
+                <input type="number" step="0.5" min="0" id="new-shape-price" placeholder="Preço €" style="max-width:110px;" />
+                <select id="new-shape-visual" style="max-width:150px;">
+                  <option value="heart">Silhueta: Coração</option>
+                  <option value="star">Silhueta: Estrela</option>
+                  <option value="keychain">Silhueta: Porta-Chaves</option>
+                  <option value="wreath">Silhueta: Coroa</option>
+                  <option value="stocking">Silhueta: Meia</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-shape">+ Adicionar Peça</button>
+              </div>
+            </div>
+
+            <div class="cust-cfg-block">
+              <h4 class="cust-cfg-title">2. Apliques &amp; Acabamentos Centrais</h4>
+              <div id="cfg-finishes-list" class="cfg-chips-wrap"></div>
+              <div class="cfg-add-row">
+                <input type="text" id="new-finish-label" placeholder="Novo aplique (ex: Flor Seca, Botão Madrepérola)" />
+                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-finish">+ Adicionar Aplique</button>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top:14px;">
+              <div class="cust-cfg-block" style="margin:0;">
+                <h4 class="cust-cfg-title">3. Cores de Tecido / Base</h4>
+                <div id="cfg-basecolors-list" class="cfg-chips-wrap"></div>
+                <div class="cfg-add-row">
+                  <input type="color" id="new-base-hex" value="#6b4f3b" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
+                  <input type="text" id="new-base-name" placeholder="Nome da cor (ex: Terracota)" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-base">+</button>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-hero-prompt">📋 Copiar Prompt</button>
               </div>
-
-              <div class="prompt-presets" id="prompt-presets">
-                <button type="button" class="prompt-pill active" data-prompt-preset="produto_estudio">📸 Foto Produto (Estúdio)</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="produto_natal">🎁 Foto Produto (Natal)</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="natal">🎄 Hero Natal</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="namorados">💌 Hero Namorados</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="primavera">🌸 Hero Dia da Mãe</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="eventos">🌿 Hero Casamentos</button>
-                <button type="button" class="prompt-pill" data-prompt-preset="atelier">✨ Hero Atelier</button>
-              </div>
-
-              <textarea id="hero-prompt-output" class="prompt-textarea" rows="7" readonly></textarea>
-
-              <div class="prompt-tips">
-                <span><strong>Formato:</strong> 16:9 (≥ 2K)</span>
-                <span><strong>Topo:</strong> 55% livre em creme <code>#F7F2EA</code></span>
-                <span><strong>Regra:</strong> Sem texto nem molduras</span>
+              <div class="cust-cfg-block" style="margin:0;">
+                <h4 class="cust-cfg-title">4. Cores de Laço de Cetim</h4>
+                <div id="cfg-ribboncolors-list" class="cfg-chips-wrap"></div>
+                <div class="cfg-add-row">
+                  <input type="color" id="new-ribbon-hex" value="#d6b89c" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
+                  <input type="text" id="new-ribbon-name" placeholder="Nome do laço (ex: Bege Seda)" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-ribbon">+</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Configurador Dinâmico do Estúdio de Personalização -->
-        <div class="card" style="margin-top:18px;">
-          <div class="card-header">
-            <div>
-              <h3>Configurador do Estúdio de Personalização (Dinâmico)</h3>
-              <p class="muted">Ative/desative peças sazonais, mude preços, adicione novas peças, apliques ou cores — tudo atualiza automaticamente no site.</p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-save-customizer-cfg">Guardar Estúdio no Site</button>
-          </div>
-
-          <div class="form-row-2" style="margin-bottom:16px;">
-            <label class="field-lbl">
-              <span>Preço por Nome Bordado (€ / peça)</span>
-              <input type="number" step="0.25" min="0" id="cfg-name-fee" value="1.5" />
-            </label>
-            <label class="field-lbl">
-              <span>Preço Caixa de Presente B&amp;D (€)</span>
-              <input type="number" step="0.25" min="0" id="cfg-giftbox-fee" value="2.5" />
-            </label>
-          </div>
-
-          <!-- 1. Peças Personalizáveis -->
-          <div class="cust-cfg-block">
-            <h4 class="cust-cfg-title">1. Peças Personalizáveis (Nome, Preço e Visibilidade)</h4>
-            <div id="cfg-shapes-list" class="cfg-items-list"></div>
-            <div class="cfg-add-row">
-              <input type="text" id="new-shape-label" placeholder="Nova peça (ex: Saco de Linho)" />
-              <input type="number" step="0.5" min="0" id="new-shape-price" placeholder="Preço €" style="max-width:110px;" />
-              <select id="new-shape-visual" style="max-width:150px;">
-                <option value="heart">Silhueta: Coração</option>
-                <option value="star">Silhueta: Estrela</option>
-                <option value="keychain">Silhueta: Porta-Chaves</option>
-                <option value="wreath">Silhueta: Coroa</option>
-                <option value="stocking">Silhueta: Meia</option>
-              </select>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-shape">+ Adicionar Peça</button>
-            </div>
-          </div>
-
-          <!-- 2. Apliques / Acabamentos -->
-          <div class="cust-cfg-block">
-            <h4 class="cust-cfg-title">2. Apliques &amp; Acabamentos Centrais</h4>
-            <div id="cfg-finishes-list" class="cfg-chips-wrap"></div>
-            <div class="cfg-add-row">
-              <input type="text" id="new-finish-label" placeholder="Novo aplique (ex: Flor Seca, Botão Madrepérola)" />
-              <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-finish">+ Adicionar Aplique</button>
-            </div>
-          </div>
-
-          <!-- 3. Cores Base & Cores de Laço -->
-          <div class="form-row-2" style="margin-top:14px;">
-            <div class="cust-cfg-block" style="margin:0;">
-              <h4 class="cust-cfg-title">3. Cores de Tecido / Base</h4>
-              <div id="cfg-basecolors-list" class="cfg-chips-wrap"></div>
-              <div class="cfg-add-row">
-                <input type="color" id="new-base-hex" value="#6b4f3b" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
-                <input type="text" id="new-base-name" placeholder="Nome da cor (ex: Terracota)" />
-                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-base">+</button>
+        <!-- SUB-ABA 4: PROMPTS IA -->
+        <div class="orders-subpane" id="orders-pane-prompts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Prompt Guidance — Fundos Profissionais (IA)</h3>
+                <p class="muted">Prompts prontos para melhorar o fundo das fotos de produto (telemóvel → estúdio) ou criar novos fundos para o Hero.</p>
               </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-hero-prompt">📋 Copiar Prompt</button>
             </div>
-            <div class="cust-cfg-block" style="margin:0;">
-              <h4 class="cust-cfg-title">4. Cores de Laço de Cetim</h4>
-              <div id="cfg-ribboncolors-list" class="cfg-chips-wrap"></div>
-              <div class="cfg-add-row">
-                <input type="color" id="new-ribbon-hex" value="#d6b89c" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
-                <input type="text" id="new-ribbon-name" placeholder="Nome do laço (ex: Bege Seda)" />
-                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-ribbon">+</button>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Lista de Encomendas do Site -->
-        <div class="card" style="margin-top:18px;">
-          <div class="card-header">
-            <div>
-              <h3>Lista de Encomendas do Site</h3>
-              <p class="muted">Gerir estado, contactar cliente por WhatsApp e enviar para as Finanças.</p>
+            <div class="prompt-presets" id="prompt-presets">
+              <button type="button" class="prompt-pill active" data-prompt-preset="produto_estudio">📸 Foto Produto (Estúdio)</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="produto_natal">🎁 Foto Produto (Natal)</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="natal">🎄 Hero Natal</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="namorados">💌 Hero Namorados</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="primavera">🌸 Hero Dia da Mãe</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="eventos">🌿 Hero Casamentos</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="atelier">✨ Hero Atelier</button>
             </div>
-          </div>
-          <div id="web-orders-list" class="web-orders-list">
-            <p class="muted">Ainda não existem encomendas recebidas pelo site.</p>
+
+            <textarea id="hero-prompt-output" class="prompt-textarea" rows="8" readonly></textarea>
+
+            <div class="prompt-tips">
+              <span><strong>Formato:</strong> 16:9 (≥ 2K)</span>
+              <span><strong>Topo:</strong> 55% livre em creme <code>#F7F2EA</code></span>
+              <span><strong>Regra:</strong> Sem texto nem molduras</span>
+            </div>
           </div>
         </div>
       </section>
