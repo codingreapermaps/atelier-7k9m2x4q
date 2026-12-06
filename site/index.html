@@ -20,10 +20,6 @@
   <!-- Interactive Graphite Trail Canvas (Hero) -->
   <canvas id="sketch-trail-canvas" class="sketch-trail-canvas" aria-hidden="true"></canvas>
 
-  <!-- Custom Magnetic Cursor (Desktop) -->
-  <div class="cursor-dot" id="cursor-dot"></div>
-  <div class="cursor-ring" id="cursor-ring"><span id="cursor-label"></span></div>
-
   <!-- Silk Curtain Preloader -->
   <div class="preloader" id="preloader">
     <div class="preloader-inner">
@@ -284,21 +280,30 @@
           </div>
         </div>
 
-        <!-- 5. Personalização com Iniciais / Nome + Pack & Embalagem -->
-        <div class="cust-row-2">
-          <label class="cust-field">
-            <span class="cust-label">5. Iniciais ou Nome (+1,50 €/un)</span>
-            <input type="text" id="cust-text" maxlength="14" placeholder="Ex: B & D, Maria..." />
-          </label>
-          <label class="cust-field">
-            <span class="cust-label">6. Quantidade / Pack</span>
-            <select id="cust-pack">
-              <option value="1">1 unidade</option>
-              <option value="4" selected>Pack 4 unidades (Popular)</option>
-              <option value="20">Evento — 20 unidades (−15%)</option>
-              <option value="40">Evento — 40 unidades (−20%)</option>
-            </select>
-          </label>
+        <!-- 5. Quantidade / Pack -->
+        <div class="cust-group">
+          <span class="cust-label">5. Quantidade / Pack</span>
+          <select id="cust-pack" class="cust-select-full">
+            <option value="1">1 unidade</option>
+            <option value="4" selected>Pack 4 unidades (Popular)</option>
+            <option value="10">Pack 10 unidades (−10%)</option>
+            <option value="20">Evento — 20 unidades (−15%)</option>
+            <option value="40">Evento — 40 unidades (−20%)</option>
+          </select>
+        </div>
+
+        <!-- 6. Construtor Visual de Nomes / Iniciais (Chips individuais!) -->
+        <div class="cust-group">
+          <div class="cust-label-row">
+            <span class="cust-label" style="margin:0;">6. Nomes / Iniciais (+1,50 €/peça)</span>
+            <span class="names-counter" id="names-counter">0 / 4 peças</span>
+          </div>
+          <div class="name-input-row">
+            <input type="text" id="cust-text" maxlength="16" placeholder="Escreve um nome e carrega Enter ou +" />
+            <button type="button" class="btn-add-name" id="btn-add-name">+ Adicionar</button>
+          </div>
+          <div class="name-chips" id="name-chips"></div>
+          <span class="tiny-hint" id="names-hint">Toque num nome adicionado para o pré-visualizar na peça.</span>
         </div>
 
         <label class="cust-checkbox">
@@ -312,7 +317,7 @@
         <div class="stage-card" id="stage-card">
           <span class="stage-badge" id="stage-badge">PRÉ-VISUALIZAÇÃO AO VIVO</span>
           <div class="stage-emblem" id="stage-emblem">
-            <svg id="customizer-svg" viewBox="0 0 260 260" width="230" height="230" role="img" aria-label="Pré-visualização da peça personalizada"></svg>
+            <svg id="customizer-svg" viewBox="0 0 280 280" width="250" height="250" role="img" aria-label="Pré-visualização da peça personalizada"></svg>
           </div>
           <h3 id="stage-title">Coração c/ Laço • Pack 4</h3>
           <p id="stage-summary-line" class="stage-summary-line">Vermelho Natal • Laço Creme • Pérola Central</p>

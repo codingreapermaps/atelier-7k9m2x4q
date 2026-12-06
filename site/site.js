@@ -536,7 +536,8 @@ const customState = {
   ribbonName: "Creme",
   finish: "pearl",
   finishLabel: "Pérola Central",
-  text: "",
+  names: [],
+  activeNameIdx: 0,
   qty: 4,
   giftbox: true
 };
@@ -548,81 +549,151 @@ const SHAPE_BASE_PRICES = {
   wreath: 22
 };
 
+function renderNameChips() {
+  const wrap = document.getElementById("name-chips");
+  const counter = document.getElementById("names-counter");
+  const hint = document.getElementById("names-hint");
+  if (!wrap) return;
+
+  counter.textContent = `${customState.names.length} / ${customState.qty} peças`;
+  if (!customState.names.length) {
+    wrap.innerHTML = "";
+    if (hint) hint.textContent = "Opcional: adicione 1 nome por cada peça que quiser personalizar.";
+    return;
+  }
+
+  if (hint) hint.textContent = "Clique num nome para o pré-visualizar ao vivo na peça.";
+  wrap.innerHTML = customState.names
+    .map(
+      (n, idx) => `
+      <span class="name-chip ${idx === customState.activeNameIdx ? "active" : ""}" data-preview-name="${idx}">
+        <span>${n.replace(/[<>&"]/g, "")}</span>
+        <button type="button" data-remove-name="${idx}" aria-label="Remover ${n.replace(/[<>&"]/g, "")}">✕</button>
+      </span>`
+    )
+    .join("");
+}
+
 function renderCustomizer() {
   const svg = document.getElementById("customizer-svg");
   if (!svg) return;
 
-  const { shape, baseHex, ribbonHex, finish, text, qty, giftbox } = customState;
+  const { shape, baseHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
   const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5";
-  const stitchStroke = finish === "goldstitch" ? "#c99b49" : isLightBase ? "#8f7d69" : "#fffaf2";
+  const stitchStroke = finish === "goldstitch" ? "#d4a853" : isLightBase ? "#8f7d69" : "#fffaf2";
   const textFill = isLightBase ? "#1d2c3a" : "#fffaf2";
-  const safeText = (text || "").replace(/[<>&"]/g, "").slice(0, 14);
+  const activeRaw = names.length ? names[Math.min(activeNameIdx, names.length - 1)] : "";
+  const safeText = activeRaw.replace(/[<>&"]/g, "").slice(0, 16);
+
+  const defs = `
+    <defs>
+      <filter id="piece-shadow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#181614" flood-opacity="0.18"/>
+      </filter>
+      <radialGradient id="felt-sheen" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.14"/>
+      </radialGradient>
+    </defs>
+  `;
 
   let shapeSvg = "";
   if (shape === "heart") {
     shapeSvg = `
-      <line x1="130" y1="6" x2="130" y2="66" stroke="#b58943" stroke-width="2" />
-      <path d="M130 225 C130 225 42 168 42 108 C42 74 68 50 98 50 C115 50 125 59 130 70 C135 59 145 50 162 50 C192 50 218 74 218 108 C218 168 130 225 130 225 Z" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="7 5"'} />
-      <path d="M130 72 C106 54, 82 62, 92 79 C100 92, 120 82, 130 75 Z" fill="${ribbonHex}" />
-      <path d="M130 72 C154 54, 178 62, 168 79 C160 92, 140 82, 130 75 Z" fill="${ribbonHex}" />
+      <line x1="140" y1="6" x2="140" y2="70" stroke="#b58943" stroke-width="2" />
+      <g filter="url(#piece-shadow)">
+        <path d="M140 242 C140 242 44 180 44 114 C44 76 72 52 104 52 C123 52 134 62 140 74 C146 62 157 52 176 52 C208 52 236 76 236 114 C236 180 140 242 140 242 Z" fill="${baseHex}" />
+        <path d="M140 242 C140 242 44 180 44 114 C44 76 72 52 104 52 C123 52 134 62 140 74 C146 62 157 52 176 52 C208 52 236 76 236 114 C236 180 140 242 140 242 Z" fill="url(#felt-sheen)" />
+        <path d="M140 230 C140 230 55 174 55 116 C55 85 78 64 106 64 C122 64 134 73 140 84 C146 73 158 64 174 64 C202 64 225 85 225 116 C225 174 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.8 : 1.7}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="6 5"'} />
+        <!-- Flowing satin ribbon bow + tails -->
+        <path d="M138 78 C126 100, 118 118, 114 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.92" />
+        <path d="M142 78 C154 100, 162 118, 166 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.92" />
+        <path d="M140 76 C112 54, 82 64, 94 84 C104 98, 128 86, 140 79 Z" fill="${ribbonHex}" />
+        <path d="M140 76 C168 54, 198 64, 186 84 C176 98, 152 86, 140 79 Z" fill="${ribbonHex}" />
+      </g>
     `;
   } else if (shape === "star") {
     shapeSvg = `
-      <line x1="130" y1="4" x2="130" y2="48" stroke="#b58943" stroke-width="2" />
-      <polygon points="130,42 156,108 228,112 172,156 192,226 130,185 68,226 88,156 32,112 104,108" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="7 5"'} />
-      <path d="M130 48 C108 32, 86 40, 96 55 C103 66, 120 57, 130 51 Z" fill="${ribbonHex}" />
-      <path d="M130 48 C152 32, 174 40, 164 55 C157 66, 140 57, 130 51 Z" fill="${ribbonHex}" />
+      <line x1="140" y1="4" x2="140" y2="50" stroke="#b58943" stroke-width="2" />
+      <g filter="url(#piece-shadow)">
+        <polygon points="140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114" fill="${baseHex}" />
+        <polygon points="140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114" fill="url(#felt-sheen)" />
+        <polygon points="140,58 163,118 228,121 178,162 196,224 140,187 84,224 102,162 52,121 117,118" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.8 : 1.7}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="6 5"'} />
+        <path d="M140 50 C115 32, 90 42, 102 58 C110 70, 128 60, 140 54 Z" fill="${ribbonHex}" />
+        <path d="M140 50 C165 32, 190 42, 178 58 C170 70, 152 60, 140 54 Z" fill="${ribbonHex}" />
+      </g>
     `;
   } else if (shape === "keychain") {
     shapeSvg = `
-      <circle cx="130" cy="36" r="20" fill="none" stroke="#b58943" stroke-width="5" />
-      <line x1="130" y1="56" x2="130" y2="82" stroke="#b58943" stroke-width="4" />
-      <path d="M130 226 C130 226 62 182 62 136 C62 108 82 90 104 90 C118 90 126 98 130 107 C134 98 142 90 156 90 C178 90 198 108 198 136 C198 182 130 226 130 226 Z" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="6 4"'} />
-      <path d="M130 98 C112 85, 96 92, 103 105 C109 114, 122 106, 130 101 Z" fill="${ribbonHex}" />
-      <path d="M130 98 C148 85, 164 92, 157 105 C151 114, 138 106, 130 101 Z" fill="${ribbonHex}" />
+      <g filter="url(#piece-shadow)">
+        <circle cx="140" cy="38" r="22" fill="none" stroke="#c79b4b" stroke-width="5.5" />
+        <line x1="140" y1="60" x2="140" y2="88" stroke="#c79b4b" stroke-width="4.5" />
+        <path d="M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z" fill="${baseHex}" />
+        <path d="M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z" fill="url(#felt-sheen)" />
+        <path d="M140 230 C140 230 76 188 76 145 C76 121 94 104 114 104 C126 104 135 111 140 120 C145 111 154 104 166 104 C186 104 204 121 204 145 C204 188 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 2.6 : 1.6}" ${finish === "minimal" ? 'opacity="0"' : 'stroke-dasharray="5 4"'} />
+        <path d="M140 104 C120 88, 100 96, 109 111 C116 121, 131 112, 140 107 Z" fill="${ribbonHex}" />
+        <path d="M140 104 C160 88, 180 96, 171 111 C164 121, 149 112, 140 107 Z" fill="${ribbonHex}" />
+      </g>
     `;
   } else {
+    // REALISTIC LAYERED BOTANICAL WREATH using our fine-art transparent holly/pine artwork!
     shapeSvg = `
-      <circle cx="130" cy="130" r="82" fill="none" stroke="${baseHex}" stroke-width="26" stroke-dasharray="18 6" />
-      <circle cx="130" cy="130" r="82" fill="none" stroke="${stitchStroke}" stroke-width="3" opacity="0.5" stroke-dasharray="6 8" />
-      <path d="M130 206 C100 186, 76 198, 88 216 C98 228, 120 216, 130 209 Z" fill="${ribbonHex}" />
-      <path d="M130 206 C160 186, 184 198, 172 216 C162 228, 140 216, 130 209 Z" fill="${ribbonHex}" />
+      <g filter="url(#piece-shadow)">
+        <!-- Woven natural base ring -->
+        <circle cx="140" cy="140" r="88" fill="none" stroke="${baseHex}" stroke-width="20" opacity="0.88" />
+        <circle cx="140" cy="140" r="88" fill="none" stroke="#183127" stroke-width="14" stroke-dasharray="14 6" opacity="0.5" />
+        <!-- 4 Real painted botanical holly/pine sprays arranged seamlessly around the wreath -->
+        <image href="assets/layer-holly.png" x="12" y="10" width="132" height="118" transform="rotate(-24 78 69)" />
+        <image href="assets/layer-holly.png" x="136" y="10" width="132" height="118" transform="rotate(62 202 69)" />
+        <image href="assets/layer-holly.png" x="136" y="142" width="132" height="118" transform="rotate(155 202 201)" />
+        <image href="assets/layer-holly.png" x="12" y="142" width="132" height="118" transform="rotate(-118 78 201)" />
+        <!-- Center wooden/linen custom name plaque when personalized -->
+        ${safeText ? `<rect x="74" y="122" width="132" height="36" rx="18" fill="#faf4e4" stroke="#b58943" stroke-width="1.6" />` : ""}
+        <!-- Satin ribbon bow at bottom -->
+        <path d="M138 226 C126 248, 118 262, 114 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
+        <path d="M142 226 C154 248, 162 262, 166 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
+        <path d="M140 222 C108 198, 78 210, 92 230 C102 244, 126 232, 140 225 Z" fill="${ribbonHex}" />
+        <path d="M140 222 C172 198, 202 210, 188 230 C178 244, 154 232, 140 225 Z" fill="${ribbonHex}" />
+      </g>
     `;
   }
 
   let finishSvg = "";
   if (finish === "pearl") {
-    const py = shape === "wreath" ? 208 : shape === "star" ? 50 : shape === "keychain" ? 100 : 74;
-    finishSvg = `<circle cx="130" cy="${py}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
+    const py = shape === "wreath" ? 224 : shape === "star" ? 53 : shape === "keychain" ? 106 : 78;
+    finishSvg = `<circle cx="140" cy="${py}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
   } else if (finish === "wood") {
-    const wy = shape === "wreath" ? 50 : 128;
-    finishSvg = `<polygon points="130,${wy - 14} 134,${wy - 4} 145,${wy - 4} 136,${wy + 3} 139,${wy + 13} 130,${wy + 7} 121,${wy + 13} 124,${wy + 3} 115,${wy - 4} 126,${wy - 4}" fill="#d8b589" stroke="#8a673e" stroke-width="1.2" />`;
+    const wy = shape === "wreath" ? 44 : 136;
+    finishSvg = `<polygon points="140,${wy - 14} 144,${wy - 4} 155,${wy - 4} 146,${wy + 3} 149,${wy + 13} 140,${wy + 7} 131,${wy + 13} 134,${wy + 3} 125,${wy - 4} 136,${wy - 4}" fill="#d8b589" stroke="#8a673e" stroke-width="1.2" />`;
   }
 
-  const textY = shape === "wreath" ? 138 : shape === "keychain" ? 162 : 148;
+  const textY = shape === "wreath" ? 146 : shape === "keychain" ? 174 : 160;
   const textSvg = safeText
-    ? `<text x="130" y="${textY}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22" font-weight="600" fill="${shape === "wreath" ? "#1d2c3a" : textFill}">${safeText}</text>`
+    ? `<text x="140" y="${textY}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22" font-weight="600" fill="${shape === "wreath" ? "#1d2c3a" : textFill}">${safeText}</text>`
     : "";
 
-  svg.innerHTML = shapeSvg + finishSvg + textSvg;
+  svg.innerHTML = defs + shapeSvg + finishSvg + textSvg;
 
-  // Calculate live price
+  // Live Price Calculation (charges +1.50 only for each named piece!)
   const baseUnit = SHAPE_BASE_PRICES[shape] || 4;
-  const extraPers = safeText ? 1.5 : 0;
-  let subtotal = (baseUnit + extraPers) * qty;
+  const personalizedCount = Math.min(qty, names.length);
+  let subtotal = baseUnit * qty + personalizedCount * 1.5;
   let discountNote = "";
   if (qty >= 40) {
     subtotal *= 0.8;
-    discountNote = "Desconto evento −20% aplicado";
+    discountNote = "Desconto evento −20%";
   } else if (qty >= 20) {
     subtotal *= 0.85;
-    discountNote = "Desconto evento −15% aplicado";
+    discountNote = "Desconto evento −15%";
+  } else if (qty >= 10) {
+    subtotal *= 0.9;
+    discountNote = "Desconto pack −10%";
   }
   const boxExtra = giftbox ? 2.5 : 0;
   const total = subtotal + boxExtra;
 
   document.getElementById("stage-title").textContent = `${customState.shapeLabel} • ${qty === 1 ? "1 un" : `${qty} un`}`;
-  document.getElementById("stage-summary-line").textContent = `${customState.baseName} • Laço ${customState.ribbonName} • ${customState.finishLabel}${safeText ? ` • "${safeText}"` : ""}`;
+  document.getElementById("stage-summary-line").textContent = `${customState.baseName} • Laço ${customState.ribbonName} • ${customState.finishLabel}${names.length ? ` • ${names.length} nome(s)` : ""}`;
   document.getElementById("cust-total-price").textContent = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(total);
   document.getElementById("cust-unit-note").textContent = [
     discountNote,
@@ -630,6 +701,8 @@ function renderCustomizer() {
   ]
     .filter(Boolean)
     .join(" • ");
+
+  renderNameChips();
 }
 
 function initSwatches() {
@@ -671,18 +744,61 @@ function initSwatches() {
     });
   });
 
+  // Visual Multi-Name Chip Builder
   const textInp = document.getElementById("cust-text");
+  const addNameBtn = document.getElementById("btn-add-name");
+
+  function addCurrentName() {
+    if (!textInp) return;
+    const raw = textInp.value.trim();
+    if (!raw) return;
+    // Allow pasting multiple names separated by comma, semicolon, or slash too!
+    const parts = raw.split(/[,;/\n]+/).map((s) => s.trim()).filter(Boolean);
+    parts.forEach((p) => {
+      if (customState.names.length < customState.qty) {
+        customState.names.push(p.slice(0, 16));
+      }
+    });
+    customState.activeNameIdx = Math.max(0, customState.names.length - 1);
+    textInp.value = "";
+    renderCustomizer();
+  }
+
+  if (addNameBtn) addNameBtn.addEventListener("click", addCurrentName);
   if (textInp) {
-    textInp.addEventListener("input", () => {
-      customState.text = textInp.value.trim();
-      renderCustomizer();
+    textInp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        addCurrentName();
+      }
     });
   }
+
+  document.addEventListener("click", (e) => {
+    const remBtn = e.target.closest("[data-remove-name]");
+    if (remBtn) {
+      e.stopPropagation();
+      const idx = Number(remBtn.dataset.removeName);
+      customState.names.splice(idx, 1);
+      customState.activeNameIdx = Math.max(0, Math.min(customState.activeNameIdx, customState.names.length - 1));
+      renderCustomizer();
+      return;
+    }
+
+    const chip = e.target.closest("[data-preview-name]");
+    if (chip) {
+      customState.activeNameIdx = Number(chip.dataset.previewName);
+      renderCustomizer();
+    }
+  });
 
   const packSel = document.getElementById("cust-pack");
   if (packSel) {
     packSel.addEventListener("change", () => {
       customState.qty = Number(packSel.value) || 1;
+      if (customState.names.length > customState.qty) {
+        customState.names = customState.names.slice(0, customState.qty);
+      }
       renderCustomizer();
     });
   }
@@ -705,7 +821,7 @@ function initSwatches() {
         `• Cor Base: ${customState.baseName}`,
         `• Laço de Cetim: ${customState.ribbonName}`,
         `• Acabamento: ${customState.finishLabel}`,
-        customState.text ? `• Personalização: "${customState.text}"` : null,
+        customState.names.length ? `• Nomes (${customState.names.length}): ${customState.names.join(" | ")}` : null,
         `• Embalagem: ${customState.giftbox ? "Caixa de Presente B&D" : "Saco de Atelier"}`,
         `• Estimativa: ${totalStr}`
       ]
