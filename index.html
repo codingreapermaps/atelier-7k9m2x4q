@@ -1009,6 +1009,37 @@
                   Assim que abrirem atividade e receberem a <code>MBWAY_KEY</code> da Ifthenpay, guardamo-la em segurança como segredo numa Edge Function do Supabase (nunca no código público) — as encomendas passam a confirmar o pagamento automaticamente!
                 </p>
               </div>
+
+              <hr style="border:none;border-top:1px solid var(--border,rgba(0,0,0,0.08));margin:14px 0 6px;" />
+              <h4 style="margin:0 0 4px;font-size:0.95rem;">Temática Sazonal &amp; Hero do Site</h4>
+              <p class="tiny-note" style="margin:0 0 8px;">Mudem a época do ano do site público em 1 clique — cores, animações e texto do topo atualizam automaticamente.</p>
+
+              <label class="field-lbl">
+                <span>Temática Ativa no Topo do Site</span>
+                <select id="cfg-season" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border,rgba(0,0,0,0.14));background:#fff;font-size:15px;">
+                  <option value="natal">🎄 Natal (Paisagem de Inverno, Vermelho Bordô &amp; Neve)</option>
+                  <option value="namorados">💌 Dia dos Namorados (Rosa Antigo, Vinho &amp; Pétalas)</option>
+                  <option value="eventos">🌿 Casamentos &amp; Eventos (Verde Eucalipto &amp; Botânico)</option>
+                  <option value="atelier">✨ Atelier Todo o Ano (Creme, Dourado &amp; Minimalista)</option>
+                </select>
+              </label>
+
+              <label class="field-lbl">
+                <span>Título Personalizado do Hero (deixe vazio para usar o da temática)</span>
+                <input type="text" id="cfg-hero-title" placeholder="Ex: Histórias feitas à mão, para o Dia da Mãe." />
+              </label>
+
+              <div class="form-row-2">
+                <label class="field-lbl">
+                  <span>Subtítulo Personalizado (opcional)</span>
+                  <input type="text" id="cfg-hero-subtitle" placeholder="Ex: Edição limitada feita à mão em Portugal." />
+                </label>
+                <label class="field-lbl">
+                  <span>Texto do Botão Principal (opcional)</span>
+                  <input type="text" id="cfg-hero-cta" placeholder="Ex: Explorar Coleção" />
+                </label>
+              </div>
+
               <button type="submit" class="btn btn-primary" style="margin-top:12px;">Guardar Configurações da Loja</button>
             </form>
           </div>

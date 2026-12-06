@@ -2025,11 +2025,19 @@ function populateStoreSettingsForm() {
   const sh = document.getElementById("cfg-shipping");
   const mbEn = document.getElementById("cfg-mbway-enabled");
   const ifEn = document.getElementById("cfg-ifthenpay-enabled");
+  const season = document.getElementById("cfg-season");
+  const hTitle = document.getElementById("cfg-hero-title");
+  const hSub = document.getElementById("cfg-hero-subtitle");
+  const hCta = document.getElementById("cfg-hero-cta");
   if (wa) wa.value = storeSettings.whatsapp_phone || "";
   if (mb) mb.value = storeSettings.mbway_phone || "";
   if (sh) sh.value = storeSettings.shipping_note || "";
   if (mbEn) mbEn.checked = storeSettings.mbway_enabled !== false;
   if (ifEn) ifEn.checked = !!storeSettings.ifthenpay_enabled;
+  if (season) season.value = storeSettings.active_season || "natal";
+  if (hTitle) hTitle.value = storeSettings.hero_title || "";
+  if (hSub) hSub.value = storeSettings.hero_subtitle || "";
+  if (hCta) hCta.value = storeSettings.hero_cta_text || "";
 }
 
 function renderWebOrders() {
@@ -2126,6 +2134,10 @@ function initWebOrdersEvents() {
         shipping_note: document.getElementById("cfg-shipping").value.trim(),
         mbway_enabled: document.getElementById("cfg-mbway-enabled").checked,
         ifthenpay_enabled: document.getElementById("cfg-ifthenpay-enabled").checked,
+        active_season: document.getElementById("cfg-season").value || "natal",
+        hero_title: document.getElementById("cfg-hero-title").value.trim(),
+        hero_subtitle: document.getElementById("cfg-hero-subtitle").value.trim(),
+        hero_cta_text: document.getElementById("cfg-hero-cta").value.trim(),
         updated_at: new Date().toISOString()
       };
       const { error } = await supabaseClient.from("store_settings").update(payload).eq("id", 1);

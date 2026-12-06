@@ -615,6 +615,27 @@ async function loadPublicStoreSettings() {
       if (shipEl && publicStoreSettings.shipping_note) {
         shipEl.textContent = publicStoreSettings.shipping_note;
       }
+
+      // Apply live seasonal theme & optional custom hero text from Backoffice!
+      const targetSeason = publicStoreSettings.active_season || "natal";
+      if (targetSeason !== currentSeason && SEASON_CONFIGS[targetSeason]) {
+        applySeason(targetSeason);
+        if (document.getElementById("pencil-svg")) {
+          playLayeredEntrance(targetSeason);
+        }
+      }
+      const headlineEl = document.getElementById("hero-headline");
+      const leadEl = document.getElementById("hero-lead");
+      const ctaEl = document.querySelector(".hero-actions .btn-hero-dark");
+      if (headlineEl && publicStoreSettings.hero_title) {
+        headlineEl.textContent = publicStoreSettings.hero_title;
+      }
+      if (leadEl && publicStoreSettings.hero_subtitle) {
+        leadEl.textContent = publicStoreSettings.hero_subtitle;
+      }
+      if (ctaEl && publicStoreSettings.hero_cta_text) {
+        ctaEl.textContent = publicStoreSettings.hero_cta_text;
+      }
     }
   } catch {
     // Keep default fallback settings silently
