@@ -1856,16 +1856,56 @@ html[data-season="atelier"] .layer-bg {
   color: var(--ink-soft);
 }
 
-/* Reveal Animations */
+/* Progressive Choreographed Scroll Reveal Animations */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(30px);
+  filter: blur(2px);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.86s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    filter 0.72s ease var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-up {
+  transform: translateY(28px);
+}
+
+.reveal.reveal-up-scale {
+  transform: translateY(34px) scale(0.95);
+}
+
+.reveal.reveal-left {
+  transform: translateX(-28px);
+}
+
+.reveal.reveal-right {
+  transform: translateX(28px) scale(0.97);
+}
+
+.reveal.reveal-zoom {
+  transform: translateY(32px) scale(0.95);
 }
 
 .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.reveal-up,
+  .reveal.reveal-up-scale,
+  .reveal.reveal-left,
+  .reveal.reveal-right,
+  .reveal.reveal-zoom {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
 }
 
 /* Responsive */

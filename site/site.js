@@ -492,9 +492,59 @@ function initScrollEffects() {
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.08, rootMargin: "0px 0px -48px 0px" }
   );
-  document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+  // Subtle living parallax on hero layers while scrolling down
+  const heroOrnament = document.getElementById("layer-ornament");
+  const heroHolly = document.getElementById("layer-holly");
+  const heroCopy = document.querySelector(".hero-copy");
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      if (y < 950) {
+        if (heroOrnament) heroOrnament.style.transform = `translateY(${(y * 0.14).toFixed(1)}px)`;
+        if (heroHolly) heroHolly.style.transform = `translateY(${(y * -0.07).toFixed(1)}px)`;
+        if (heroCopy) {
+          heroCopy.style.transform = `translateY(${(y * 0.12).toFixed(1)}px)`;
+          heroCopy.style.opacity = `${Math.max(0.15, 1 - y / 620).toFixed(3)}`;
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  function registerStaggerGroup(selector, variant, stepMs) {
+    document.querySelectorAll(selector).forEach((el, idx) => {
+      if (el.dataset.scrollBound) return;
+      el.dataset.scrollBound = "1";
+      el.classList.add("reveal", variant);
+      el.style.setProperty("--reveal-delay", `${Math.min(idx * stepMs, 420)}ms`);
+      obs.observe(el);
+    });
+  }
+
+  window.observeScrollReveals = function observeScrollReveals() {
+    document.querySelectorAll(".reveal").forEach((el) => {
+      if (!el.dataset.scrollBound) {
+        el.dataset.scrollBound = "1";
+        obs.observe(el);
+      }
+    });
+
+    // Choreographed progressive reveals as the visitor scrolls down
+    registerStaggerGroup(".band-side-intro", "reveal-left", 0);
+    registerStaggerGroup(".arch-card", "reveal-up-scale", 110);
+    registerStaggerGroup(".feat-card", "reveal-up-scale", 95);
+    registerStaggerGroup(".cust-group, .studio-step-card, .studio-upgrade-card", "reveal-up", 75);
+    registerStaggerGroup(".stage-card", "reveal-right", 140);
+    registerStaggerGroup(".process-card", "reveal-up-scale", 140);
+    registerStaggerGroup(".events-banner", "reveal-zoom", 0);
+    registerStaggerGroup(".site-footer .footer-inner", "reveal-up", 0);
+  };
+
+  window.observeScrollReveals();
 }
 
 const savedFavs = new Set();
@@ -521,6 +571,7 @@ function renderCollection(filter = "all") {
         </article>`;
     })
     .join("");
+  if (window.observeScrollReveals) window.observeScrollReveals();
 }
 
 // ============================================================
