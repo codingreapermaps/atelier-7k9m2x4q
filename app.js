@@ -1,4 +1,4 @@
-const STORAGE_KEY = "bella_daniel_atelier_v3";
+const STORAGE_KEY = "bella_daniel_atelier_v4";
 
 const TAB_META = {
   overview: {

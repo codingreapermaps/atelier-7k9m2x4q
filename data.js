@@ -161,8 +161,8 @@ const DEFAULT_DATA = {
     },
     {
       id: "ls5",
-      title: "5. Emitir Fatura-Recibo em cada venda",
-      desc: "No Portal das Finanças (gratuito), emitir Fatura-Recibo com o valor vendido e o NIF do cliente (ou 'Consumidor Final'), escolhendo 'IVA — Regime de isenção [art.º 53.º]'.",
+      title: "5. Configurar software de faturação certificado & faturar cada venda",
+      desc: "Escolher já um software certificado pela AT (ex: Moloni, Vendus ou InvoiceXpress — ou a app gratuita ATGo) para emitir Fatura-Recibo com o vosso logótipo, comunicar automaticamente às Finanças e enviar ao cliente com 'IVA — Regime de isenção [art.º 53.º]'.",
       done: false
     },
     {
