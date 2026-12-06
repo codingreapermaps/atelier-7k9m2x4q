@@ -270,6 +270,136 @@ function calcSalesStats() {
   return { totalRevenue, paidRevenue, pendingRevenue, totalUnits, profit, fund, totalStock };
 }
 
+// Visual SVG Preview + Smart Pinterest Inspiration generator
+function getProductSvgPreview(p) {
+  const txt = ((p.name || "") + " " + (p.cat || "")).toLowerCase();
+
+  // Coroa / Guirlanda
+  if (txt.includes("coroa") || txt.includes("guirlanda")) {
+    return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="155" fill="#f3ece1"/>
+      <circle cx="160" cy="78" r="46" fill="none" stroke="#2d4f3e" stroke-width="16" stroke-dasharray="14 6"/>
+      <circle cx="160" cy="78" r="46" fill="none" stroke="#3e6b54" stroke-width="8" stroke-dasharray="8 10"/>
+      <circle cx="160" cy="34" r="6" fill="#b5453a"/>
+      <circle cx="196" cy="54" r="5" fill="#d4af6a"/>
+      <circle cx="124" cy="100" r="5" fill="#d4af6a"/>
+      <circle cx="192" cy="108" r="6" fill="#b5453a"/>
+      <path d="M148 118 L160 138 L172 118 Z" fill="#b5453a"/>
+      <text x="160" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+    </svg>`;
+  }
+
+  // Porta-guardanapos / Mesa
+  if (txt.includes("guardanapo") || txt.includes("mesa")) {
+    return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="155" fill="#f4eee5"/>
+      <rect x="85" y="42" width="150" height="62" rx="12" fill="#e6dccb" stroke="#cbbca4" stroke-width="2"/>
+      <rect x="148" y="34" width="24" height="78" rx="6" fill="#b0833c"/>
+      <circle cx="160" cy="73" r="10" fill="#faf7f2" stroke="#8f6729" stroke-width="2"/>
+      <circle cx="160" cy="73" r="3" fill="#b0833c"/>
+      <text x="160" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+    </svg>`;
+  }
+
+  // Porta-chaves
+  if (txt.includes("porta-chaves") || txt.includes("chave")) {
+    return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="155" fill="#f3ede3"/>
+      <circle cx="160" cy="36" r="14" fill="none" stroke="#8f6729" stroke-width="4"/>
+      <line x1="160" y1="50" x2="160" y2="66" stroke="#8f6729" stroke-width="3"/>
+      <path d="M160 116 C160 116 126 94 126 76 C126 65 135 58 145 58 C152 58 157 62 160 67 C163 62 168 58 175 58 C185 58 194 65 194 76 C194 94 160 116 160 116 Z" fill="#b5453a" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="160" cy="83" r="4" fill="#f4d9a6"/>
+      <text x="160" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+    </svg>`;
+  }
+
+  // Scrunchies / Cabelo
+  if (txt.includes("scrunchie") || txt.includes("cabelo") || txt.includes("elástico")) {
+    return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="155" fill="#f5efe6"/>
+      <circle cx="135" cy="74" r="34" fill="none" stroke="#c99b52" stroke-width="18" stroke-dasharray="12 4"/>
+      <circle cx="185" cy="74" r="30" fill="none" stroke="#2d4f3e" stroke-width="16" stroke-dasharray="10 4"/>
+      <text x="160" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+    </svg>`;
+  }
+
+  // Tote bag / Bolsa / Almofada
+  if (txt.includes("tote") || txt.includes("bolsa") || txt.includes("almofada")) {
+    return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="155" fill="#f2ece2"/>
+      <path d="M138 50 C138 24 182 24 182 50" fill="none" stroke="#8f6729" stroke-width="4"/>
+      <rect x="122" y="48" width="76" height="72" rx="6" fill="#ebe2d2" stroke="#b8a88e" stroke-width="2"/>
+      <text x="160" y="89" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#5c5347">B&amp;D</text>
+      <text x="160" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+    </svg>`;
+  }
+
+  // Enfeites / Feltro / Default
+  return `<svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+    <rect width="320" height="155" fill="#f3ece1"/>
+    <line x1="115" y1="16" x2="115" y2="44" stroke="#b0833c" stroke-width="2"/>
+    <polygon points="115,40 123,62 146,62 127,76 134,98 115,84 96,98 103,76 84,62 107,62" fill="#d9c6a5" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+    <line x1="205" y1="16" x2="205" y2="50" stroke="#b0833c" stroke-width="2"/>
+    <path d="M205 104 C205 104 176 84 176 68 C176 58 184 52 192 52 C198 52 203 56 205 60 C207 56 212 52 218 52 C226 52 234 58 234 68 C234 84 205 104 205 104 Z" fill="#2d4f3e" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="115" cy="68" r="3.5" fill="#b0833c"/>
+    <circle cx="205" cy="75" r="3.5" fill="#f4d9a6"/>
+    <text x="160" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#7a7165">Preview ilustrativo • toque em 📷 para foto real</text>
+  </svg>`;
+}
+
+function getPinterestSuggestions(p) {
+  const cleanName = (p.name || "").replace(/\([^)]*\)/g, "").trim();
+  const txt = (cleanName + " " + (p.cat || "")).toLowerCase();
+
+  let suggestions = [];
+  if (txt.includes("feltro") || txt.includes("enfeite") || txt.includes("pendente")) {
+    suggestions = [
+      { label: "Feltro minimalista", q: "handmade felt ornaments minimalist aesthetic" },
+      { label: "Moldes simples", q: "felt star heart ornament pattern DIY" },
+      { label: "Embalagem bonita", q: "handmade craft packaging ideas minimal" }
+    ];
+  } else if (txt.includes("coroa") || txt.includes("guirlanda")) {
+    suggestions = [
+      { label: "Coroas modernas", q: "minimalist handmade door wreath DIY" },
+      { label: "Com madeira e fita", q: "rustic ribbon wood wreath craft" },
+      { label: "Ideias sazonais", q: "all season handmade wreath aesthetic" }
+    ];
+  } else if (txt.includes("guardanapo") || txt.includes("mesa")) {
+    suggestions = [
+      { label: "Porta-guardanapos", q: "handmade napkin rings ribbon wood DIY" },
+      { label: "Mesa elegante", q: "minimalist table setting handmade decor" }
+    ];
+  } else if (txt.includes("porta-chaves") || txt.includes("chave")) {
+    suggestions = [
+      { label: "Porta-chaves feltro", q: "handmade felt keychain aesthetic DIY" },
+      { label: "Lembranças p/ venda", q: "personalized handmade keychain gift" }
+    ];
+  } else if (txt.includes("scrunchie") || txt.includes("cabelo")) {
+    suggestions = [
+      { label: "Scrunchies cetim", q: "satin scrunchies handmade sewing aesthetic" },
+      { label: "Como embalar", q: "scrunchie packaging card ideas small business" }
+    ];
+  } else if (txt.includes("tote") || txt.includes("bolsa") || txt.includes("almofada")) {
+    suggestions = [
+      { label: "Tote bags simples", q: "minimalist handmade linen tote bag DIY" },
+      { label: "Almofadas artesanais", q: "handmade linen cushion cover sewing" }
+    ];
+  } else {
+    suggestions = [
+      { label: `Ideias: ${cleanName.slice(0, 22)}`, q: `${cleanName} artesanal handmade DIY` },
+      { label: "Estilo minimalista", q: `${cleanName} minimalist aesthetic design` },
+      { label: "Fotos & embalagem", q: `handmade ${p.cat || "craft"} packaging photography` }
+    ];
+  }
+
+  return suggestions
+    .map((s) => {
+      const url = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(s.q)}`;
+      return `<a class="inspo-chip" href="${url}" target="_blank" rel="noopener noreferrer">📌 ${escapeHtml(s.label)}</a>`;
+    })
+    .join("");
+}
+
 function renderPresent() {
   const stats = calcSalesStats();
   document.getElementById("pres-kpi-stock").textContent = stats.totalStock;
@@ -285,7 +415,7 @@ function renderPresent() {
 
   const grid = document.getElementById("present-grid");
   if (!filtered.length) {
-    grid.innerHTML = `<p class="muted">Sem ideias nesta categoria.</p>`;
+    grid.innerHTML = `<p class="muted">Sem peças nesta categoria.</p>`;
     return;
   }
 
@@ -299,14 +429,22 @@ function renderPresent() {
           ? "pill-owner"
           : "pill-media";
       const stock = Number(p.stock) || 0;
+      const previewInner = p.image
+        ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+        : getProductSvgPreview(p);
+
       return `
         <article class="pattern-card">
+          <div class="product-preview">
+            ${previewInner}
+            <button type="button" class="btn-photo-upload" data-upload-photo="${p.id}">📷 ${p.image ? "Trocar foto" : "Foto"}</button>
+          </div>
           <div class="pattern-top">
             <div>
               <span class="pill ${pillClass}" style="margin-bottom:6px;">${escapeHtml(p.cat)} • ${escapeHtml(p.skill)}</span>
               <h4>${escapeHtml(p.name)}</h4>
             </div>
-            <button class="btn-icon" data-del-present="${p.id}" title="Apagar ideia">✕</button>
+            <button class="btn-icon" data-del-present="${p.id}" title="Apagar peça">✕</button>
           </div>
           <div class="stock-bar">
             <div class="stock-controls">
@@ -316,6 +454,10 @@ function renderPresent() {
               <button type="button" class="stock-btn" data-stock-inc="${p.id}" aria-label="Aumentar stock">+</button>
             </div>
             <button type="button" class="btn btn-sell" data-sell-product="${p.id}">Vender</button>
+          </div>
+          <div class="inspo-box">
+            <span class="inspo-label">Inspiração de Design (Pinterest)</span>
+            <div class="inspo-chips">${getPinterestSuggestions(p)}</div>
           </div>
           <div class="pattern-meta">
             <div><strong>Custo → Venda</strong>${fmtEUR2(p.cost)} → <strong>${fmtEUR2(p.price)}</strong></div>
@@ -775,13 +917,54 @@ function initEvents() {
       price: Number(document.getElementById("pr-price").value) || 0,
       stock: 0,
       materials: document.getElementById("pr-materials").value.trim(),
+      image: document.getElementById("pr-image").value.trim(),
       tip: document.getElementById("pr-tip").value.trim(),
       status: "Por testar"
     });
     e.target.reset();
     e.target.classList.add("hidden");
-    saveState("Nova peça adicionada ao inventário!");
+    saveState("Nova peça adicionada com sugestões de inspiração!");
     renderAll();
+  });
+
+  // Phone photo upload & auto-compression for product preview
+  let activePhotoProductId = null;
+  const photoInput = document.getElementById("product-photo-input");
+  photoInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file || !activePhotoProductId) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 480;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        const prod = state.presentProducts.find((p) => p.id === activePhotoProductId);
+        if (prod) {
+          prod.image = dataUrl;
+          saveState("Foto adicionada à peça!");
+          renderPresent();
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   });
 
   // Add checklist item
@@ -888,6 +1071,13 @@ function initEvents() {
 
   // Delegated clicks & changes
   document.addEventListener("click", (e) => {
+    const photoBtn = e.target.closest("[data-upload-photo]");
+    if (photoBtn) {
+      activePhotoProductId = photoBtn.dataset.uploadPhoto;
+      photoInput.click();
+      return;
+    }
+
     const incBtn = e.target.closest("[data-stock-inc]");
     if (incBtn) {
       const p = state.presentProducts.find((x) => x.id === incBtn.dataset.stockInc);

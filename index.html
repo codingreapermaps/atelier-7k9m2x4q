@@ -232,9 +232,11 @@
           <input type="number" id="pr-cost" step="0.5" min="0" placeholder="Custo materiais (€)" required />
           <input type="number" id="pr-price" step="0.5" min="0" placeholder="Preço venda (€)" required />
           <input type="text" id="pr-materials" placeholder="Materiais necessários" />
+          <input type="text" id="pr-image" placeholder="Link de foto / imagem (opcional)" />
           <input type="text" id="pr-tip" placeholder="Dica de venda ou pack" />
-          <button type="submit" class="btn btn-primary">Guardar Ideia</button>
+          <button type="submit" class="btn btn-primary">Guardar Peça</button>
         </form>
+        <input type="file" id="product-photo-input" accept="image/*" hidden />
 
         <div class="patterns-grid" id="present-grid"></div>
       </section>
