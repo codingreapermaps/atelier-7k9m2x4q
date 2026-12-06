@@ -2026,3 +2026,109 @@ select:focus {
   font-size: 0.76rem;
   color: var(--ink-soft, #5f584f);
 }
+
+
+/* Inline Product Price Edit & Dynamic Customizer Config Manager */
+.inline-price-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.inline-price-inputs input {
+  width: 68px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.16));
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cust-cfg-block {
+  margin-bottom: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.cust-cfg-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.cfg-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cfg-shape-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cfg-shape-row input[type="text"],
+.cfg-shape-row input[type="number"],
+.cfg-add-row input[type="text"],
+.cfg-add-row input[type="number"],
+.cfg-add-row select {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+  background: #fff;
+  font-size: 14px;
+  flex: 1;
+  min-width: 110px;
+}
+
+.cfg-add-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.cfg-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cfg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #faf7f2;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.cfg-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  display: inline-block;
+}
+
+.cfg-chip-x {
+  background: none;
+  border: none;
+  color: #777;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 2px;
+}
+
+.cfg-chip-x:hover {
+  color: #a4243b;
+}

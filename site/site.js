@@ -738,6 +738,11 @@ async function loadPublicStoreSettings() {
         heroBgImg.src = publicStoreSettings.hero_image_url;
         if (layerBg) layerBg.classList.add("custom-hero-bg");
       }
+
+      // Apply dynamic Customizer Studio configuration from Backoffice
+      if (publicStoreSettings.customizer_config) {
+        applyDynamicCustomizerConfig(publicStoreSettings.customizer_config);
+      }
     }
   } catch {
     // Keep default fallback settings silently
@@ -789,6 +794,7 @@ function removeFromOrderBag(idx) {
 
 const customState = {
   shape: "heart",
+  visual: "heart",
   shapeLabel: "Coração c/ Laço",
   baseHex: "#8b2626",
   baseName: "Vermelho Natal",
@@ -815,11 +821,90 @@ const SHAPE_BASE_PRICES = {
   stocking: 12
 };
 
+let dynamicNameFee = 1.5;
+let dynamicGiftboxFee = 2.5;
+
+function applyDynamicCustomizerConfig(cfg) {
+  if (!cfg || typeof cfg !== "object") return;
+  if (typeof cfg.nameFee === "number") dynamicNameFee = cfg.nameFee;
+  if (typeof cfg.giftboxFee === "number") dynamicGiftboxFee = cfg.giftboxFee;
+
+  if (Array.isArray(cfg.shapes) && cfg.shapes.length) {
+    const enabledShapes = cfg.shapes.filter((s) => s.enabled !== false);
+    const shapeGroup = document.getElementById("cust-shape-group");
+    if (enabledShapes.length) {
+      enabledShapes.forEach((s) => {
+        SHAPE_BASE_PRICES[s.id] = Number(s.price) || 0;
+      });
+      if (shapeGroup) {
+        shapeGroup.innerHTML = enabledShapes
+          .map(
+            (s, i) =>
+              `<button type="button" class="cpill ${i === 0 ? "active" : ""}" data-cust-shape="${s.id}" data-cust-visual="${s.visual || s.id}">${s.label}</button>`
+          )
+          .join("");
+      }
+      customState.shape = enabledShapes[0].id;
+      customState.visual = enabledShapes[0].visual || enabledShapes[0].id;
+      customState.shapeLabel = enabledShapes[0].label;
+    }
+  }
+
+  if (Array.isArray(cfg.baseColors) && cfg.baseColors.length) {
+    const baseGroup = document.getElementById("cust-base-group");
+    if (baseGroup) {
+      baseGroup.innerHTML = cfg.baseColors
+        .map(
+          (c, i) =>
+            `<button type="button" class="cdot ${i === 0 ? "active" : ""}" data-base-hex="${c.hex}" data-base-name="${c.name}" style="background:${c.hex};" title="${c.name}"></button>`
+        )
+        .join("");
+      customState.baseHex = cfg.baseColors[0].hex;
+      customState.baseName = cfg.baseColors[0].name;
+      const lbl = document.getElementById("lbl-base-color");
+      if (lbl) lbl.textContent = customState.baseName;
+    }
+  }
+
+  if (Array.isArray(cfg.ribbonColors) && cfg.ribbonColors.length) {
+    const ribGroup = document.getElementById("cust-ribbon-group");
+    if (ribGroup) {
+      ribGroup.innerHTML = cfg.ribbonColors
+        .map(
+          (c, i) =>
+            `<button type="button" class="cdot ${i === 0 ? "active" : ""}" data-ribbon-hex="${c.hex}" data-ribbon-name="${c.name}" style="background:${c.hex};" title="${c.name}"></button>`
+        )
+        .join("");
+      customState.ribbonHex = cfg.ribbonColors[0].hex;
+      customState.ribbonName = cfg.ribbonColors[0].name;
+      const lbl = document.getElementById("lbl-ribbon-color");
+      if (lbl) lbl.textContent = customState.ribbonName;
+    }
+  }
+
+  if (Array.isArray(cfg.finishes) && cfg.finishes.length) {
+    const enabledFin = cfg.finishes.filter((f) => f.enabled !== false);
+    const finGroup = document.getElementById("cust-finish-group");
+    if (finGroup && enabledFin.length) {
+      finGroup.innerHTML = enabledFin
+        .map(
+          (f, i) =>
+            `<button type="button" class="cpill ${i === 0 ? "active" : ""}" data-cust-finish="${f.id}">${f.label}</button>`
+        )
+        .join("");
+      customState.finish = enabledFin[0].id;
+      customState.finishLabel = enabledFin[0].label;
+    }
+  }
+
+  renderCustomizer();
+}
+
 function calculateCustomPrice() {
   const { shape, qty, names, giftbox } = customState;
-  const baseUnit = SHAPE_BASE_PRICES[shape] || 4;
+  const baseUnit = SHAPE_BASE_PRICES[shape] ?? 4;
   const personalizedCount = Math.min(qty, names.length);
-  let subtotal = baseUnit * qty + personalizedCount * 1.5;
+  let subtotal = baseUnit * qty + personalizedCount * dynamicNameFee;
   let discountNote = "";
   if (qty >= 40) {
     subtotal *= 0.8;
@@ -831,7 +916,7 @@ function calculateCustomPrice() {
     subtotal *= 0.9;
     discountNote = "Desconto pack −10%";
   }
-  const boxExtra = giftbox ? 2.5 : 0;
+  const boxExtra = giftbox ? dynamicGiftboxFee : 0;
   return { total: subtotal + boxExtra, discountNote };
 }
 
@@ -900,7 +985,8 @@ function renderCustomizer() {
   const svg = document.getElementById("customizer-svg");
   if (!svg) return;
 
-  const { shape, baseHex, pattern, stitchHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
+  const { baseHex, pattern, stitchHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
+  const shape = customState.visual || customState.shape;
   const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5" || baseHex === "#efe4d2";
   const hasStitch = stitchHex !== "none";
   const stitchStroke = hasStitch ? stitchHex : "transparent";
@@ -1099,64 +1185,66 @@ function buildCustomBagItem() {
 }
 
 function initSwatches() {
-  document.querySelectorAll("[data-cust-shape]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.shape = btn.dataset.custShape;
-      customState.shapeLabel = btn.textContent.trim();
-      document.querySelectorAll("[data-cust-shape]").forEach((b) => b.classList.toggle("active", b === btn));
+  document.addEventListener("click", (e) => {
+    const shapeBtn = e.target.closest("[data-cust-shape]");
+    if (shapeBtn) {
+      customState.shape = shapeBtn.dataset.custShape;
+      customState.visual = shapeBtn.dataset.custVisual || shapeBtn.dataset.custShape;
+      customState.shapeLabel = shapeBtn.textContent.trim();
+      document.querySelectorAll("[data-cust-shape]").forEach((b) => b.classList.toggle("active", b === shapeBtn));
       renderCustomizer();
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-base-hex]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.baseHex = btn.dataset.baseHex;
-      customState.baseName = btn.dataset.baseName;
+    const baseBtn = e.target.closest("[data-base-hex]");
+    if (baseBtn) {
+      customState.baseHex = baseBtn.dataset.baseHex;
+      customState.baseName = baseBtn.dataset.baseName;
       const lbl = document.getElementById("lbl-base-color");
       if (lbl) lbl.textContent = customState.baseName;
-      document.querySelectorAll("[data-base-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-base-hex]").forEach((b) => b.classList.toggle("active", b === baseBtn));
       renderCustomizer();
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-cust-pattern]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.pattern = btn.dataset.custPattern;
-      customState.patternName = btn.textContent.trim();
-      document.querySelectorAll("[data-cust-pattern]").forEach((b) => b.classList.toggle("active", b === btn));
+    const patBtn = e.target.closest("[data-cust-pattern]");
+    if (patBtn) {
+      customState.pattern = patBtn.dataset.custPattern;
+      customState.patternName = patBtn.textContent.trim();
+      document.querySelectorAll("[data-cust-pattern]").forEach((b) => b.classList.toggle("active", b === patBtn));
       renderCustomizer();
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-stitch-hex]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.stitchHex = btn.dataset.stitchHex;
-      customState.stitchName = btn.dataset.stitchName;
+    const stBtn = e.target.closest("[data-stitch-hex]");
+    if (stBtn) {
+      customState.stitchHex = stBtn.dataset.stitchHex;
+      customState.stitchName = stBtn.dataset.stitchName;
       const lbl = document.getElementById("lbl-stitch-color");
       if (lbl) lbl.textContent = customState.stitchName;
-      document.querySelectorAll("[data-stitch-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-stitch-hex]").forEach((b) => b.classList.toggle("active", b === stBtn));
       renderCustomizer();
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-ribbon-hex]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.ribbonHex = btn.dataset.ribbonHex;
-      customState.ribbonName = btn.dataset.ribbonName;
+    const ribBtn = e.target.closest("[data-ribbon-hex]");
+    if (ribBtn) {
+      customState.ribbonHex = ribBtn.dataset.ribbonHex;
+      customState.ribbonName = ribBtn.dataset.ribbonName;
       const lbl = document.getElementById("lbl-ribbon-color");
       if (lbl) lbl.textContent = customState.ribbonName;
-      document.querySelectorAll("[data-ribbon-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-ribbon-hex]").forEach((b) => b.classList.toggle("active", b === ribBtn));
       renderCustomizer();
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-cust-finish]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      customState.finish = btn.dataset.custFinish;
-      customState.finishLabel = btn.textContent.trim();
-      document.querySelectorAll("[data-cust-finish]").forEach((b) => b.classList.toggle("active", b === btn));
+    const finBtn = e.target.closest("[data-cust-finish]");
+    if (finBtn) {
+      customState.finish = finBtn.dataset.custFinish;
+      customState.finishLabel = finBtn.textContent.trim();
+      document.querySelectorAll("[data-cust-finish]").forEach((b) => b.classList.toggle("active", b === finBtn));
       renderCustomizer();
-    });
+    }
   });
 
   // Visual Multi-Name Chip Builder

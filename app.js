@@ -1009,7 +1009,14 @@ function renderPresent() {
             <div class="inspo-chips">${getPinterestSuggestions(p)}</div>
           </div>
           <div class="pattern-meta">
-            <div><strong>Custo → Venda</strong>${fmtEUR2(p.cost)} → <strong>${fmtEUR2(p.price)}</strong></div>
+            <div class="inline-price-edit">
+              <strong>Custo (€) → Venda (€)</strong>
+              <div class="inline-price-inputs">
+                <input type="number" step="0.5" min="0" value="${Number(p.cost) || 0}" data-present-cost="${p.id}" aria-label="Custo de produção" />
+                <span>→</span>
+                <input type="number" step="0.5" min="0" value="${Number(p.price) || 0}" data-present-price="${p.id}" aria-label="Preço de venda no site" />
+              </div>
+            </div>
             <div><strong>Lucro / Peça</strong><span style="color:var(--forest);font-weight:700;">+${fmtEUR2(profit)}</span></div>
           </div>
           ${p.materials ? `<div class="tiny-note" style="margin-top:0;"><strong>Materiais:</strong> ${escapeHtml(p.materials)}</div>` : ""}
@@ -1920,6 +1927,26 @@ function initEvents() {
       return;
     }
 
+    if (e.target.matches("[data-present-price]")) {
+      const prod = state.presentProducts.find((p) => p.id === e.target.dataset.presentPrice);
+      if (prod) {
+        prod.price = Math.max(0, Number(e.target.value) || 0);
+        saveState("Preço atualizado e sincronizado com o site!");
+        renderPresent();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-present-cost]")) {
+      const prod = state.presentProducts.find((p) => p.id === e.target.dataset.presentCost);
+      if (prod) {
+        prod.cost = Math.max(0, Number(e.target.value) || 0);
+        saveState("Custo atualizado");
+        renderPresent();
+      }
+      return;
+    }
+
     if (e.target.matches("[data-client-status]")) {
       const cli = state.clients.find((c) => c.id === e.target.dataset.clientStatus);
       if (cli) {
@@ -2041,6 +2068,7 @@ function populateStoreSettingsForm() {
   if (hCta) hCta.value = storeSettings.hero_cta_text || "";
   if (hImg) hImg.value = storeSettings.hero_image_url || "";
   updateHeroPreview(storeSettings.hero_image_url || "");
+  loadCustomizerConfigIntoUI(storeSettings.customizer_config);
 }
 
 function updateHeroPreview(url) {
@@ -2327,6 +2355,253 @@ function initWebOrdersEvents() {
     order.synced_to_sales = true;
     renderWebOrders();
   });
+
+  initCustomizerConfigManager();
+}
+
+// ============================================================
+// CONFIGURADOR DINÂMICO DO ESTÚDIO DE PERSONALIZAÇÃO (BACKOFFICE)
+// ============================================================
+const DEFAULT_CUSTOMIZER_CFG = {
+  nameFee: 1.5,
+  giftboxFee: 2.5,
+  shapes: [
+    { id: "heart", visual: "heart", label: "Coração c/ Laço", price: 3.5, enabled: true },
+    { id: "star", visual: "star", label: "Estrela de Natal", price: 3.75, enabled: true },
+    { id: "keychain", visual: "keychain", label: "Porta-Chaves", price: 5.5, enabled: true },
+    { id: "wreath", visual: "wreath", label: "Coroa de Porta", price: 22, enabled: true },
+    { id: "stocking", visual: "stocking", label: "Meia de Natal", price: 12, enabled: true }
+  ],
+  finishes: [
+    { id: "pearl", label: "Pérola Natural", enabled: true },
+    { id: "wood", label: "Botão de Madeira", enabled: true },
+    { id: "bell", label: "Mini Sino Dourado", enabled: true },
+    { id: "holly", label: "Raminho de Azevinho", enabled: true },
+    { id: "goldstar", label: "Estrela Dourada", enabled: true },
+    { id: "minimal", label: "Sem Aplique", enabled: true }
+  ],
+  baseColors: [
+    { hex: "#8b2626", name: "Vermelho Natal" },
+    { hex: "#5c1a22", name: "Bordô Veludo" },
+    { hex: "#183127", name: "Verde Pinheiro" },
+    { hex: "#d8c3a5", name: "Linho Cru" },
+    { hex: "#f3eee6", name: "Branco Neve" },
+    { hex: "#c98986", name: "Rosa Velho" },
+    { hex: "#1c2a3a", name: "Azul Meia-Noite" },
+    { hex: "#23211e", name: "Preto Atelier" }
+  ],
+  ribbonColors: [
+    { hex: "#e8dcc9", name: "Creme Pérola" },
+    { hex: "#b58943", name: "Dourado Champagne" },
+    { hex: "#8b2626", name: "Vermelho Natal" },
+    { hex: "#5c1a22", name: "Bordô Vinho" },
+    { hex: "#1f382e", name: "Verde Floresta" },
+    { hex: "#c48a8e", name: "Rosa Antigo" },
+    { hex: "#23374d", name: "Azul Marinho" }
+  ]
+};
+
+let customizerCfg = structuredClone(DEFAULT_CUSTOMIZER_CFG);
+
+function loadCustomizerConfigIntoUI(saved) {
+  if (saved && typeof saved === "object" && Array.isArray(saved.shapes) && saved.shapes.length) {
+    customizerCfg = {
+      ...structuredClone(DEFAULT_CUSTOMIZER_CFG),
+      ...saved
+    };
+  } else {
+    customizerCfg = structuredClone(DEFAULT_CUSTOMIZER_CFG);
+  }
+  const nf = document.getElementById("cfg-name-fee");
+  const gf = document.getElementById("cfg-giftbox-fee");
+  if (nf) nf.value = customizerCfg.nameFee ?? 1.5;
+  if (gf) gf.value = customizerCfg.giftboxFee ?? 2.5;
+  renderCustomizerConfigLists();
+}
+
+function renderCustomizerConfigLists() {
+  const shapesEl = document.getElementById("cfg-shapes-list");
+  if (shapesEl) {
+    shapesEl.innerHTML = customizerCfg.shapes
+      .map(
+        (s, idx) => `
+        <div class="cfg-shape-row">
+          <input type="checkbox" data-cfg-shape-en="${idx}" ${s.enabled !== false ? "checked" : ""} title="Mostrar no site" />
+          <input type="text" data-cfg-shape-lbl="${idx}" value="${escapeHtml(s.label)}" />
+          <input type="number" step="0.25" min="0" data-cfg-shape-price="${idx}" value="${Number(s.price) || 0}" style="max-width:92px;" />
+          <span class="tiny-note" style="margin:0;">€</span>
+          <button type="button" class="btn-icon" data-cfg-shape-del="${idx}" title="Remover">✕</button>
+        </div>`
+      )
+      .join("");
+  }
+
+  const finEl = document.getElementById("cfg-finishes-list");
+  if (finEl) {
+    finEl.innerHTML = customizerCfg.finishes
+      .map(
+        (f, idx) => `
+        <label class="cfg-chip">
+          <input type="checkbox" data-cfg-fin-en="${idx}" ${f.enabled !== false ? "checked" : ""} />
+          <span>${escapeHtml(f.label)}</span>
+          <button type="button" class="cfg-chip-x" data-cfg-fin-del="${idx}" aria-label="Remover">✕</button>
+        </label>`
+      )
+      .join("");
+  }
+
+  const baseEl = document.getElementById("cfg-basecolors-list");
+  if (baseEl) {
+    baseEl.innerHTML = customizerCfg.baseColors
+      .map(
+        (c, idx) => `
+        <span class="cfg-chip">
+          <i class="cfg-dot" style="background:${escapeHtml(c.hex)};"></i>
+          <span>${escapeHtml(c.name)}</span>
+          <button type="button" class="cfg-chip-x" data-cfg-base-del="${idx}" aria-label="Remover">✕</button>
+        </span>`
+      )
+      .join("");
+  }
+
+  const ribEl = document.getElementById("cfg-ribboncolors-list");
+  if (ribEl) {
+    ribEl.innerHTML = customizerCfg.ribbonColors
+      .map(
+        (c, idx) => `
+        <span class="cfg-chip">
+          <i class="cfg-dot" style="background:${escapeHtml(c.hex)};"></i>
+          <span>${escapeHtml(c.name)}</span>
+          <button type="button" class="cfg-chip-x" data-cfg-rib-del="${idx}" aria-label="Remover">✕</button>
+        </span>`
+      )
+      .join("");
+  }
+}
+
+function initCustomizerConfigManager() {
+  renderCustomizerConfigLists();
+
+  const addShapeBtn = document.getElementById("btn-add-cfg-shape");
+  if (addShapeBtn) {
+    addShapeBtn.addEventListener("click", () => {
+      const lbl = document.getElementById("new-shape-label").value.trim();
+      const price = Number(document.getElementById("new-shape-price").value) || 5;
+      const visual = document.getElementById("new-shape-visual").value || "heart";
+      if (!lbl) return;
+      customizerCfg.shapes.push({
+        id: "custom_" + Date.now().toString(36),
+        visual,
+        label: lbl,
+        price,
+        enabled: true
+      });
+      document.getElementById("new-shape-label").value = "";
+      document.getElementById("new-shape-price").value = "";
+      renderCustomizerConfigLists();
+    });
+  }
+
+  const addFinBtn = document.getElementById("btn-add-cfg-finish");
+  if (addFinBtn) {
+    addFinBtn.addEventListener("click", () => {
+      const lbl = document.getElementById("new-finish-label").value.trim();
+      if (!lbl) return;
+      customizerCfg.finishes.push({
+        id: "fin_" + Date.now().toString(36),
+        label: lbl,
+        enabled: true
+      });
+      document.getElementById("new-finish-label").value = "";
+      renderCustomizerConfigLists();
+    });
+  }
+
+  const addBaseBtn = document.getElementById("btn-add-cfg-base");
+  if (addBaseBtn) {
+    addBaseBtn.addEventListener("click", () => {
+      const hex = document.getElementById("new-base-hex").value;
+      const name = document.getElementById("new-base-name").value.trim();
+      if (!name) return;
+      customizerCfg.baseColors.push({ hex, name });
+      document.getElementById("new-base-name").value = "";
+      renderCustomizerConfigLists();
+    });
+  }
+
+  const addRibBtn = document.getElementById("btn-add-cfg-ribbon");
+  if (addRibBtn) {
+    addRibBtn.addEventListener("click", () => {
+      const hex = document.getElementById("new-ribbon-hex").value;
+      const name = document.getElementById("new-ribbon-name").value.trim();
+      if (!name) return;
+      customizerCfg.ribbonColors.push({ hex, name });
+      document.getElementById("new-ribbon-name").value = "";
+      renderCustomizerConfigLists();
+    });
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-cfg-shape-en]")) {
+      customizerCfg.shapes[Number(e.target.dataset.cfgShapeEn)].enabled = e.target.checked;
+    } else if (e.target.matches("[data-cfg-shape-lbl]")) {
+      customizerCfg.shapes[Number(e.target.dataset.cfgShapeLbl)].label = e.target.value.trim();
+    } else if (e.target.matches("[data-cfg-shape-price]")) {
+      customizerCfg.shapes[Number(e.target.dataset.cfgShapePrice)].price = Math.max(0, Number(e.target.value) || 0);
+    } else if (e.target.matches("[data-cfg-fin-en]")) {
+      customizerCfg.finishes[Number(e.target.dataset.cfgFinEn)].enabled = e.target.checked;
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const sDel = e.target.closest("[data-cfg-shape-del]");
+    if (sDel) {
+      customizerCfg.shapes.splice(Number(sDel.dataset.cfgShapeDel), 1);
+      renderCustomizerConfigLists();
+      return;
+    }
+    const fDel = e.target.closest("[data-cfg-fin-del]");
+    if (fDel) {
+      customizerCfg.finishes.splice(Number(fDel.dataset.cfgFinDel), 1);
+      renderCustomizerConfigLists();
+      return;
+    }
+    const bDel = e.target.closest("[data-cfg-base-del]");
+    if (bDel) {
+      customizerCfg.baseColors.splice(Number(bDel.dataset.cfgBaseDel), 1);
+      renderCustomizerConfigLists();
+      return;
+    }
+    const rDel = e.target.closest("[data-cfg-rib-del]");
+    if (rDel) {
+      customizerCfg.ribbonColors.splice(Number(rDel.dataset.cfgRibDel), 1);
+      renderCustomizerConfigLists();
+    }
+  });
+
+  const saveBtn = document.getElementById("btn-save-customizer-cfg");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      if (!supabaseClient || !currentUser) {
+        showToast("Faça login para guardar o Estúdio.");
+        return;
+      }
+      customizerCfg.nameFee = Math.max(0, Number(document.getElementById("cfg-name-fee").value) || 0);
+      customizerCfg.giftboxFee = Math.max(0, Number(document.getElementById("cfg-giftbox-fee").value) || 0);
+
+      const { error } = await supabaseClient
+        .from("store_settings")
+        .update({ customizer_config: customizerCfg, updated_at: new Date().toISOString() })
+        .eq("id", 1);
+
+      if (error) {
+        showToast("Erro ao guardar Estúdio: " + error.message);
+        return;
+      }
+      storeSettings.customizer_config = customizerCfg;
+      showToast("Estúdio de Personalização guardado e publicado no site!");
+    });
+  }
 }
 
 // Init
