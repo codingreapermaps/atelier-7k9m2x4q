@@ -1,0 +1,751 @@
+const STORAGE_KEY = "bella_daniel_alfaiataria_v1";
+
+const TAB_META = {
+  overview: {
+    title: "Visão Geral",
+    subtitle: "O vosso guia completo e painel de gestão para lançar a alfaiataria do zero."
+  },
+  checklist: {
+    title: "Checklist de Arranque",
+    subtitle: "Todas as etapas legais, técnicas e de marca para inicializar o atelier em Portugal."
+  },
+  shopping: {
+    title: "Lista de Compras & Orçamento",
+    subtitle: "Equipamentos, ferramentas e materiais organizados por prioridade e custo estimado."
+  },
+  patterns: {
+    title: "Guia de Moldes",
+    subtitle: "Progressão recomendada de peças para começar com confiança e rentabilidade."
+  },
+  business: {
+    title: "Gestão Empresarial & Preçário",
+    subtitle: "Calculadora de preços, custos fixos mensais e fichas de clientes piloto."
+  }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_DATA),
+        ...parsed
+      };
+    }
+  } catch (e) {
+    console.warn("Erro ao carregar dados guardados:", e);
+  }
+  return structuredClone(DEFAULT_DATA);
+}
+
+function saveState(msg) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const ind = document.getElementById("save-indicator");
+    ind.textContent = "● Guardado agora";
+    setTimeout(() => {
+      ind.textContent = "● Guardado localmente";
+    }, 1500);
+    if (msg) showToast(msg);
+  } catch (e) {
+    console.error("Erro ao guardar:", e);
+  }
+}
+
+function showToast(text) {
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function fmtEUR(val) {
+  return new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0
+  }).format(Number(val) || 0);
+}
+
+function fmtEUR2(val) {
+  return new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(val) || 0);
+}
+
+function uid(prefix) {
+  return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Navigation
+function initNav() {
+  const sidebar = document.getElementById("sidebar");
+  document.getElementById("menu-toggle").addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("page-title").textContent = TAB_META[tab].title;
+      document.getElementById("page-subtitle").textContent = TAB_META[tab].subtitle;
+      sidebar.classList.remove("open");
+    });
+  });
+}
+
+// Render All
+function renderAll() {
+  renderOverview();
+  renderChecklist();
+  renderShopping();
+  renderPatterns();
+  renderBusiness();
+  updateBadges();
+}
+
+function updateBadges() {
+  const totalCheck = state.checklist.length;
+  const doneCheck = state.checklist.filter((c) => c.done).length;
+  const pct = totalCheck ? Math.round((doneCheck / totalCheck) * 100) : 0;
+  document.getElementById("badge-checklist").textContent = pct + "%";
+
+  const remainingShop = state.shopping
+    .filter((s) => !s.bought)
+    .reduce((acc, s) => acc + s.qty * s.price, 0);
+  document.getElementById("badge-shopping").textContent = fmtEUR(remainingShop);
+
+  const readyPatterns = state.patterns.filter(
+    (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
+  ).length;
+  document.getElementById("badge-patterns").textContent = `${readyPatterns}/${state.patterns.length}`;
+}
+
+// 1. OVERVIEW
+function renderOverview() {
+  const totalCheck = state.checklist.length;
+  const doneCheck = state.checklist.filter((c) => c.done).length;
+  const checkPct = totalCheck ? Math.round((doneCheck / totalCheck) * 100) : 0;
+
+  document.getElementById("kpi-checklist").textContent = checkPct + "%";
+  document.getElementById("kpi-checklist-bar").style.width = checkPct + "%";
+  document.getElementById("kpi-checklist-sub").textContent = `${doneCheck} de ${totalCheck} tarefas concluídas`;
+
+  const essentialBudget = state.shopping
+    .filter((s) => s.tier === "Essencial")
+    .reduce((a, s) => a + s.qty * s.price, 0);
+  const totalBudget = state.shopping.reduce((a, s) => a + s.qty * s.price, 0);
+  const spent = state.shopping
+    .filter((s) => s.bought)
+    .reduce((a, s) => a + s.qty * s.price, 0);
+  const boughtCount = state.shopping.filter((s) => s.bought).length;
+  const spentPct = totalBudget ? Math.min(100, Math.round((spent / totalBudget) * 100)) : 0;
+
+  document.getElementById("kpi-essential").textContent = fmtEUR(essentialBudget);
+  document.getElementById("kpi-total-budget").textContent = `Total geral estimado: ${fmtEUR(totalBudget)}`;
+  document.getElementById("kpi-spent").textContent = fmtEUR(spent);
+  document.getElementById("kpi-spent-bar").style.width = spentPct + "%";
+  document.getElementById("kpi-items-bought").textContent = `${boughtCount} de ${state.shopping.length} itens comprados`;
+
+  const readyPatterns = state.patterns.filter(
+    (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
+  ).length;
+  const patPct = state.patterns.length ? Math.round((readyPatterns / state.patterns.length) * 100) : 0;
+  document.getElementById("kpi-patterns").textContent = `${readyPatterns} / ${state.patterns.length}`;
+  document.getElementById("kpi-patterns-bar").style.width = patPct + "%";
+
+  // Roadmap
+  const roadmapEl = document.getElementById("roadmap-list");
+  roadmapEl.innerHTML = state.roadmap
+    .map(
+      (step) => `
+      <div class="roadmap-step">
+        <div class="roadmap-num">${step.num}</div>
+        <div class="roadmap-body">
+          <h4>${escapeHtml(step.title)}</h4>
+          <p>${escapeHtml(step.desc)}</p>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  // Notes
+  const notesEl = document.getElementById("notes-list");
+  if (!state.notes.length) {
+    notesEl.innerHTML = `<p class="muted">Sem notas ainda. Adicionem ideias ou lembretes acima!</p>`;
+  } else {
+    notesEl.innerHTML = state.notes
+      .map(
+        (n) => `
+        <div class="note-item">
+          <div>
+            <div>${escapeHtml(n.text)}</div>
+            <div class="note-meta">
+              <span class="pill pill-owner">${escapeHtml(n.author)}</span>
+              <span>${escapeHtml(n.date)}</span>
+            </div>
+          </div>
+          <button class="btn-icon" data-del-note="${n.id}" title="Apagar nota">✕</button>
+        </div>`
+      )
+      .join("");
+  }
+}
+
+// 2. CHECKLIST
+function renderChecklist() {
+  const catFilter = document.getElementById("filter-check-cat").value;
+  const ownerFilter = document.getElementById("filter-check-owner").value;
+  const statusFilter = document.getElementById("filter-check-status").value;
+
+  const filtered = state.checklist.filter((item) => {
+    if (catFilter !== "all" && item.cat !== catFilter) return false;
+    if (ownerFilter !== "all" && item.owner !== ownerFilter) return false;
+    if (statusFilter === "pending" && item.done) return false;
+    if (statusFilter === "done" && !item.done) return false;
+    return true;
+  });
+
+  const groups = {};
+  filtered.forEach((item) => {
+    if (!groups[item.cat]) groups[item.cat] = [];
+    groups[item.cat].push(item);
+  });
+
+  const container = document.getElementById("checklist-container");
+  const cats = Object.keys(groups);
+  if (!cats.length) {
+    container.innerHTML = `<p class="muted">Nenhuma tarefa corresponde aos filtros selecionados.</p>`;
+    return;
+  }
+
+  container.innerHTML = cats
+    .map((cat) => {
+      const items = groups[cat];
+      const done = items.filter((i) => i.done).length;
+      return `
+        <div>
+          <div class="check-group-title">
+            <span>${escapeHtml(cat)}</span>
+            <span class="check-group-count">${done}/${items.length} concluídas</span>
+          </div>
+          ${items
+            .map((item) => {
+              const prioClass =
+                item.priority === "Alta"
+                  ? "pill-alta"
+                  : item.priority === "Média"
+                  ? "pill-media"
+                  : "pill-baixa";
+              return `
+                <div class="check-item ${item.done ? "done" : ""}">
+                  <input type="checkbox" data-toggle-check="${item.id}" ${item.done ? "checked" : ""} />
+                  <div class="check-body">
+                    <div class="check-title">${escapeHtml(item.title)}</div>
+                    ${item.detail ? `<div class="check-detail">${escapeHtml(item.detail)}</div>` : ""}
+                  </div>
+                  <div class="check-tags">
+                    <span class="pill pill-owner">${escapeHtml(item.owner)}</span>
+                    <span class="pill ${prioClass}">${escapeHtml(item.priority)}</span>
+                    <button class="btn-icon" data-del-check="${item.id}" title="Remover tarefa">✕</button>
+                  </div>
+                </div>`;
+            })
+            .join("")}
+        </div>`;
+    })
+    .join("");
+}
+
+// 3. SHOPPING LIST
+function renderShopping() {
+  const essential = state.shopping
+    .filter((s) => s.tier === "Essencial")
+    .reduce((a, s) => a + s.qty * s.price, 0);
+  const total = state.shopping.reduce((a, s) => a + s.qty * s.price, 0);
+  const bought = state.shopping
+    .filter((s) => s.bought)
+    .reduce((a, s) => a + s.qty * s.price, 0);
+
+  document.getElementById("shop-essential").textContent = fmtEUR(essential);
+  document.getElementById("shop-total").textContent = fmtEUR(total);
+  document.getElementById("shop-bought").textContent = fmtEUR(bought);
+  document.getElementById("shop-remaining").textContent = fmtEUR(total - bought);
+
+  const catFilter = document.getElementById("filter-shop-cat").value;
+  const tierFilter = document.getElementById("filter-shop-tier").value;
+
+  const filtered = state.shopping.filter((s) => {
+    if (catFilter !== "all" && s.cat !== catFilter) return false;
+    if (tierFilter !== "all" && s.tier !== tierFilter) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("shopping-tbody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="muted">Sem itens nesta vista.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((item) => {
+      const tierClass =
+        item.tier === "Essencial"
+          ? "pill-essencial"
+          : item.tier === "Recomendado"
+          ? "pill-recomendado"
+          : "pill-fase2";
+      return `
+        <tr class="${item.bought ? "bought" : ""}">
+          <td>
+            <input type="checkbox" data-toggle-shop="${item.id}" ${item.bought ? "checked" : ""} />
+          </td>
+          <td>
+            <span class="item-name">${escapeHtml(item.name)}</span>
+            ${item.note ? `<span class="item-note">${escapeHtml(item.note)}</span>` : ""}
+          </td>
+          <td>${escapeHtml(item.cat)}</td>
+          <td><span class="pill ${tierClass}">${escapeHtml(item.tier)}</span></td>
+          <td>
+            <input type="number" class="inline-num" min="1" value="${item.qty}" data-shop-qty="${item.id}" />
+          </td>
+          <td>
+            <input type="number" class="inline-num" min="0" step="1" value="${item.price}" data-shop-price="${item.id}" />
+          </td>
+          <td><strong>${fmtEUR(item.qty * item.price)}</strong></td>
+          <td>
+            <button class="btn-icon" data-del-shop="${item.id}" title="Remover item">✕</button>
+          </td>
+        </tr>`;
+    })
+    .join("");
+}
+
+// 4. PATTERNS GUIDE
+const PATTERN_STATUSES = [
+  "Por estudar",
+  "Em treino (Toile)",
+  "Molde Base Pronto",
+  "Pronto p/ Venda"
+];
+
+function renderPatterns() {
+  const grid = document.getElementById("patterns-grid");
+  grid.innerHTML = state.patterns
+    .map((p) => {
+      const lvlClass = p.level.includes("Nível 1")
+        ? "pill-media"
+        : p.level.includes("Nível 2")
+        ? "pill-alta"
+        : "pill-owner";
+      return `
+        <article class="pattern-card">
+          <div class="pattern-top">
+            <div>
+              <span class="pill ${lvlClass}" style="margin-bottom:6px;">${escapeHtml(p.level)}</span>
+              <h4>${escapeHtml(p.name)}</h4>
+            </div>
+            <button class="btn-icon" data-del-pattern="${p.id}" title="Apagar molde">✕</button>
+          </div>
+          <div class="pattern-meta">
+            <div><strong>Tecido Sugerido</strong>${escapeHtml(p.fabric)}</div>
+            <div><strong>Tempo Médio</strong>${escapeHtml(p.hours)}</div>
+          </div>
+          ${p.measures ? `<div class="tiny-note" style="margin-top:0;"><strong>Medidas:</strong> ${escapeHtml(p.measures)}</div>` : ""}
+          <p class="pattern-tip">${escapeHtml(p.tip)}</p>
+          <div class="pattern-footer">
+            <span class="tiny-note" style="margin:0;">Estado:</span>
+            <select data-pattern-status="${p.id}">
+              ${PATTERN_STATUSES.map(
+                (st) => `<option value="${st}" ${p.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+// 5. BUSINESS (Calculator, Fixed Costs, Clients)
+function renderBusiness() {
+  updateCalculator();
+
+  // Fixed Costs
+  const fixedList = document.getElementById("fixed-list");
+  fixedList.innerHTML = state.fixedCosts
+    .map(
+      (f) => `
+      <div class="fixed-item">
+        <span>${escapeHtml(f.name)}</span>
+        <div>
+          <strong>${fmtEUR(f.amount)}</strong>
+          <button class="btn-icon" data-del-fixed="${f.id}" title="Remover">✕</button>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  // Clients
+  const tbody = document.getElementById("clients-tbody");
+  if (!state.clients.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">Sem clientes registados ainda.</td></tr>`;
+    return;
+  }
+
+  const statuses = ["Orçamento", "Medidas Tiradas", "1ª Prova", "2ª Prova", "Entregue"];
+  tbody.innerHTML = state.clients
+    .map(
+      (c) => `
+      <tr>
+        <td><strong>${escapeHtml(c.name)}</strong></td>
+        <td>${escapeHtml(c.piece)}</td>
+        <td class="muted">${escapeHtml(c.measures || "—")}</td>
+        <td>
+          <select data-client-status="${c.id}">
+            ${statuses
+              .map((st) => `<option value="${st}" ${c.status === st ? "selected" : ""}>${st}</option>`)
+              .join("")}
+          </select>
+        </td>
+        <td><strong>${fmtEUR(c.price)}</strong></td>
+        <td><button class="btn-icon" data-del-client="${c.id}" title="Apagar">✕</button></td>
+      </tr>`
+    )
+    .join("");
+}
+
+function updateCalculator() {
+  const fabric = Number(document.getElementById("calc-fabric").value) || 0;
+  const trims = Number(document.getElementById("calc-trims").value) || 0;
+  const hours = Number(document.getElementById("calc-hours").value) || 0;
+  const rate = Number(document.getElementById("calc-rate").value) || 0;
+  const overhead = Number(document.getElementById("calc-overhead").value) || 0;
+  const margin = Number(document.getElementById("calc-margin").value) || 0;
+
+  const cost = fabric + trims + hours * rate + overhead;
+  const profit = cost * (margin / 100);
+  const net = cost + profit;
+  const gross = net * 1.23;
+
+  document.getElementById("res-cost").textContent = fmtEUR2(cost);
+  document.getElementById("res-net").textContent = fmtEUR2(net);
+  document.getElementById("res-gross").textContent = fmtEUR2(gross);
+  document.getElementById("res-profit").textContent = fmtEUR2(profit);
+
+  const fixedTotal = state.fixedCosts.reduce((a, f) => a + (Number(f.amount) || 0), 0);
+  document.getElementById("fixed-total").textContent = fmtEUR(fixedTotal);
+  const contribution = profit + hours * rate; // margem + mão-de-obra
+  const breakeven = profit > 0 ? Math.ceil(fixedTotal / profit) : "—";
+  document.getElementById("fixed-breakeven").textContent =
+    typeof breakeven === "number" ? `${breakeven} peças` : "—";
+}
+
+// Event Listeners
+function initEvents() {
+  // Notes
+  document.getElementById("note-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = document.getElementById("note-text").value.trim();
+    const author = document.getElementById("note-author").value;
+    if (!text) return;
+    state.notes.unshift({
+      id: uid("n"),
+      text,
+      author,
+      date: new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "short" })
+    });
+    document.getElementById("note-text").value = "";
+    saveState("Nota adicionada");
+    renderOverview();
+  });
+
+  // Toggle forms
+  document.getElementById("toggle-check-form").addEventListener("click", () => {
+    document.getElementById("check-form").classList.toggle("hidden");
+  });
+  document.getElementById("toggle-shop-form").addEventListener("click", () => {
+    document.getElementById("shop-form").classList.toggle("hidden");
+  });
+  document.getElementById("toggle-pattern-form").addEventListener("click", () => {
+    document.getElementById("pattern-form").classList.toggle("hidden");
+  });
+  document.getElementById("toggle-client-form").addEventListener("click", () => {
+    document.getElementById("client-form").classList.toggle("hidden");
+  });
+
+  // Add checklist item
+  document.getElementById("check-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.checklist.unshift({
+      id: uid("c"),
+      title: document.getElementById("check-title").value.trim(),
+      detail: document.getElementById("check-detail").value.trim(),
+      cat: document.getElementById("check-cat").value,
+      owner: document.getElementById("check-owner").value,
+      priority: document.getElementById("check-priority").value,
+      done: false
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState("Tarefa adicionada ao checklist");
+    renderAll();
+  });
+
+  // Add shopping item
+  document.getElementById("shop-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.shopping.unshift({
+      id: uid("s"),
+      name: document.getElementById("shop-name").value.trim(),
+      cat: document.getElementById("shop-cat").value,
+      tier: document.getElementById("shop-tier").value,
+      qty: Number(document.getElementById("shop-qty").value) || 1,
+      price: Number(document.getElementById("shop-price").value) || 0,
+      note: document.getElementById("shop-note").value.trim(),
+      bought: false
+    });
+    e.target.reset();
+    document.getElementById("shop-qty").value = 1;
+    e.target.classList.add("hidden");
+    saveState("Item adicionado à lista de compras");
+    renderAll();
+  });
+
+  // Add pattern
+  document.getElementById("pattern-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.patterns.push({
+      id: uid("p"),
+      name: document.getElementById("pat-name").value.trim(),
+      level: document.getElementById("pat-level").value,
+      fabric: document.getElementById("pat-fabric").value.trim(),
+      hours: document.getElementById("pat-hours").value.trim(),
+      measures: document.getElementById("pat-measures").value.trim(),
+      tip: document.getElementById("pat-tip").value.trim(),
+      status: "Por estudar"
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState("Molde adicionado ao guia");
+    renderAll();
+  });
+
+  // Add fixed cost
+  document.getElementById("fixed-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("fixed-name").value.trim();
+    const amount = Number(document.getElementById("fixed-amount").value) || 0;
+    if (!name) return;
+    state.fixedCosts.push({ id: uid("f"), name, amount });
+    e.target.reset();
+    saveState("Custo fixo adicionado");
+    renderBusiness();
+  });
+
+  // Add client
+  document.getElementById("client-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.clients.unshift({
+      id: uid("cl"),
+      name: document.getElementById("cli-name").value.trim(),
+      piece: document.getElementById("cli-piece").value.trim(),
+      status: document.getElementById("cli-status").value,
+      measures: document.getElementById("cli-measures").value.trim(),
+      price: Number(document.getElementById("cli-price").value) || 0
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState("Cliente guardado");
+    renderBusiness();
+  });
+
+  // Filters
+  ["filter-check-cat", "filter-check-owner", "filter-check-status"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", renderChecklist);
+  });
+  ["filter-shop-cat", "filter-shop-tier"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", renderShopping);
+  });
+
+  // Calculator inputs
+  ["calc-fabric", "calc-trims", "calc-hours", "calc-rate", "calc-overhead", "calc-margin"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", updateCalculator);
+  });
+
+  // Delegated clicks & changes
+  document.addEventListener("click", (e) => {
+    const delNote = e.target.closest("[data-del-note]");
+    if (delNote) {
+      state.notes = state.notes.filter((n) => n.id !== delNote.dataset.delNote);
+      saveState("Nota removida");
+      renderOverview();
+      return;
+    }
+
+    const delCheck = e.target.closest("[data-del-check]");
+    if (delCheck) {
+      state.checklist = state.checklist.filter((c) => c.id !== delCheck.dataset.delCheck);
+      saveState("Tarefa removida");
+      renderAll();
+      return;
+    }
+
+    const delShop = e.target.closest("[data-del-shop]");
+    if (delShop) {
+      state.shopping = state.shopping.filter((s) => s.id !== delShop.dataset.delShop);
+      saveState("Item removido");
+      renderAll();
+      return;
+    }
+
+    const delPat = e.target.closest("[data-del-pattern]");
+    if (delPat) {
+      state.patterns = state.patterns.filter((p) => p.id !== delPat.dataset.delPattern);
+      saveState("Molde removido");
+      renderAll();
+      return;
+    }
+
+    const delFixed = e.target.closest("[data-del-fixed]");
+    if (delFixed) {
+      state.fixedCosts = state.fixedCosts.filter((f) => f.id !== delFixed.dataset.delFixed);
+      saveState("Custo fixo removido");
+      renderBusiness();
+      return;
+    }
+
+    const delClient = e.target.closest("[data-del-client]");
+    if (delClient) {
+      state.clients = state.clients.filter((c) => c.id !== delClient.dataset.delClient);
+      saveState("Cliente removido");
+      renderBusiness();
+      return;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-toggle-check]")) {
+      const item = state.checklist.find((c) => c.id === e.target.dataset.toggleCheck);
+      if (item) {
+        item.done = e.target.checked;
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-toggle-shop]")) {
+      const item = state.shopping.find((s) => s.id === e.target.dataset.toggleShop);
+      if (item) {
+        item.bought = e.target.checked;
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-shop-qty]")) {
+      const item = state.shopping.find((s) => s.id === e.target.dataset.shopQty);
+      if (item) {
+        item.qty = Math.max(1, Number(e.target.value) || 1);
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-shop-price]")) {
+      const item = state.shopping.find((s) => s.id === e.target.dataset.shopPrice);
+      if (item) {
+        item.price = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-pattern-status]")) {
+      const pat = state.patterns.find((p) => p.id === e.target.dataset.patternStatus);
+      if (pat) {
+        pat.status = e.target.value;
+        saveState("Estado do molde atualizado");
+        renderOverview();
+        updateBadges();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-client-status]")) {
+      const cli = state.clients.find((c) => c.id === e.target.dataset.clientStatus);
+      if (cli) {
+        cli.status = e.target.value;
+        saveState("Estado do cliente atualizado");
+      }
+      return;
+    }
+  });
+
+  // Export / Import / Reset
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bella-daniel-alfaiataria-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup JSON exportado!");
+  });
+
+  document.getElementById("input-import").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        state = { ...structuredClone(DEFAULT_DATA), ...imported };
+        saveState("Dados importados com sucesso!");
+        renderAll();
+      } catch {
+        showToast("Ficheiro JSON inválido.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    if (confirm("Tem a certeza que quer repor todos os dados para o guia inicial?")) {
+      state = structuredClone(DEFAULT_DATA);
+      saveState("Dados repostos para o inicial");
+      renderAll();
+    }
+  });
+}
+
+// Init
+document.addEventListener("DOMContentLoaded", () => {
+  initNav();
+  initEvents();
+  renderAll();
+});
