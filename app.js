@@ -92,25 +92,43 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Navigation
+// Navigation (Desktop sidebar + Mobile bottom bar + Quick tiles)
+function switchTab(tab) {
+  document.querySelectorAll(".nav-item, .mnav-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  const target = document.getElementById("tab-" + tab);
+  if (target) target.classList.add("active");
+  document.getElementById("page-title").textContent = TAB_META[tab].title;
+  document.getElementById("page-subtitle").textContent = TAB_META[tab].subtitle;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function initNav() {
-  const sidebar = document.getElementById("sidebar");
-  document.getElementById("menu-toggle").addEventListener("click", () => {
-    sidebar.classList.toggle("open");
+  document.querySelectorAll(".nav-item, .mnav-item").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + tab).classList.add("active");
-      document.getElementById("page-title").textContent = TAB_META[tab].title;
-      document.getElementById("page-subtitle").textContent = TAB_META[tab].subtitle;
-      sidebar.classList.remove("open");
-    });
+  document.querySelectorAll("[data-jump]").forEach((tile) => {
+    tile.addEventListener("click", () => switchTab(tile.dataset.jump));
   });
+
+  // Mobile sync modal
+  const syncModal = document.getElementById("sync-modal");
+  const openBtn = document.getElementById("btn-open-sync");
+  const closeBtn = document.getElementById("btn-close-sync");
+  if (openBtn && syncModal) {
+    openBtn.addEventListener("click", () => syncModal.classList.remove("hidden"));
+  }
+  if (closeBtn && syncModal) {
+    closeBtn.addEventListener("click", () => syncModal.classList.add("hidden"));
+  }
+  if (syncModal) {
+    syncModal.addEventListener("click", (e) => {
+      if (e.target === syncModal) syncModal.classList.add("hidden");
+    });
+  }
 }
 
 // Render All
@@ -316,23 +334,23 @@ function renderShopping() {
           : "pill-fase2";
       return `
         <tr class="${item.bought ? "bought" : ""}">
-          <td>
+          <td class="cell-check">
             <input type="checkbox" data-toggle-shop="${item.id}" ${item.bought ? "checked" : ""} />
           </td>
-          <td>
+          <td class="cell-main">
             <span class="item-name">${escapeHtml(item.name)}</span>
             ${item.note ? `<span class="item-note">${escapeHtml(item.note)}</span>` : ""}
           </td>
-          <td>${escapeHtml(item.cat)}</td>
-          <td><span class="pill ${tierClass}">${escapeHtml(item.tier)}</span></td>
-          <td>
+          <td data-label="Categoria">${escapeHtml(item.cat)}</td>
+          <td data-label="Prioridade"><span class="pill ${tierClass}">${escapeHtml(item.tier)}</span></td>
+          <td data-label="Quantidade">
             <input type="number" class="inline-num" min="1" value="${item.qty}" data-shop-qty="${item.id}" />
           </td>
-          <td>
+          <td data-label="Preço unit. (€)">
             <input type="number" class="inline-num" min="0" step="1" value="${item.price}" data-shop-price="${item.id}" />
           </td>
-          <td><strong>${fmtEUR(item.qty * item.price)}</strong></td>
-          <td>
+          <td data-label="Subtotal"><strong>${fmtEUR(item.qty * item.price)}</strong></td>
+          <td class="cell-del">
             <button class="btn-icon" data-del-shop="${item.id}" title="Remover item">✕</button>
           </td>
         </tr>`;
@@ -416,18 +434,18 @@ function renderBusiness() {
     .map(
       (c) => `
       <tr>
-        <td><strong>${escapeHtml(c.name)}</strong></td>
-        <td>${escapeHtml(c.piece)}</td>
-        <td class="muted">${escapeHtml(c.measures || "—")}</td>
-        <td>
+        <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(c.name)}</strong></td>
+        <td data-label="Peça">${escapeHtml(c.piece)}</td>
+        <td data-label="Medidas" class="muted">${escapeHtml(c.measures || "—")}</td>
+        <td data-label="Estado">
           <select data-client-status="${c.id}">
             ${statuses
               .map((st) => `<option value="${st}" ${c.status === st ? "selected" : ""}>${st}</option>`)
               .join("")}
           </select>
         </td>
-        <td><strong>${fmtEUR(c.price)}</strong></td>
-        <td><button class="btn-icon" data-del-client="${c.id}" title="Apagar">✕</button></td>
+        <td data-label="Valor"><strong>${fmtEUR(c.price)}</strong></td>
+        <td class="cell-del"><button class="btn-icon" data-del-client="${c.id}" title="Apagar">✕</button></td>
       </tr>`
     )
     .join("");
@@ -705,7 +723,7 @@ function initEvents() {
   });
 
   // Export / Import / Reset
-  document.getElementById("btn-export").addEventListener("click", () => {
+  function exportBackup() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -713,8 +731,14 @@ function initEvents() {
     a.download = `bella-daniel-alfaiataria-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Backup JSON exportado!");
-  });
+    showToast("Ficheiro guardado! Agora pode enviar por WhatsApp.");
+    const modal = document.getElementById("sync-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  document.getElementById("btn-export").addEventListener("click", exportBackup);
+  const mobileExp = document.getElementById("btn-export-mobile");
+  if (mobileExp) mobileExp.addEventListener("click", exportBackup);
 
   document.getElementById("input-import").addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -724,10 +748,12 @@ function initEvents() {
       try {
         const imported = JSON.parse(reader.result);
         state = { ...structuredClone(DEFAULT_DATA), ...imported };
-        saveState("Dados importados com sucesso!");
+        saveState("Dados atualizados com sucesso!");
         renderAll();
+        const modal = document.getElementById("sync-modal");
+        if (modal) modal.classList.add("hidden");
       } catch {
-        showToast("Ficheiro JSON inválido.");
+        showToast("Ficheiro inválido.");
       }
     };
     reader.readAsText(file);
