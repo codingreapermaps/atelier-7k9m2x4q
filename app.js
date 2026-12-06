@@ -459,7 +459,10 @@ function initAuthEvents() {
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
-          options: { data: { display_name: displayName } }
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { display_name: displayName }
+          }
         });
         if (error) {
           errEl.textContent = error.message;
@@ -478,7 +481,9 @@ function initAuthEvents() {
       } else {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) {
-          errEl.textContent = "Email ou palavra-passe incorretos.";
+          errEl.textContent = error.message.toLowerCase().includes("not confirmed")
+            ? "Email ainda por confirmar. Confirma o utilizador no Supabase Dashboard ou no link do email."
+            : "Email ou palavra-passe incorretos.";
           errEl.classList.remove("hidden");
           return;
         }
