@@ -1633,57 +1633,85 @@ html[data-season="atelier"] .layer-bg {
   color: var(--ink-soft);
 }
 
-/* EVENTS BANNER */
+/* EVENTS BANNER — CLEAN SINGLE-COLOR CENTERED CTA */
 .events-banner {
-  background: linear-gradient(135deg, var(--banner-a), var(--banner-b));
-  color: var(--cream);
-  border-radius: 24px;
-  padding: 56px 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 40px;
-  transition: background 0.6s ease;
-}
-
-.events-content {
-  max-width: 620px;
-}
-
-.events-banner h2 {
-  font-size: clamp(2.1rem, 4vw, 3.3rem);
-  margin-bottom: 16px;
-}
-
-.events-banner p {
-  color: #dfd7cb;
-  margin-bottom: 28px;
-}
-
-.events-mark {
-  width: 170px;
-  height: 170px;
-  border-radius: 50%;
-  border: 1px solid rgba(215, 178, 115, 0.45);
+  background: #b84b2b;
+  color: #faf4e4;
+  border-radius: 22px;
+  padding: 64px 36px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.events-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(250, 244, 228, 0.78);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.events-banner h2 {
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  line-height: 1.08;
+  color: #faf4e4;
+  margin-bottom: 14px;
+}
+
+.events-banner h2 em {
+  color: #faf4e4;
+  font-style: italic;
+}
+
+.events-banner p {
+  color: rgba(250, 244, 228, 0.88);
+  max-width: 520px;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  margin: 0 auto 28px;
+}
+
+.events-actions {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.events-mark span {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 3rem;
-  color: var(--gold-light);
-  line-height: 1;
+.btn-cta-dark,
+.btn-cta-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
-.events-mark small {
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  color: #dfd7cb;
-  margin-top: 6px;
+.btn-cta-dark {
+  background: #181614;
+  color: #faf4e4;
+}
+
+.btn-cta-light {
+  background: #faf4e4;
+  color: #181614;
+}
+
+.btn-cta-dark:hover,
+.btn-cta-light:hover {
+  transform: translateY(-2px);
+  opacity: 0.94;
 }
 
 /* FOOTER */
