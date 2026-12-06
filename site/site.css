@@ -2377,3 +2377,126 @@ html[data-season="atelier"] .layer-bg {
     order: -1;
   }
 }
+
+
+/* MB WAY Pending Checkout inside Smart Order Drawer */
+.btn-mbway {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fffaf2;
+  border: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-mbway.full {
+  width: 100%;
+}
+
+.btn-mbway:hover {
+  transform: translateY(-1px);
+  opacity: 0.93;
+}
+
+.mbway-checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.mbway-checkout-form.hidden,
+.mbway-error.hidden,
+.mbway-success-box.hidden {
+  display: none;
+}
+
+.mbway-form-intro {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+
+.mbway-checkout-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.mbway-error {
+  font-size: 0.78rem;
+  color: #a4243b;
+  font-weight: 600;
+}
+
+.mbway-success-box {
+  background: #fff;
+  border: 1px solid rgba(44, 110, 73, 0.25);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.mbway-confirm-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #2c6e49;
+  background: rgba(44, 110, 73, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.mbway-success-box h4 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+}
+
+.mbway-success-box p {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+.mbway-pay-details {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--cream);
+  margin-bottom: 12px;
+}
+
+.mbway-pay-details div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.mbway-pay-details span {
+  color: var(--ink-soft);
+}
+
+.mbway-pay-details strong {
+  color: var(--ink);
+}

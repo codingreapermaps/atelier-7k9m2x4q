@@ -68,6 +68,11 @@
           <span class="nav-icon">◈</span>
           <span>Visão Geral</span>
         </button>
+        <button class="nav-item" data-tab="orders">
+          <span class="nav-icon">✉</span>
+          <span>Encomendas do Site</span>
+          <span class="nav-badge" id="badge-orders">0</span>
+        </button>
 
         <div class="nav-group-label">Finanças &amp; Faturação</div>
         <button class="nav-item" data-tab="finance">
@@ -960,6 +965,96 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB: ENCOMENDAS DO SITE & CONFIGURAÇÃO PAGAMENTOS -->
+      <section class="tab-panel" id="tab-orders">
+        <div class="panel-grid-2">
+          <!-- Card 1: Configuração WhatsApp / MB WAY / Ifthenpay -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configuração do Site &amp; Pagamentos</h3>
+                <p class="muted">Estes dados atualizam automaticamente o site público (WhatsApp e MB WAY).</p>
+              </div>
+              <a href="./site/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Abrir Site ↗</a>
+            </div>
+            <form id="store-settings-form" class="store-settings-form">
+              <div class="form-row-2">
+                <label class="field-lbl">
+                  <span>WhatsApp do Atelier (com indicativo)</span>
+                  <input type="text" id="cfg-whatsapp" placeholder="Ex: 351912345678" />
+                </label>
+                <label class="field-lbl">
+                  <span>Número MB WAY (pagamentos manuais)</span>
+                  <input type="text" id="cfg-mbway" placeholder="Ex: 912 345 678" />
+                </label>
+              </div>
+              <label class="field-lbl">
+                <span>Nota de Envio exibida no Checkout</span>
+                <input type="text" id="cfg-shipping" placeholder="Ex: Envio CTT Registado (3–5 dias úteis)" />
+              </label>
+              <div class="settings-toggles">
+                <label class="toggle-line">
+                  <input type="checkbox" id="cfg-mbway-enabled" checked />
+                  <span><strong>Ativar Encomenda Pendente + MB WAY</strong> no site público</span>
+                </label>
+                <label class="toggle-line">
+                  <input type="checkbox" id="cfg-ifthenpay-enabled" />
+                  <span><strong>Modo Ifthenpay Automático</strong> <small class="muted">(ativar após abrir atividade e colocar a MBWAY_KEY na Edge Function)</small></span>
+                </label>
+              </div>
+              <div class="ifthenpay-ready-box">
+                <strong>Pré-configurado para Ifthenpay (pós-abertura de atividade):</strong>
+                <p class="tiny-note" style="margin:4px 0 0;">
+                  Assim que abrirem atividade e receberem a <code>MBWAY_KEY</code> da Ifthenpay, guardamo-la em segurança como segredo numa Edge Function do Supabase (nunca no código público) — as encomendas passam a confirmar o pagamento automaticamente!
+                </p>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:12px;">Guardar Configurações da Loja</button>
+            </form>
+          </div>
+
+          <!-- Card 2: Resumo Rápido -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Resumo de Encomendas Online</h3>
+                <p class="muted">Encomendas recebidas diretamente do site público.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
+            </div>
+            <div class="orders-kpi-grid">
+              <div class="mini-kpi">
+                <span>Pendentes</span>
+                <strong id="kpi-orders-pending">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Pagas / Em Produção</span>
+                <strong id="kpi-orders-active">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Total Recebido</span>
+                <strong id="kpi-orders-total">0,00 €</strong>
+              </div>
+            </div>
+            <p class="tiny-note" style="margin-top:14px;">
+              Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
+            </p>
+          </div>
+        </div>
+
+        <!-- Lista de Encomendas do Site -->
+        <div class="card" style="margin-top:18px;">
+          <div class="card-header">
+            <div>
+              <h3>Lista de Encomendas do Site</h3>
+              <p class="muted">Gerir estado, contactar cliente por WhatsApp e enviar para as Finanças.</p>
+            </div>
+          </div>
+          <div id="web-orders-list" class="web-orders-list">
+            <p class="muted">Ainda não existem encomendas recebidas pelo site.</p>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -995,6 +1090,9 @@
         <button class="btn-icon" id="btn-close-more" aria-label="Fechar">✕</button>
       </div>
       <div class="more-grid">
+        <button class="more-btn" data-more-tab="orders" type="button">
+          <span>✉</span><strong>Encomendas Site</strong>
+        </button>
         <button class="more-btn" data-more-tab="business" type="button">
           <span>⊞</span><strong>Preçário &amp; Clientes</strong>
         </button>

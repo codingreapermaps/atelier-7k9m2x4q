@@ -527,6 +527,48 @@ function renderCollection(filter = "all") {
 // ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO + SMART BAG
 // ============================================================
 const BAG_STORAGE_KEY = "bd_atelier_bag_v1";
+const PUBLIC_SUPABASE_URL = "https://trqrqpclbxtnjzpljpay.supabase.co";
+const PUBLIC_SUPABASE_KEY = "sb_publishable_wQ8_L_BFNSx2knpkDC8lBA_bv8XfVr7";
+
+let publicStoreSettings = {
+  whatsapp_phone: "",
+  mbway_phone: "",
+  mbway_enabled: true,
+  ifthenpay_enabled: false,
+  shipping_note: "Envio CTT Registado para todo o país (3–5 dias úteis)"
+};
+
+function buildWhatsAppUrl(message) {
+  const digits = String(publicStoreSettings.whatsapp_phone || "").replace(/\D+/g, "");
+  const phone = digits.length === 9 ? "351" + digits : digits;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+async function loadPublicStoreSettings() {
+  try {
+    const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/store_settings?id=eq.1&select=*`, {
+      headers: {
+        apikey: PUBLIC_SUPABASE_KEY,
+        Authorization: `Bearer ${PUBLIC_SUPABASE_KEY}`
+      }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]) {
+      publicStoreSettings = { ...publicStoreSettings, ...rows[0] };
+      const mbwayToggleBtn = document.getElementById("btn-toggle-mbway");
+      if (mbwayToggleBtn) {
+        mbwayToggleBtn.style.display = publicStoreSettings.mbway_enabled === false ? "none" : "";
+      }
+      const shipEl = document.getElementById("mbway-shipping-note");
+      if (shipEl && publicStoreSettings.shipping_note) {
+        shipEl.textContent = publicStoreSettings.shipping_note;
+      }
+    }
+  } catch {
+    // Keep default fallback settings silently
+  }
+}
 
 function formatEur(val) {
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(val || 0);
@@ -1044,7 +1086,7 @@ function initSwatches() {
       ]
         .filter(Boolean)
         .join("\n");
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
     });
   }
 
@@ -1245,10 +1287,119 @@ function initOrderDrawer() {
       lines.push("");
       lines.push(`Total estimado: ${grandTotal > 0 ? formatEur(grandTotal) : "Sob orçamento"}`);
 
-      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+      window.open(buildWhatsAppUrl(lines.join("\n")), "_blank", "noopener,noreferrer");
     });
   }
 
+  // Toggle inline MB WAY pending order form
+  const toggleMbwayBtn = document.getElementById("btn-toggle-mbway");
+  const mbwayForm = document.getElementById("mbway-checkout-form");
+  const mbwaySuccess = document.getElementById("mbway-success-box");
+
+  if (toggleMbwayBtn && mbwayForm) {
+    toggleMbwayBtn.addEventListener("click", () => {
+      mbwayForm.classList.toggle("hidden");
+      if (!mbwayForm.classList.contains("hidden")) {
+        const nameFromBag = document.getElementById("bag-customer-name");
+        const mbName = document.getElementById("mbway-name");
+        if (nameFromBag && mbName && !mbName.value && nameFromBag.value) {
+          mbName.value = nameFromBag.value;
+        }
+        mbwayForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }
+
+  if (mbwayForm) {
+    mbwayForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!orderBag.length) return;
+
+      const submitBtn = document.getElementById("btn-submit-mbway");
+      const errEl = document.getElementById("mbway-error");
+      if (errEl) errEl.classList.add("hidden");
+
+      const custName = document.getElementById("mbway-name").value.trim();
+      const custPhone = document.getElementById("mbway-phone").value.trim();
+      const custEmail = document.getElementById("mbway-email").value.trim();
+      const custAddress = document.getElementById("mbway-address").value.trim();
+      const grandTotal = orderBag.reduce((acc, i) => acc + (Number(i.total) || 0), 0);
+      const orderCode = `BD-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "A registar encomenda...";
+      }
+
+      try {
+        const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/web_orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: PUBLIC_SUPABASE_KEY,
+            Authorization: `Bearer ${PUBLIC_SUPABASE_KEY}`,
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({
+            order_code: orderCode,
+            status: "pendente",
+            payment_method: "mbway",
+            payment_provider: publicStoreSettings.ifthenpay_enabled ? "ifthenpay" : "mbway_manual",
+            customer_name: custName,
+            customer_phone: custPhone,
+            customer_email: custEmail || null,
+            shipping_address: custAddress || null,
+            items: orderBag,
+            total: Number(grandTotal.toFixed(2)),
+            notes: orderBag.map((i) => i.note).filter(Boolean).join(" | ") || null
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error("Não foi possível registar a encomenda. Tente novamente ou use o WhatsApp.");
+        }
+
+        const mbwayNum = publicStoreSettings.mbway_phone || "Confirmar por WhatsApp";
+        const confirmWaMsg = `Olá Bella & Daniel! Acabei de registar a encomenda ${orderCode} (${formatEur(grandTotal)}) no site para pagamento via MB WAY.`;
+
+        if (mbwaySuccess) {
+          mbwaySuccess.innerHTML = `
+            <div class="mbway-confirm-badge">✓ Encomenda Pendente Registada</div>
+            <h4>Referência: <strong>${orderCode}</strong></h4>
+            <p>A sua encomenda entrou diretamente no nosso atelier. Para confirmar e iniciar a produção:</p>
+            <div class="mbway-pay-details">
+              <div><span>Valor a pagar</span><strong>${grandTotal > 0 ? formatEur(grandTotal) : "Sob orçamento"}</strong></div>
+              <div><span>MB WAY Bella &amp; Daniel</span><strong>${mbwayNum}</strong></div>
+              <div><span>Descrição MB WAY</span><strong>${orderCode}</strong></div>
+            </div>
+            <p class="tiny-hint">${publicStoreSettings.shipping_note || ""}</p>
+            <a class="btn-editorial full" href="${buildWhatsAppUrl(confirmWaMsg)}" target="_blank" rel="noopener noreferrer">
+              <span>Enviar Comprovativo por WhatsApp</span>
+              <span>→</span>
+            </a>
+          `;
+          mbwaySuccess.classList.remove("hidden");
+        }
+
+        orderBag = [];
+        saveOrderBag();
+        mbwayForm.reset();
+        mbwayForm.classList.add("hidden");
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || "Erro ao submeter encomenda.";
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Confirmar Encomenda Pendente (MB WAY) →";
+        }
+      }
+    });
+  }
+
+  loadPublicStoreSettings();
   updateHeaderBagBadge();
   renderBagDrawer();
 }

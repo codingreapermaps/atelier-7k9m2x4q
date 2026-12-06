@@ -5,6 +5,10 @@ const TAB_META = {
     title: "Visão Geral",
     subtitle: "Centro de comando global — Finanças, Stock, Compras, Moldes e Legal."
   },
+  orders: {
+    title: "Encomendas do Site",
+    subtitle: "Encomendas recebidas online (MB WAY / WhatsApp) e configuração de pagamentos da loja."
+  },
   finance: {
     title: "Finanças & Despesas",
     subtitle: "Faturação, registo de despesas reais, lucro líquido e medidor de IVA (15.000 €)."
@@ -253,6 +257,7 @@ async function pullFromDatabase() {
     };
 
     renderAll();
+    loadWebOrdersAndSettings();
   } catch (e) {
     console.warn("Erro ao sincronizar com Supabase:", e);
   }
@@ -1972,11 +1977,237 @@ function initEvents() {
   });
 }
 
+// ============================================================
+// ENCOMENDAS DO SITE & CONFIGURAÇÃO PAGAMENTOS (SUPABASE)
+// ============================================================
+let webOrders = [];
+let storeSettings = {
+  whatsapp_phone: "",
+  mbway_phone: "",
+  mbway_enabled: true,
+  ifthenpay_enabled: false,
+  shipping_note: "Envio CTT Registado para todo o país (3–5 dias úteis)"
+};
+
+const ORDER_STATUS_LABELS = {
+  pendente: "Pendente",
+  pago: "Pago ✓",
+  em_producao: "Em Produção",
+  enviado: "Enviado",
+  concluido: "Concluído",
+  cancelado: "Cancelado"
+};
+
+async function loadWebOrdersAndSettings() {
+  if (!supabaseClient || !currentUser) return;
+  try {
+    const [ordersRes, settingsRes] = await Promise.all([
+      supabaseClient.from("web_orders").select("*").order("created_at", { ascending: false }),
+      supabaseClient.from("store_settings").select("*").eq("id", 1).maybeSingle()
+    ]);
+
+    if (!ordersRes.error && ordersRes.data) {
+      webOrders = ordersRes.data;
+    }
+    if (!settingsRes.error && settingsRes.data) {
+      storeSettings = settingsRes.data;
+      populateStoreSettingsForm();
+    }
+    renderWebOrders();
+  } catch (e) {
+    console.warn("Erro ao carregar encomendas do site:", e);
+  }
+}
+
+function populateStoreSettingsForm() {
+  const wa = document.getElementById("cfg-whatsapp");
+  const mb = document.getElementById("cfg-mbway");
+  const sh = document.getElementById("cfg-shipping");
+  const mbEn = document.getElementById("cfg-mbway-enabled");
+  const ifEn = document.getElementById("cfg-ifthenpay-enabled");
+  if (wa) wa.value = storeSettings.whatsapp_phone || "";
+  if (mb) mb.value = storeSettings.mbway_phone || "";
+  if (sh) sh.value = storeSettings.shipping_note || "";
+  if (mbEn) mbEn.checked = storeSettings.mbway_enabled !== false;
+  if (ifEn) ifEn.checked = !!storeSettings.ifthenpay_enabled;
+}
+
+function renderWebOrders() {
+  const listEl = document.getElementById("web-orders-list");
+  const badgeEl = document.getElementById("badge-orders");
+  const pendingEl = document.getElementById("kpi-orders-pending");
+  const activeEl = document.getElementById("kpi-orders-active");
+  const totalEl = document.getElementById("kpi-orders-total");
+
+  const pendingCount = webOrders.filter((o) => o.status === "pendente").length;
+  const activeCount = webOrders.filter((o) => o.status === "pago" || o.status === "em_producao").length;
+  const paidTotal = webOrders
+    .filter((o) => o.status !== "cancelado")
+    .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+
+  if (badgeEl) badgeEl.textContent = pendingCount;
+  if (pendingEl) pendingEl.textContent = pendingCount;
+  if (activeEl) activeEl.textContent = activeCount;
+  if (totalEl) totalEl.textContent = fmtEUR2(paidTotal);
+
+  if (!listEl) return;
+  if (!webOrders.length) {
+    listEl.innerHTML = `<p class="muted">Ainda não existem encomendas recebidas pelo site. Assim que um cliente encomendar por MB WAY, aparece aqui em tempo real.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = webOrders
+    .map((o) => {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const itemsHtml = items
+        .map(
+          (it) => `
+          <li>
+            <strong>${escapeHtml(it.title || "Peça")}</strong> (${it.qty || 1} un)
+            — ${escapeHtml([it.baseName, it.patternName, it.stitchName, it.ribbonName ? `Laço ${it.ribbonName}` : null, it.finishLabel].filter(Boolean).join(" • "))}
+            ${it.names && it.names.length ? `<br><small>Nomes: ${escapeHtml(it.names.join(", "))}</small>` : ""}
+          </li>`
+        )
+        .join("");
+
+      const cleanPhone = String(o.customer_phone || "").replace(/\D+/g, "");
+      const waPhone = cleanPhone.length === 9 ? "351" + cleanPhone : cleanPhone;
+      const waMsg = encodeURIComponent(`Olá ${o.customer_name}! Recebemos a sua encomenda ${o.order_code} na Bella & Daniel (${fmtEUR2(o.total)}).`);
+      const dateStr = o.created_at ? new Date(o.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+
+      return `
+        <div class="web-order-card status-${escapeHtml(o.status)}">
+          <div class="web-order-top">
+            <div>
+              <span class="order-code-pill">${escapeHtml(o.order_code)}</span>
+              <strong>${escapeHtml(o.customer_name)}</strong>
+              <span class="muted">• ${escapeHtml(o.customer_phone)} ${o.customer_email ? `• ${escapeHtml(o.customer_email)}` : ""}</span>
+            </div>
+            <div class="web-order-right">
+              <span class="muted" style="font-size:0.78rem;">${dateStr}</span>
+              <strong class="web-order-total">${fmtEUR2(o.total)}</strong>
+            </div>
+          </div>
+
+          <ul class="web-order-items">${itemsHtml || "<li>Encomenda personalizada</li>"}</ul>
+          ${o.shipping_address ? `<p class="tiny-note" style="margin:6px 0 0;"><strong>Entrega:</strong> ${escapeHtml(o.shipping_address)}</p>` : ""}
+          ${o.notes ? `<p class="tiny-note" style="margin:4px 0 0;"><strong>Nota:</strong> ${escapeHtml(o.notes)}</p>` : ""}
+
+          <div class="web-order-actions">
+            <select class="order-status-select" data-web-order-status="${o.id}">
+              ${Object.entries(ORDER_STATUS_LABELS)
+                .map(([k, lbl]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${lbl}</option>`)
+                .join("")}
+            </select>
+            <a class="btn btn-outline btn-sm" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Cliente ↗</a>
+            ${
+              o.synced_to_sales
+                ? `<span class="synced-pill">✓ Já nas Finanças</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" data-web-order-tosale="${o.id}">Registar nas Vendas</button>`
+            }
+          </div>
+        </div>`;
+    })
+    .join("");
+}
+
+function initWebOrdersEvents() {
+  const form = document.getElementById("store-settings-form");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabaseClient || !currentUser) {
+        showToast("Faça login para guardar as configurações da loja.");
+        return;
+      }
+      const payload = {
+        whatsapp_phone: document.getElementById("cfg-whatsapp").value.trim().replace(/\s+/g, ""),
+        mbway_phone: document.getElementById("cfg-mbway").value.trim(),
+        shipping_note: document.getElementById("cfg-shipping").value.trim(),
+        mbway_enabled: document.getElementById("cfg-mbway-enabled").checked,
+        ifthenpay_enabled: document.getElementById("cfg-ifthenpay-enabled").checked,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await supabaseClient.from("store_settings").update(payload).eq("id", 1);
+      if (error) {
+        showToast("Erro ao guardar configurações: " + error.message);
+        return;
+      }
+      storeSettings = { ...storeSettings, ...payload };
+      showToast("Configurações da loja guardadas e publicadas!");
+    });
+  }
+
+  const refreshBtn = document.getElementById("btn-refresh-orders");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      await loadWebOrdersAndSettings();
+      showToast("Encomendas atualizadas!");
+    });
+  }
+
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-web-order-status]")) return;
+    const id = e.target.dataset.webOrderStatus;
+    const newStatus = e.target.value;
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient
+      .from("web_orders")
+      .update({ status: newStatus, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      showToast("Erro ao atualizar estado.");
+      return;
+    }
+    const found = webOrders.find((o) => o.id === id);
+    if (found) found.status = newStatus;
+    renderWebOrders();
+    showToast("Estado da encomenda atualizado!");
+  });
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-web-order-tosale]");
+    if (!btn) return;
+    const id = btn.dataset.webOrderTosale;
+    const order = webOrders.find((o) => o.id === id);
+    if (!order || order.synced_to_sales) return;
+
+    const firstItem = Array.isArray(order.items) && order.items[0] ? order.items[0] : null;
+    const label =
+      Array.isArray(order.items) && order.items.length > 1
+        ? `${firstItem.title} (+${order.items.length - 1} itens) [${order.order_code}]`
+        : `${firstItem ? firstItem.title : "Encomenda Site"} [${order.order_code}]`;
+
+    state.sales.unshift({
+      id: uid("v"),
+      date: (order.created_at || new Date().toISOString()).slice(0, 10),
+      buyer: order.customer_name,
+      productId: "",
+      productName: label,
+      qty: Array.isArray(order.items) ? order.items.reduce((a, i) => a + (Number(i.qty) || 1), 0) : 1,
+      unitCost: 0,
+      total: Number(order.total) || 0,
+      method: order.payment_method === "mbway" ? "MB WAY" : "Online",
+      paid: order.status === "pendente" ? "Por pagar" : "Pago",
+      invoiced: false
+    });
+    saveState("Encomenda registada nas Finanças!");
+    renderAll();
+
+    if (supabaseClient) {
+      await supabaseClient.from("web_orders").update({ synced_to_sales: true }).eq("id", id);
+    }
+    order.synced_to_sales = true;
+    renderWebOrders();
+  });
+}
+
 // Init
 document.addEventListener("DOMContentLoaded", () => {
   initNav();
   initEvents();
   initAuthEvents();
+  initWebOrdersEvents();
   renderAll();
   initBackendSync();
 });

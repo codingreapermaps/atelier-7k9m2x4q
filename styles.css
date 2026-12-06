@@ -1796,3 +1796,183 @@ select:focus {
     text-align: center;
   }
 }
+
+
+/* ============================================================
+   ENCOMENDAS DO SITE & CONFIGURAÇÃO PAGAMENTOS
+   ============================================================ */
+.store-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-lbl span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft, #5f584f);
+}
+
+.field-lbl input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.14));
+  background: #fff;
+  font-size: 16px;
+}
+
+.settings-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.toggle-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.ifthenpay-ready-box {
+  background: rgba(181, 137, 67, 0.1);
+  border: 1px dashed rgba(181, 137, 67, 0.45);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.82rem;
+}
+
+.orders-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mini-kpi {
+  background: var(--bg, #f7f4ef);
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.mini-kpi span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-soft, #666);
+  margin-bottom: 4px;
+}
+
+.mini-kpi strong {
+  font-size: 1.35rem;
+}
+
+.web-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.web-order-card {
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+  border-left: 4px solid #b58943;
+  border-radius: 14px;
+  padding: 16px;
+  background: #fff;
+}
+
+.web-order-card.status-pago,
+.web-order-card.status-concluido {
+  border-left-color: #2c6e49;
+}
+
+.web-order-card.status-cancelado {
+  border-left-color: #a4243b;
+  opacity: 0.72;
+}
+
+.web-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.web-order-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.web-order-total {
+  font-size: 1.1rem;
+}
+
+.order-code-pill {
+  display: inline-block;
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #181614;
+  color: #faf4e4;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+
+.web-order-items {
+  margin: 8px 0 10px 18px;
+  font-size: 0.86rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.web-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.order-status-select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #fff;
+  font-size: 14px;
+}
+
+.synced-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2c6e49;
+  background: rgba(44, 110, 73, 0.1);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+@media (max-width: 720px) {
+  .form-row-2,
+  .orders-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

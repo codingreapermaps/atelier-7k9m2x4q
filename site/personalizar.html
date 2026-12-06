@@ -206,8 +206,9 @@
         <a href="index.html#colecao">Coleção</a>
         <a href="personalizar.html">Personalizar</a>
         <a href="index.html#eventos">Eventos</a>
+        <a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a>
       </div>
-      <p class="footer-copy">© 2026 Bella &amp; Daniel — Atelier Artesanal</p>
+      <p class="footer-copy">© 2026 Bella &amp; Daniel — Atelier Artesanal • Artigos personalizados feitos à mão (isentos de devolução nos termos do DL n.º 24/2014)</p>
     </div>
   </footer>
 
@@ -230,6 +231,8 @@
       </div>
 
       <div class="drawer-pane" id="drawer-pane-bag">
+        <div class="mbway-success-box hidden" id="mbway-success-box"></div>
+
         <div class="bag-empty" id="bag-empty-state">
           <div class="bag-empty-icon">✦</div>
           <h4>O seu saco está vazio</h4>
@@ -253,9 +256,25 @@
             <input type="text" id="bag-customer-name" placeholder="Como devemos tratá-lo(a)?" />
           </label>
           <button type="button" class="btn-editorial full" id="btn-bag-whatsapp">
-            <span>Finalizar Encomenda via WhatsApp</span>
+            <span>Finalizar via WhatsApp</span>
             <span>→</span>
           </button>
+          <button type="button" class="btn-mbway full" id="btn-toggle-mbway">
+            <span>Encomendar no Site (MB WAY)</span>
+            <span>→</span>
+          </button>
+
+          <form id="mbway-checkout-form" class="mbway-checkout-form hidden">
+            <p class="mbway-form-intro" id="mbway-shipping-note">Envio CTT Registado para todo o país (3–5 dias úteis)</p>
+            <input type="text" id="mbway-name" placeholder="O seu nome completo *" required />
+            <input type="tel" id="mbway-phone" placeholder="Telemóvel MB WAY (ex: 912 345 678) *" required />
+            <input type="email" id="mbway-email" placeholder="Email (opcional, para recibo)" />
+            <input type="text" id="mbway-address" placeholder="Morada / Código Postal / Localidade *" required />
+            <p class="mbway-error hidden" id="mbway-error"></p>
+            <button type="submit" class="btn-editorial full" id="btn-submit-mbway">
+              Confirmar Encomenda Pendente (MB WAY) →
+            </button>
+          </form>
         </div>
       </div>
 
