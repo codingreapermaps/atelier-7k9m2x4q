@@ -294,10 +294,8 @@ function applySeason(seasonKey) {
 
   const headlineEl = document.getElementById("hero-headline");
   const leadEl = document.getElementById("hero-lead");
-  const captionEl = document.getElementById("sheet-caption");
   if (headlineEl) headlineEl.innerHTML = cfg.headline;
   if (leadEl) leadEl.textContent = cfg.lead;
-  if (captionEl) captionEl.textContent = cfg.caption;
 }
 
 // ============================================================
