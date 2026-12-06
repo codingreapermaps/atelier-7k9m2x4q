@@ -1635,7 +1635,7 @@ html[data-season="atelier"] .layer-bg {
 
 /* EVENTS BANNER — CLEAN SINGLE-COLOR CENTERED CTA */
 .events-banner {
-  background: #b84b2b;
+  background: var(--accent);
   color: #faf4e4;
   border-radius: 22px;
   padding: 64px 36px;
@@ -1643,6 +1643,7 @@ html[data-season="atelier"] .layer-bg {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: background 0.6s ease;
 }
 
 .events-eyebrow {
