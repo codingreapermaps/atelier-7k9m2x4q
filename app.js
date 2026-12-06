@@ -35,10 +35,16 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...structuredClone(DEFAULT_DATA),
         ...parsed
       };
+      if (!Array.isArray(merged.sales)) merged.sales = [];
+      merged.presentProducts = (merged.presentProducts || []).map((p) => ({
+        stock: 0,
+        ...p
+      }));
+      return merged;
     }
   } catch (e) {
     console.warn("Erro ao carregar dados guardados:", e);
@@ -247,10 +253,31 @@ function renderOverview() {
   }
 }
 
-// 1B. PRESENTE (NATAL & DIA-A-DIA)
+// 1B. PRESENTE (NATAL & DIA-A-DIA) + INVENTÁRIO
 const PRESENT_STATUSES = ["Por testar", "A produzir", "À venda"];
 
+function calcSalesStats() {
+  const paidSales = state.sales.filter((s) => s.paid === "Pago");
+  const pendingSales = state.sales.filter((s) => s.paid !== "Pago");
+  const totalRevenue = state.sales.reduce((a, s) => a + (Number(s.total) || 0), 0);
+  const paidRevenue = paidSales.reduce((a, s) => a + (Number(s.total) || 0), 0);
+  const pendingRevenue = pendingSales.reduce((a, s) => a + (Number(s.total) || 0), 0);
+  const totalUnits = state.sales.reduce((a, s) => a + (Number(s.qty) || 0), 0);
+  const totalCost = state.sales.reduce((a, s) => a + (Number(s.unitCost) || 0) * (Number(s.qty) || 0), 0);
+  const profit = Math.max(0, totalRevenue - totalCost);
+  const fund = profit * 0.5;
+  const totalStock = state.presentProducts.reduce((a, p) => a + (Number(p.stock) || 0), 0);
+  return { totalRevenue, paidRevenue, pendingRevenue, totalUnits, profit, fund, totalStock };
+}
+
 function renderPresent() {
+  const stats = calcSalesStats();
+  document.getElementById("pres-kpi-stock").textContent = stats.totalStock;
+  document.getElementById("pres-kpi-revenue").textContent = fmtEUR2(stats.totalRevenue);
+  document.getElementById("pres-kpi-sales-count").textContent = `${state.sales.length} vendas registadas`;
+  document.getElementById("pres-kpi-profit").textContent = fmtEUR2(stats.profit);
+  document.getElementById("pres-kpi-fund").textContent = fmtEUR2(stats.fund);
+
   const catFilter = document.getElementById("filter-present-cat").value;
   const filtered = state.presentProducts.filter(
     (p) => catFilter === "all" || p.cat === catFilter
@@ -266,6 +293,7 @@ function renderPresent() {
     .map((p) => {
       const profit = (Number(p.price) || 0) - (Number(p.cost) || 0);
       const pillClass = p.cat === "Natal" ? "pill-alta" : "pill-media";
+      const stock = Number(p.stock) || 0;
       return `
         <article class="pattern-card">
           <div class="pattern-top">
@@ -274,6 +302,15 @@ function renderPresent() {
               <h4>${escapeHtml(p.name)}</h4>
             </div>
             <button class="btn-icon" data-del-present="${p.id}" title="Apagar ideia">✕</button>
+          </div>
+          <div class="stock-bar">
+            <div class="stock-controls">
+              <span class="tiny-note" style="margin:0;font-weight:600;">Stock:</span>
+              <button type="button" class="stock-btn" data-stock-dec="${p.id}" aria-label="Diminuir stock">−</button>
+              <span class="stock-count">${stock}</span>
+              <button type="button" class="stock-btn" data-stock-inc="${p.id}" aria-label="Aumentar stock">+</button>
+            </div>
+            <button type="button" class="btn btn-sell" data-sell-product="${p.id}">Vender</button>
           </div>
           <div class="pattern-meta">
             <div><strong>Custo → Venda</strong>${fmtEUR2(p.cost)} → <strong>${fmtEUR2(p.price)}</strong></div>
@@ -472,8 +509,44 @@ function renderPatterns() {
     .join("");
 }
 
-// 5. BUSINESS (Calculator, Fixed Costs, Clients)
+// 5. BUSINESS (Sales, Calculator, Fixed Costs, Clients)
+function renderSales() {
+  const stats = calcSalesStats();
+  document.getElementById("biz-sales-paid").textContent = fmtEUR2(stats.paidRevenue);
+  document.getElementById("biz-sales-pending").textContent = fmtEUR2(stats.pendingRevenue);
+  document.getElementById("biz-sales-units").textContent = stats.totalUnits;
+  document.getElementById("biz-sales-fund").textContent = fmtEUR2(stats.fund);
+
+  const tbody = document.getElementById("sales-tbody");
+  if (!state.sales.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="muted">Ainda sem vendas registadas. Toque em "+ Registar Nova Venda" para começar!</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.sales
+    .map(
+      (s) => `
+      <tr>
+        <td data-label="Data">${escapeHtml(s.date)}</td>
+        <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(s.buyer)}</strong></td>
+        <td data-label="Peça">${escapeHtml(s.productName)}</td>
+        <td data-label="Qtd">${s.qty}</td>
+        <td data-label="Pagamento">${escapeHtml(s.method)}</td>
+        <td data-label="Estado">
+          <select data-sale-paid="${s.id}">
+            <option value="Pago" ${s.paid === "Pago" ? "selected" : ""}>Pago ✓</option>
+            <option value="Por pagar" ${s.paid !== "Pago" ? "selected" : ""}>Por pagar</option>
+          </select>
+        </td>
+        <td data-label="Total"><strong>${fmtEUR2(s.total)}</strong></td>
+        <td class="cell-del"><button class="btn-icon" data-del-sale="${s.id}" title="Apagar venda">✕</button></td>
+      </tr>`
+    )
+    .join("");
+}
+
 function renderBusiness() {
+  renderSales();
   updateCalculator();
 
   const fixedList = document.getElementById("fixed-list");
@@ -591,6 +664,100 @@ function initEvents() {
     document.getElementById("client-form").classList.toggle("hidden");
   });
 
+  // Sale modal logic
+  function openSaleModal(preselectId) {
+    const modal = document.getElementById("sale-modal");
+    const select = document.getElementById("sale-product");
+    select.innerHTML =
+      state.presentProducts
+        .map(
+          (p) =>
+            `<option value="${p.id}">${escapeHtml(p.name)} (Stock: ${Number(p.stock) || 0} • ${fmtEUR2(p.price)})</option>`
+        )
+        .join("") + `<option value="__custom__">Outra peça / Encomenda personalizada</option>`;
+
+    if (preselectId) {
+      select.value = preselectId;
+    }
+    document.getElementById("sale-buyer").value = "";
+    document.getElementById("sale-qty").value = 1;
+    syncSaleModalPrice();
+    modal.classList.remove("hidden");
+  }
+
+  function syncSaleModalPrice() {
+    const selVal = document.getElementById("sale-product").value;
+    const customWrap = document.getElementById("sale-custom-wrap");
+    const hint = document.getElementById("sale-stock-hint");
+    const qty = Math.max(1, Number(document.getElementById("sale-qty").value) || 1);
+
+    if (selVal === "__custom__") {
+      customWrap.classList.remove("hidden");
+      hint.textContent = "Peça personalizada (não altera o stock do inventário).";
+    } else {
+      customWrap.classList.add("hidden");
+      const prod = state.presentProducts.find((p) => p.id === selVal);
+      if (prod) {
+        document.getElementById("sale-total").value = ((Number(prod.price) || 0) * qty).toFixed(2);
+        const stock = Number(prod.stock) || 0;
+        hint.textContent =
+          stock >= qty
+            ? `Em stock: ${stock}. Após esta venda ficará com ${stock - qty}.`
+            : `Atenção: stock atual é ${stock} (vai ficar a 0 após a venda).`;
+      }
+    }
+  }
+
+  document.getElementById("btn-open-sale-top").addEventListener("click", () => openSaleModal());
+  document.getElementById("btn-open-sale-biz").addEventListener("click", () => openSaleModal());
+  document.getElementById("btn-close-sale").addEventListener("click", () => {
+    document.getElementById("sale-modal").classList.add("hidden");
+  });
+  document.getElementById("sale-modal").addEventListener("click", (e) => {
+    if (e.target.id === "sale-modal") e.target.classList.add("hidden");
+  });
+  document.getElementById("sale-product").addEventListener("change", syncSaleModalPrice);
+  document.getElementById("sale-qty").addEventListener("input", syncSaleModalPrice);
+
+  document.getElementById("sale-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const selVal = document.getElementById("sale-product").value;
+    const buyer = document.getElementById("sale-buyer").value.trim();
+    const qty = Math.max(1, Number(document.getElementById("sale-qty").value) || 1);
+    const total = Math.max(0, Number(document.getElementById("sale-total").value) || 0);
+    const method = document.getElementById("sale-method").value;
+    const paid = document.getElementById("sale-paid").value;
+
+    let productName = document.getElementById("sale-custom-name").value.trim() || "Peça personalizada";
+    let unitCost = 0;
+
+    if (selVal !== "__custom__") {
+      const prod = state.presentProducts.find((p) => p.id === selVal);
+      if (prod) {
+        productName = prod.name;
+        unitCost = Number(prod.cost) || 0;
+        prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+      }
+    }
+
+    state.sales.unshift({
+      id: uid("sale"),
+      date: new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "short" }),
+      buyer,
+      productId: selVal,
+      productName,
+      qty,
+      unitCost,
+      total,
+      method,
+      paid
+    });
+
+    document.getElementById("sale-modal").classList.add("hidden");
+    saveState(`Venda registada (${buyer} • ${fmtEUR2(total)})`);
+    renderAll();
+  });
+
   // Add present product idea
   document.getElementById("present-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -601,13 +768,14 @@ function initEvents() {
       skill: document.getElementById("pr-skill").value.trim(),
       cost: Number(document.getElementById("pr-cost").value) || 0,
       price: Number(document.getElementById("pr-price").value) || 0,
+      stock: 0,
       materials: document.getElementById("pr-materials").value.trim(),
       tip: document.getElementById("pr-tip").value.trim(),
       status: "Por testar"
     });
     e.target.reset();
     e.target.classList.add("hidden");
-    saveState("Nova ideia adicionada!");
+    saveState("Nova peça adicionada ao inventário!");
     renderAll();
   });
 
@@ -715,6 +883,42 @@ function initEvents() {
 
   // Delegated clicks & changes
   document.addEventListener("click", (e) => {
+    const incBtn = e.target.closest("[data-stock-inc]");
+    if (incBtn) {
+      const p = state.presentProducts.find((x) => x.id === incBtn.dataset.stockInc);
+      if (p) {
+        p.stock = (Number(p.stock) || 0) + 1;
+        saveState();
+        renderPresent();
+      }
+      return;
+    }
+
+    const decBtn = e.target.closest("[data-stock-dec]");
+    if (decBtn) {
+      const p = state.presentProducts.find((x) => x.id === decBtn.dataset.stockDec);
+      if (p && (Number(p.stock) || 0) > 0) {
+        p.stock = (Number(p.stock) || 0) - 1;
+        saveState();
+        renderPresent();
+      }
+      return;
+    }
+
+    const sellBtn = e.target.closest("[data-sell-product]");
+    if (sellBtn) {
+      openSaleModal(sellBtn.dataset.sellProduct);
+      return;
+    }
+
+    const delSale = e.target.closest("[data-del-sale]");
+    if (delSale) {
+      state.sales = state.sales.filter((s) => s.id !== delSale.dataset.delSale);
+      saveState("Venda removida");
+      renderAll();
+      return;
+    }
+
     const delNote = e.target.closest("[data-del-note]");
     if (delNote) {
       state.notes = state.notes.filter((n) => n.id !== delNote.dataset.delNote);
@@ -773,6 +977,16 @@ function initEvents() {
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-sale-paid]")) {
+      const s = state.sales.find((x) => x.id === e.target.dataset.salePaid);
+      if (s) {
+        s.paid = e.target.value;
+        saveState("Estado de pagamento atualizado");
+        renderSales();
+      }
+      return;
+    }
+
     if (e.target.matches("[data-present-status]")) {
       const p = state.presentProducts.find((x) => x.id === e.target.dataset.presentStatus);
       if (p) {

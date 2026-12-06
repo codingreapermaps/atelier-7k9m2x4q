@@ -175,10 +175,36 @@
       <section class="tab-panel" id="tab-present">
         <div class="guide-banner present-banner">
           <div>
-            <h3>Presente → Financiar o Futuro</h3>
-            <p>Comecem já a gerar rendimento com <strong>decorações de Natal em feltro e artigos diários simples</strong> (sem precisar de saber usar máquina de costura!). Cada venda ajuda a pagar a vossa primeira máquina de costura e o arranque da alfaiataria.</p>
+            <h3>Inventário &amp; Vendas (Presente)</h3>
+            <p>Adicionem aqui as peças que produzem (ex: 5 enfeites, 6 mini coroas) usando <strong>+ / −</strong> no stock. Quando venderem, toquem em <strong>Registar Venda</strong> — o stock desce sozinho e o lucro entra logo nas contas!</p>
           </div>
-          <button class="btn btn-primary" id="toggle-present-form">+ Nova Ideia</button>
+          <div class="banner-actions">
+            <button class="btn btn-primary" id="btn-open-sale-top" type="button">+ Registar Venda</button>
+            <button class="btn btn-outline-light" id="toggle-present-form" type="button">+ Nova Peça</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid compact">
+          <div class="kpi-card">
+            <span class="kpi-label">Peças em Stock</span>
+            <strong class="kpi-value" id="pres-kpi-stock">0</strong>
+            <span class="kpi-sub">Prontas para vender</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Faturado</span>
+            <strong class="kpi-value accent" id="pres-kpi-revenue">0 €</strong>
+            <span class="kpi-sub" id="pres-kpi-sales-count">0 vendas registadas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lucro Estimado</span>
+            <strong class="kpi-value" id="pres-kpi-profit">0 €</strong>
+            <span class="kpi-sub">Receita menos materiais</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Fundo Alfaiataria (50%)</span>
+            <strong class="kpi-value" style="color:var(--forest);" id="pres-kpi-fund">0 €</strong>
+            <span class="kpi-sub">Poupado p/ máquinas</span>
+          </div>
         </div>
 
         <div class="toolbar">
@@ -396,6 +422,54 @@
 
       <!-- TAB 5: GESTÃO EMPRESARIAL -->
       <section class="tab-panel" id="tab-business">
+        <!-- Registo de Vendas -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="toolbar">
+            <div>
+              <h3>Registo de Vendas</h3>
+              <p class="muted">Acompanhem quem comprou, o que levou, quanto pagou e o que falta receber.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-open-sale-biz" type="button">+ Registar Nova Venda</button>
+          </div>
+
+          <div class="kpi-grid compact" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Faturado (Pago)</span>
+              <strong class="kpi-value accent" id="biz-sales-paid">0 €</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Por Receber</span>
+              <strong class="kpi-value" id="biz-sales-pending">0 €</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Peças Vendidas</span>
+              <strong class="kpi-value" id="biz-sales-units">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Fundo Alfaiataria (50%)</span>
+              <strong class="kpi-value" style="color:var(--forest);" id="biz-sales-fund">0 €</strong>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Comprador</th>
+                  <th>Peça</th>
+                  <th>Qtd</th>
+                  <th>Pagamento</th>
+                  <th>Estado</th>
+                  <th>Total</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="sales-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="two-col">
           <!-- Calculadora de Preço -->
           <div class="card">
@@ -547,6 +621,60 @@
       <span>Gestão</span>
     </button>
   </nav>
+
+  <!-- Modal rápido de Registar Venda -->
+  <div class="modal-backdrop hidden" id="sale-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Registar Venda</h3>
+        <button class="btn-icon" id="btn-close-sale" aria-label="Fechar">✕</button>
+      </div>
+      <form class="sale-modal-form" id="sale-form">
+        <label>
+          <span>O que venderam?</span>
+          <select id="sale-product" required></select>
+        </label>
+        <label id="sale-custom-wrap" class="hidden">
+          <span>Nome da peça (personalizada)</span>
+          <input type="text" id="sale-custom-name" placeholder="Ex: Encomenda especial de Natal" />
+        </label>
+        <label>
+          <span>Quem comprou?</span>
+          <input type="text" id="sale-buyer" placeholder="Ex: Tia Maria, Ana (Instagram)..." required />
+        </label>
+        <div class="sale-row-2">
+          <label>
+            <span>Quantidade</span>
+            <input type="number" id="sale-qty" value="1" min="1" step="1" required />
+          </label>
+          <label>
+            <span>Valor Total (€)</span>
+            <input type="number" id="sale-total" value="0" min="0" step="0.5" required />
+          </label>
+        </div>
+        <div class="sale-row-2">
+          <label>
+            <span>Pagamento</span>
+            <select id="sale-method">
+              <option value="MB WAY">MB WAY</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Transferência">Transferência</option>
+              <option value="Vinted / Online">Vinted / Online</option>
+            </select>
+          </label>
+          <label>
+            <span>Estado</span>
+            <select id="sale-paid">
+              <option value="Pago">Pago ✓</option>
+              <option value="Por pagar">Por pagar</option>
+            </select>
+          </label>
+        </div>
+        <p class="tiny-note" id="sale-stock-hint" style="margin-top:0;">O stock desta peça será atualizado automaticamente.</p>
+        <button type="submit" class="btn btn-primary btn-lg">Guardar Venda</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal simples de partilha/sincronização para telemóvel -->
   <div class="modal-backdrop hidden" id="sync-modal">

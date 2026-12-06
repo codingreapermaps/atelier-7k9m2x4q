@@ -54,7 +54,7 @@ const DEFAULT_DATA = {
     }
   ],
 
-  // Produtos do PRESENTE (Renda Imediata — Natal & Dia-a-Dia)
+  // Produtos do PRESENTE (Renda Imediata — Natal & Dia-a-Dia) com Inventário (stock)
   presentProducts: [
     {
       id: "pr1",
@@ -63,6 +63,7 @@ const DEFAULT_DATA = {
       skill: "Sem máquina (cola quente / ponto à mão)",
       cost: 1.5,
       price: 6,
+      stock: 0,
       materials: "Feltro (branco, vermelho, verde, bege), enchimento, fitas de cetim, pérolas e missangas",
       tip: "Vender individualmente (6€) ou em pack de 4 unidades numa caixa bonita (20€). Margem excelente!",
       status: "Por testar"
@@ -74,6 +75,7 @@ const DEFAULT_DATA = {
       skill: "Sem máquina (cola quente)",
       cost: 6,
       price: 25,
+      stock: 0,
       materials: "Raminhos de pinheiro artificial, fitas de cetim dourado/vermelho, estrelas de madeira, feltro",
       tip: "Peça com ótimo valor percebido para oferecer ou decorar portas de entrada.",
       status: "Por testar"
@@ -85,6 +87,7 @@ const DEFAULT_DATA = {
       skill: "Sem máquina (cola quente)",
       cost: 1.2,
       price: 4.5,
+      stock: 0,
       materials: "Raminhos de pinheiro, fita de cetim, estrelas de madeira, pérolas falsas",
       tip: "Vender em conjuntos de 4 ou 6 unidades (18€–25€) para a ceia de Natal.",
       status: "Por testar"
@@ -96,6 +99,7 @@ const DEFAULT_DATA = {
       skill: "Sem máquina (cola quente / ponto à mão)",
       cost: 1,
       price: 6,
+      stock: 0,
       materials: "Feltro, enchimento, missangas, pérolas, argola de porta-chaves",
       tip: "Fácil de fazer em série e ótimo para lembranças de aniversário, batizados ou Dia dos Namorados.",
       status: "Por testar"
@@ -107,6 +111,7 @@ const DEFAULT_DATA = {
       skill: "Iniciante (primeira costura reta)",
       cost: 1.5,
       price: 7,
+      stock: 0,
       materials: "Tecido cetim/algodão, elástico, linha",
       tip: "A melhor peça para a Bella ganhar confiança na máquina de costura: só precisa de costuras retas!",
       status: "Por testar"
@@ -118,11 +123,15 @@ const DEFAULT_DATA = {
       skill: "Iniciante (costuras retas)",
       cost: 4,
       price: 18,
+      stock: 0,
       materials: "Algodão cru / lona / linho, linha e detalhes decorativos",
       tip: "Vende o ano todo e serve de ponte perfeita antes de passar para calças e camisas de alfaiataria.",
       status: "Por testar"
     }
   ],
+
+  // Registo de Vendas (quem comprou, o quê, quanto e se já pagou)
+  sales: [],
 
   checklist: [
     // PRESENTE — Renda Imediata
