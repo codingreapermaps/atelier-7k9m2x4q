@@ -431,7 +431,7 @@ em {
   border-color: var(--accent);
 }
 
-/* HERO — FULL-BLEED STORYBOOK ILLUSTRATION */
+/* HERO — 6-LAYER REVEAL CHRISTMAS STORYBOOK */
 .storybook-hero {
   position: relative;
   min-height: 100vh;
@@ -442,61 +442,81 @@ em {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  background: #f7f2e7;
+  background: var(--cream);
   overflow: hidden;
   z-index: 4;
 }
 
-.hero-art-layer {
+.hero-scene-svg {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.hero-art-img {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
+  z-index: 1;
+  pointer-events: none;
   transition: filter 0.7s ease;
 }
 
-/* Subtle seasonal mood adaptation on the storybook landscape */
-html[data-season="namorados"] .hero-art-img {
-  filter: hue-rotate(-14deg) saturate(1.08) brightness(1.01);
+/* Subtle seasonal mood adaptation across layers */
+html[data-season="namorados"] .hero-scene-svg {
+  filter: hue-rotate(-14deg) saturate(1.08);
 }
 
-html[data-season="eventos"] .hero-art-img {
-  filter: hue-rotate(16deg) saturate(0.95) brightness(1.02);
+html[data-season="eventos"] .hero-scene-svg {
+  filter: hue-rotate(16deg) saturate(0.95);
 }
 
-html[data-season="atelier"] .hero-art-img {
-  filter: sepia(0.18) saturate(0.78) contrast(1.02);
+html[data-season="atelier"] .hero-scene-svg {
+  filter: sepia(0.22) saturate(0.75);
 }
 
-.hero-art-tint {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(247, 242, 231, 0.85) 0%,
-    rgba(247, 242, 231, 0.35) 32%,
-    rgba(247, 242, 231, 0) 58%
-  );
+/* Staged Layer-by-Layer Entrance Choreography */
+.scene-layer {
+  opacity: 0;
+  transform: translateY(48px);
+  transition:
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
-.hero-pencil-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
+.scene-layer.layer-1 {
+  transform: translateY(-18px) scale(0.98);
+}
+
+.scene-layer.layer-6 {
+  transform: none;
+}
+
+.scene-layer.in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Living micro-animations inside the Christmas scene */
+.chimney-smoke circle {
+  animation: smokeRise 4.2s ease-in-out infinite;
+}
+
+.chimney-smoke circle:nth-child(2) { animation-delay: 0.7s; }
+.chimney-smoke circle:nth-child(3) { animation-delay: 1.4s; }
+
+@keyframes smokeRise {
+  0%, 100% { transform: translate(0, 0) scale(0.95); opacity: 0.4; }
+  50% { transform: translate(8px, -10px) scale(1.12); opacity: 0.72; }
+}
+
+.twinkle-stars path,
+.twinkle-stars circle {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+.twinkle-stars path:nth-child(2) { animation-delay: 0.9s; }
+.twinkle-stars path:nth-child(3) { animation-delay: 1.7s; }
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 
 .storybook-content {

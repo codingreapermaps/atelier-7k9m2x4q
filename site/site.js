@@ -8,26 +8,20 @@ const SEASON_CONFIGS = {
     lead: "Peças artesanais desenhadas e criadas à mão em Portugal, pensadas para oferecer com alma.",
     caption: "Feito à mão em Portugal • Edição de Natal",
     particleMode: "snow",
-    // Drawn live in the open right sky (viewBox 1200x720) + flowing over the snowy ridge!
+    // Drawn live in the open right sky (viewBox 1440x820) + flowing over the snowy hills!
     strokes: [
-      // Delicate hanging golden thread from top right
-      { d: "M 870 0 L 870 112", color: "#b58943", width: 1.8, duration: 420 },
-      // Ribbon bow
-      { d: "M 870 112 C 844 92, 818 102, 830 120 C 840 132, 860 120, 870 114", color: "#8b2626", width: 2.2, duration: 460 },
-      { d: "M 870 112 C 896 92, 922 102, 910 120 C 900 132, 880 120, 870 114", color: "#8b2626", width: 2.2, duration: 460 },
-      // Hand-drawn Christmas Star ornament hanging in the sky
-      { d: "M 870 124 L 892 184 L 956 188 L 906 226 L 922 288 L 870 252 L 818 288 L 834 226 L 784 188 L 848 184 Z", color: "#1d2c3a", width: 2.3, duration: 1200 },
-      // Inner stitched star contour
-      { d: "M 870 140 L 887 188 L 938 191 L 898 222 L 911 271 L 870 242 L 829 271 L 842 222 L 802 191 L 853 188 Z", color: "#b58943", width: 1.4, dash: "5 5", duration: 850 },
-      // Central snowflake + pearl
-      { d: "M 870 182 L 870 240 M 844 196 L 896 226 M 896 196 L 844 226", color: "#5e564e", width: 1.4, duration: 480 },
-      // Flowing golden pencil ribbon sweeping gracefully across the winter hills
-      { d: "M 180 560 C 340 500, 480 620, 660 540 C 820 470, 960 555, 1140 485", color: "#b58943", width: 1.9, duration: 1150 }
+      { d: "M 1030 0 L 1030 112", color: "#b58943", width: 2, duration: 400 },
+      { d: "M 1030 112 C 1002 90, 974 102, 988 122 C 998 134, 1020 120, 1030 114", color: "#8b2626", width: 2.4, duration: 440 },
+      { d: "M 1030 112 C 1058 90, 1086 102, 1072 122 C 1062 134, 1040 120, 1030 114", color: "#8b2626", width: 2.4, duration: 440 },
+      { d: "M 1030 126 L 1054 190 L 1122 194 L 1068 236 L 1086 302 L 1030 264 L 974 302 L 992 236 L 938 194 L 1006 190 Z", color: "#1d2c3a", width: 2.5, duration: 1200 },
+      { d: "M 1030 144 L 1048 194 L 1102 198 L 1060 232 L 1074 284 L 1030 253 L 986 284 L 1000 232 L 958 198 L 1012 194 Z", color: "#b58943", width: 1.5, dash: "5 5", duration: 820 },
+      { d: "M 1030 190 L 1030 248 M 1004 204 L 1056 234 M 1056 204 L 1004 234", color: "#5e564e", width: 1.5, duration: 450 },
+      { d: "M 240 650 C 440 585, 620 715, 840 645 C 1040 580, 1200 635, 1380 575", color: "#b58943", width: 2.1, duration: 1100 }
     ],
     bloomSvg: `
-      <circle cx="870" cy="208" r="115" fill="url(#watercolor-glow)" />
-      <polygon points="870,124 892,184 956,188 906,226 922,288 870,252 818,288 834,226 784,188 848,184" fill="#8b2626" opacity="0.16" />
-      <circle cx="870" cy="211" r="6" fill="#fffaf2" stroke="#b58943" stroke-width="1.5" />
+      <circle cx="1030" cy="218" r="120" fill="url(#watercolor-glow)" />
+      <polygon points="1030,126 1054,190 1122,194 1068,236 1086,302 1030,264 974,302 992,236 938,194 1006,190" fill="#8b2626" opacity="0.18" />
+      <circle cx="1030" cy="219" r="6.5" fill="#fffaf2" stroke="#b58943" stroke-width="1.6" />
     `
   },
 
@@ -330,8 +324,6 @@ function applySeason(seasonKey) {
   if (headlineEl) headlineEl.innerHTML = cfg.headline;
   if (leadEl) leadEl.textContent = cfg.lead;
   if (captionEl) captionEl.textContent = cfg.caption;
-
-  runPencilSketch(seasonKey);
 }
 
 // ============================================================
@@ -617,14 +609,37 @@ function initFilters() {
   });
 }
 
+// Choreographed Layer-by-Layer Reveal (Layers 1 -> 5, then Layer 6 Pencil Sketch!)
+function playLayeredEntrance(seasonKey) {
+  const layers = document.querySelectorAll(".scene-layer");
+  const statusEl = document.getElementById("sketch-status");
+  if (statusEl) statusEl.textContent = "● A revelar cenário...";
+
+  layers.forEach((l) => l.classList.remove("in"));
+  // Reset pencil strokes immediately
+  const strokesLayer = document.getElementById("sketch-strokes-layer");
+  const bloomLayer = document.getElementById("sketch-bloom-layer");
+  if (strokesLayer) strokesLayer.innerHTML = "";
+  if (bloomLayer) bloomLayer.classList.remove("bloomed");
+
+  const delays = [80, 420, 780, 1160, 1540, 1920];
+  layers.forEach((layer, idx) => {
+    setTimeout(() => {
+      layer.classList.add("in");
+      if (idx === layers.length - 1) {
+        runPencilSketch(seasonKey);
+      }
+    }, delays[idx] || idx * 350);
+  });
+}
+
 // Init everything
 window.addEventListener("load", () => {
   setTimeout(() => {
     const pre = document.getElementById("preloader");
     if (pre) pre.classList.add("done");
-    // Start the live pencil sketch right as the curtain lifts!
-    setTimeout(() => runPencilSketch(currentSeason), 380);
-  }, 700);
+    setTimeout(() => playLayeredEntrance(currentSeason), 320);
+  }, 650);
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -638,10 +653,13 @@ document.addEventListener("DOMContentLoaded", () => {
   initOrderDrawer();
 
   document.querySelectorAll("[data-season-btn]").forEach((btn) => {
-    btn.addEventListener("click", () => applySeason(btn.dataset.seasonBtn));
+    btn.addEventListener("click", () => {
+      applySeason(btn.dataset.seasonBtn);
+      playLayeredEntrance(btn.dataset.seasonBtn);
+    });
   });
 
   document.getElementById("btn-replay-sketch").addEventListener("click", () => {
-    runPencilSketch(currentSeason);
+    playLayeredEntrance(currentSeason);
   });
 });
