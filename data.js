@@ -1,58 +1,196 @@
-// Dados iniciais — Guia e Painel de Arranque para Alfaiataria em Portugal
+// Dados iniciais — Painel Duplo: Presente (Renda Imediata) + Futuro (Alfaiataria)
 const DEFAULT_DATA = {
   roadmap: [
     {
       num: 1,
-      title: "Conceito, Plano & Legalização",
-      desc: "Definir o foco (masculino, feminino ou ambos; por medida ou pequenas séries), validar orçamento inicial e preparar abertura de atividade/empresa (CAE 14131 / 14132)."
+      phase: "Presente",
+      title: "Presente: Kit de Natal & Primeiras Vendas (~58€)",
+      desc: "Comprar os materiais simples da lista da Bella, fazer decorações de Natal em feltro e vender a amigos, família, Instagram e mercados locais sem precisar de máquina."
     },
     {
       num: 2,
-      title: "Montar o Atelier Base",
-      desc: "Adquirir primeiro apenas o equipamento Essencial (máquina reta industrial, ferro a vapor com caldeira, mesa de corte 2x1m e ferramentas de medição/corte)."
+      phase: "Presente",
+      title: "Presente: Artigos Diários & Primeiros Passos na Costura",
+      desc: "Expandir para peças diárias simples (scrunchies, porta-chaves, tote bags, almofadas) para manter receita o ano todo enquanto a Bella aprende a usar a máquina de costura."
     },
     {
       num: 3,
-      title: "Dominar os Moldes Base (Toile)",
-      desc: "Começar por Calça Clássica, Camisa por Medida e Saia Reta em algodão cru até afinar o caimento e criar os vossos moldes-base."
+      phase: "Futuro",
+      title: "Futuro: Fundo Alfaiataria & Atelier Base",
+      desc: "Usar parte dos lucros do Presente para comprar a máquina reta industrial, overlock, ferro a vapor com caldeira e montar a mesa de corte."
     },
     {
       num: 4,
-      title: "Fornecedores, Marca & Preçário",
-      desc: "Selecionar fornecedores de lã, linho, entretelas e botões, criar etiquetas e definir tabela de preços sustentável com a calculadora."
+      phase: "Futuro",
+      title: "Futuro: Moldes Base em Algodão Cru (Toile)",
+      desc: "Começar por Calça Clássica, Camisa por Medida e Saia Reta até dominar o caimento e criar os vossos moldes-base."
     },
     {
       num: 5,
-      title: "Clientes Piloto & Lançamento",
-      desc: "Produzir 5 a 10 peças piloto (amigos/família) para fotografar portfólio, afinar tempos de produção e abrir agenda oficial."
+      phase: "Futuro",
+      title: "Futuro: Marca de Alfaiataria & Clientes por Medida",
+      desc: "Legalizar (CAE 14131/14132), montar portfólio com peças piloto e abrir agenda oficial de alfaiataria Bella & Daniel."
     }
   ],
 
   notes: [
     {
       id: "n1",
-      text: "Definir se começamos com alfaiataria masculina, feminina ou unissexo.",
+      text: "Plano Presente: começar já com enfeites de Natal em feltro e guardar 50% do lucro para a máquina de costura!",
       author: "Ambos",
       date: "Hoje"
     },
     {
       id: "n2",
-      text: "Pesquisar lojas de tecidos e fornecedores de lã fria / linho em Portugal (ex: zona Norte / Porto / Lisboa).",
+      text: "Comprar a lista de materiais de Natal da Bella (pistola de cola, feltro, fitas, pérolas, madeira e enchimento).",
       author: "Bella",
       date: "Hoje"
     },
     {
       id: "n3",
-      text: "Comparar máquina reta industrial nova vs. usada revista (Juki DDL-8700 ou Jack A4).",
+      text: "Criar página de Instagram / WhatsApp para mostrar as primeiras peças de Natal a amigos e família.",
       author: "Daniel",
       date: "Hoje"
     }
   ],
 
+  // Produtos do PRESENTE (Renda Imediata — Natal & Dia-a-Dia)
+  presentProducts: [
+    {
+      id: "pr1",
+      name: "Enfeites de Árvore em Feltro (Estrelas & Corações)",
+      cat: "Natal",
+      skill: "Sem máquina (cola quente / ponto à mão)",
+      cost: 1.5,
+      price: 6,
+      materials: "Feltro (branco, vermelho, verde, bege), enchimento, fitas de cetim, pérolas e missangas",
+      tip: "Vender individualmente (6€) ou em pack de 4 unidades numa caixa bonita (20€). Margem excelente!",
+      status: "Por testar"
+    },
+    {
+      id: "pr2",
+      name: "Mini Coroa / Guirlanda de Natal p/ Porta",
+      cat: "Natal",
+      skill: "Sem máquina (cola quente)",
+      cost: 6,
+      price: 25,
+      materials: "Raminhos de pinheiro artificial, fitas de cetim dourado/vermelho, estrelas de madeira, feltro",
+      tip: "Peça com ótimo valor percebido para oferecer ou decorar portas de entrada.",
+      status: "Por testar"
+    },
+    {
+      id: "pr3",
+      name: "Porta-Guardanapos / Marcadores de Mesa Natalícios",
+      cat: "Natal",
+      skill: "Sem máquina (cola quente)",
+      cost: 1.2,
+      price: 4.5,
+      materials: "Raminhos de pinheiro, fita de cetim, estrelas de madeira, pérolas falsas",
+      tip: "Vender em conjuntos de 4 ou 6 unidades (18€–25€) para a ceia de Natal.",
+      status: "Por testar"
+    },
+    {
+      id: "pr4",
+      name: "Porta-Chaves & Pendentes em Feltro Personalizados",
+      cat: "Dia-a-Dia",
+      skill: "Sem máquina (cola quente / ponto à mão)",
+      cost: 1,
+      price: 6,
+      materials: "Feltro, enchimento, missangas, pérolas, argola de porta-chaves",
+      tip: "Fácil de fazer em série e ótimo para lembranças de aniversário, batizados ou Dia dos Namorados.",
+      status: "Por testar"
+    },
+    {
+      id: "pr5",
+      name: "Scrunchies de Cetim & Fitas de Cabelo",
+      cat: "Dia-a-Dia",
+      skill: "Iniciante (primeira costura reta)",
+      cost: 1.5,
+      price: 7,
+      materials: "Tecido cetim/algodão, elástico, linha",
+      tip: "A melhor peça para a Bella ganhar confiança na máquina de costura: só precisa de costuras retas!",
+      status: "Por testar"
+    },
+    {
+      id: "pr6",
+      name: "Tote Bags / Bolsas de Pano & Capas de Almofada",
+      cat: "Dia-a-Dia",
+      skill: "Iniciante (costuras retas)",
+      cost: 4,
+      price: 18,
+      materials: "Algodão cru / lona / linho, linha e detalhes decorativos",
+      tip: "Vende o ano todo e serve de ponte perfeita antes de passar para calças e camisas de alfaiataria.",
+      status: "Por testar"
+    }
+  ],
+
   checklist: [
-    // Legal & Fiscal
+    // PRESENTE — Renda Imediata
+    {
+      id: "cp1",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Comprar kit inicial de materiais de Natal da Bella (~58€)",
+      detail: "Todos os itens já estão na aba Compras → filtro 'Presente (Renda & Natal)'.",
+      owner: "Ambos",
+      priority: "Alta",
+      done: false
+    },
+    {
+      id: "cp2",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Produzir 4 a 6 peças piloto de Natal e cronometrar o tempo",
+      detail: "Fazer estrelas, corações e uma coroa para testar acabamento e saber quanto tempo demora cada peça.",
+      owner: "Bella",
+      priority: "Alta",
+      done: false
+    },
+    {
+      id: "cp3",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Tirar fotos luminosas com o telemóvel perto de uma janela",
+      detail: "Usar fundo neutro (madeira, linho ou papel bege) — boas fotos vendem 80% do produto.",
+      owner: "Ambos",
+      priority: "Alta",
+      done: false
+    },
+    {
+      id: "cp4",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Divulgar primeiras peças no WhatsApp, Instagram, Vinted e família",
+      detail: "Começar por encomendas por pedido (sem acumular stock parado).",
+      owner: "Daniel",
+      priority: "Alta",
+      done: false
+    },
+    {
+      id: "cp5",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Criar 'Fundo Alfaiataria' (guardar 50% do lucro das vendas)",
+      detail: "Cada venda de Natal e artigos diários financia a primeira máquina de costura e materiais futuros.",
+      owner: "Ambos",
+      priority: "Média",
+      done: false
+    },
+    {
+      id: "cp6",
+      phase: "Presente",
+      cat: "Renda Imediata (Natal & Diário)",
+      title: "Aprender o básico da máquina de costura (enfiar linha, costura reta e remate)",
+      detail: "Começar por fazer scrunchies e bolsas de pano antes de passar para roupa.",
+      owner: "Bella",
+      priority: "Média",
+      done: false
+    },
+
+    // FUTURO — Alfaiataria (Legal & Fiscal)
     {
       id: "c1",
+      phase: "Futuro",
       cat: "Legal & Fiscal",
       title: "Escolher forma jurídica (ENI vs. Sociedade por Quotas / Lda.)",
       detail: "Podem começar como Empresário em Nome Individual para testar mercado com custos baixos, ou abrir Lda. na Empresa na Hora.",
@@ -62,24 +200,27 @@ const DEFAULT_DATA = {
     },
     {
       id: "c2",
+      phase: "Futuro",
       cat: "Legal & Fiscal",
       title: "Confirmar CAE adequado com contabilista",
-      detail: "CAE 14131 (Confecção de outro vestuário exterior em série) ou 14132 (Confecção por medida / Alfaiataria).",
+      detail: "CAE 14131 (Confecção em série), 14132 (Confecção por medida / Alfaiataria) e CAE de artesanato se mantiverem ambas as linhas.",
       owner: "Daniel",
       priority: "Alta",
       done: false
     },
     {
       id: "c3",
+      phase: "Futuro",
       cat: "Legal & Fiscal",
       title: "Escolher software de faturação certificado pela AT",
-      detail: "Ex: Moloni, InvoiceXpress, Vendus ou Primavera (muitos têm planos iniciais acessíveis).",
+      detail: "Ex: Moloni, InvoiceXpress, Vendus ou Primavera.",
       owner: "Daniel",
       priority: "Média",
       done: false
     },
     {
       id: "c4",
+      phase: "Futuro",
       cat: "Legal & Fiscal",
       title: "Verificar disponibilidade do nome e registo de marca (INPI)",
       detail: "Confirmar domínio web, Instagram e disponibilidade no Instituto Nacional da Propriedade Industrial.",
@@ -89,17 +230,19 @@ const DEFAULT_DATA = {
     },
     {
       id: "c5",
+      phase: "Futuro",
       cat: "Legal & Fiscal",
       title: "Abrir conta bancária dedicada ao negócio",
-      detail: "Separar desde o dia 1 o dinheiro pessoal das compras e vendas da alfaiataria.",
+      detail: "Separar o dinheiro pessoal das compras e vendas do atelier.",
       owner: "Ambos",
       priority: "Média",
       done: false
     },
 
-    // Espaço & Atelier
+    // FUTURO — Espaço & Atelier
     {
       id: "c6",
+      phase: "Futuro",
       cat: "Espaço & Atelier",
       title: "Preparar espaço de trabalho (em casa ou atelier alugado)",
       detail: "Começar num quarto/estúdio em casa reduz drasticamente os custos fixos nos primeiros 6–12 meses.",
@@ -109,6 +252,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "c7",
+      phase: "Futuro",
       cat: "Espaço & Atelier",
       title: "Garantir mesa de corte ergonómica (mín. 200cm × 100cm)",
       detail: "Altura recomendada entre 88cm e 92cm para cortar tecidos sem dores nas costas.",
@@ -118,6 +262,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "c8",
+      phase: "Futuro",
       cat: "Espaço & Atelier",
       title: "Instalar iluminação neutra (4000K–5000K) com bom CRI",
       detail: "Essencial para distinguir tons escuros (preto vs. azul-marinho) e coser à noite sem cansar a vista.",
@@ -127,17 +272,19 @@ const DEFAULT_DATA = {
     },
     {
       id: "c9",
+      phase: "Futuro",
       cat: "Espaço & Atelier",
       title: "Montar zona de provas com espelho de corpo inteiro",
-      detail: "Idealmente espelho triplo ou dois espelhos angulados + cortina/biombo e estrado baixo.",
+      detail: "Idealmente espelho triplo ou dois espelhos angulados + cortina/biombo.",
       owner: "Bella",
       priority: "Baixa",
       done: false
     },
 
-    // Técnica & Moldes
+    // FUTURO — Técnica & Moldes
     {
       id: "c10",
+      phase: "Futuro",
       cat: "Técnica & Moldes",
       title: "Escolher sistema de modelagem base",
       detail: "Referências sólidas: Müller & Sohn (alemão, muito preciso para alfaiataria), Winifred Aldrich ou método italiano.",
@@ -147,6 +294,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "c11",
+      phase: "Futuro",
       cat: "Técnica & Moldes",
       title: "Criar ficha padrão de tiragem de medidas",
       detail: "Uniformizar a ordem e tensão da fita métrica para que qualquer um dos dois tire medidas iguais.",
@@ -156,15 +304,17 @@ const DEFAULT_DATA = {
     },
     {
       id: "c12",
+      phase: "Futuro",
       cat: "Técnica & Moldes",
       title: "Confeccionar 3 protótipos em algodão cru (toile)",
-      detail: "Calça clássica, camisa e colete — documentar ajustes e tempos de confeção reais.",
+      detail: "Calça clássica, camisa e colete — documentar ajustes e tempos reais.",
       owner: "Bella",
       priority: "Alta",
       done: false
     },
     {
       id: "c13",
+      phase: "Futuro",
       cat: "Técnica & Moldes",
       title: "Pedir amostras (swatches) a fornecedores de tecidos e entretelas",
       detail: "Montar um pequeno mostruário físico de lã fria, linho, algodão de camisaria e entretelas.",
@@ -173,9 +323,10 @@ const DEFAULT_DATA = {
       done: false
     },
 
-    // Marca & Lançamento
+    // FUTURO — Marca & Lançamento
     {
       id: "c14",
+      phase: "Futuro",
       cat: "Marca & Lançamento",
       title: "Definir tabela de preços base e prazos de entrega",
       detail: "Usar a Calculadora da aba Gestão para garantir margem real em cada peça.",
@@ -185,6 +336,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "c15",
+      phase: "Futuro",
       cat: "Marca & Lançamento",
       title: "Encomendar etiquetas tecidas, sacos porta-fatos e cabides de madeira",
       detail: "A apresentação final eleva imediatamente o valor percebido da alfaiataria.",
@@ -194,6 +346,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "c16",
+      phase: "Futuro",
       cat: "Marca & Lançamento",
       title: "Fazer 5 peças piloto e sessão fotográfica de portfólio",
       detail: "Fotografar detalhes de costura, forro, lapelas e caimento no corpo para Instagram e site.",
@@ -204,9 +357,122 @@ const DEFAULT_DATA = {
   ],
 
   shopping: [
-    // Máquinas
+    // ===== PRESENTE: LISTA DA BELLA (Renda Imediata — Natal & Artesanato) =====
+    {
+      id: "sp1",
+      phase: "Presente",
+      name: "Pistola de cola quente",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 12,
+      note: "Lista da Bella — escolher modelo com ponta fina para acabamentos limpos",
+      bought: false
+    },
+    {
+      id: "sp2",
+      phase: "Presente",
+      name: "Bastões de cola quente",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 5,
+      note: "Compatíveis com o diâmetro da pistola (normalmente 7mm ou 11mm)",
+      bought: false
+    },
+    {
+      id: "sp3",
+      phase: "Presente",
+      name: "Feltro (Branco, Vermelho, Verde e Bege)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 4,
+      price: 2,
+      note: "4 cores base para enfeites de Natal e peças decorativas",
+      bought: false
+    },
+    {
+      id: "sp4",
+      phase: "Presente",
+      name: "Fitas de cetim (Vermelho, Branco e Dourado)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 3,
+      price: 2,
+      note: "Para laços, pendurar enfeites e embalagens de presente",
+      bought: false
+    },
+    {
+      id: "sp5",
+      phase: "Presente",
+      name: "Pérolas falsas (1 embalagem)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 3,
+      note: "Para dar acabamento elegante aos enfeites e acessórios",
+      bought: false
+    },
+    {
+      id: "sp6",
+      phase: "Presente",
+      name: "Missangas (1 embalagem)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 3,
+      note: "Detalhes decorativos em feltro e porta-chaves",
+      bought: false
+    },
+    {
+      id: "sp7",
+      phase: "Presente",
+      name: "Estrelas e corações de madeira (algumas unidades)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 4,
+      note: "Apliques naturais para coroas, árvores e marcadores de mesa",
+      bought: false
+    },
+    {
+      id: "sp8",
+      phase: "Presente",
+      name: "Raminhos de pinheiro artificial (1 pequeno conjunto)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 5,
+      note: "Ideal para coroas de porta e porta-guardanapos natalícios",
+      bought: false
+    },
+    {
+      id: "sp9",
+      phase: "Presente",
+      name: "Enchimento acrílico (1 embalagem pequena)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 4,
+      note: "Para dar volume aos enfeites de feltro (estrelas, corações, bonecos)",
+      bought: false
+    },
+    {
+      id: "sp10",
+      phase: "Presente",
+      name: "Tesoura de artesanato (para feltro e papel)",
+      cat: "Artesanato & Natal",
+      tier: "Essencial",
+      qty: 1,
+      price: 8,
+      note: "Manter separada da futura tesoura profissional de alfaiataria",
+      bought: false
+    },
+
+    // ===== FUTURO: ALFAIATARIA =====
     {
       id: "s1",
+      phase: "Futuro",
       name: "Máquina de Costura Industrial Reta (Ponto Corrido)",
       cat: "Máquinas",
       tier: "Essencial",
@@ -217,6 +483,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "s2",
+      phase: "Futuro",
       name: "Máquina Corte-e-Coser (Overlock 4 fios)",
       cat: "Máquinas",
       tier: "Essencial",
@@ -227,38 +494,40 @@ const DEFAULT_DATA = {
     },
     {
       id: "s3",
+      phase: "Futuro",
       name: "Ferro a Vapor Industrial com Caldeira (2L–3.5L)",
       cat: "Máquinas",
       tier: "Essencial",
       qty: 1,
       price: 380,
-      note: "Na alfaiataria, passar a ferro é 50% do resultado final! (Ex: Bieffe / Comel / Battistella)",
+      note: "Na alfaiataria, passar a ferro é 50% do resultado final!",
       bought: false
     },
     {
       id: "s4",
+      phase: "Futuro",
       name: "Tábua de Engomar Aspirante e Aquecida",
       cat: "Máquinas",
       tier: "Recomendado",
       qty: 1,
       price: 450,
-      note: "Fixa o vinco das calças e seca o vapor instantaneamente (pode começar com tábua robusta)",
+      note: "Fixa o vinco das calças e seca o vapor instantaneamente",
       bought: false
     },
     {
       id: "s5",
+      phase: "Futuro",
       name: "Máquina de Ponto Invisível (Bainhas)",
       cat: "Máquinas",
       tier: "Fase 2",
       qty: 1,
       price: 550,
-      note: "Acelera muito bainhas de calças e saias quando houver volume",
+      note: "Acelera bainhas de calças e saias quando houver volume",
       bought: false
     },
-
-    // Corte & Medição
     {
       id: "s6",
+      phase: "Futuro",
       name: "Tesoura de Alfaiate Profissional (10\" ou 12\")",
       cat: "Corte & Medição",
       tier: "Essencial",
@@ -269,6 +538,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "s7",
+      phase: "Futuro",
       name: "Tesoura de Papel + Tesoura de Remate (Linhas)",
       cat: "Corte & Medição",
       tier: "Essencial",
@@ -279,7 +549,8 @@ const DEFAULT_DATA = {
     },
     {
       id: "s8",
-      name: "Kit de Réguas de Modelagem (Esquadro, Curva Francesa, Curva de Anca, Régua 1m)",
+      phase: "Futuro",
+      name: "Kit de Réguas de Modelagem (Esquadro, Curva Francesa, Anca, 1m)",
       cat: "Corte & Medição",
       tier: "Essencial",
       qty: 1,
@@ -289,6 +560,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "s9",
+      phase: "Futuro",
       name: "Fitas Métricas de Alfaiate (150cm fibra de vidro)",
       cat: "Corte & Medição",
       tier: "Essencial",
@@ -299,6 +571,7 @@ const DEFAULT_DATA = {
     },
     {
       id: "s10",
+      phase: "Futuro",
       name: "Rolo de Papel Kraft / Manilha para Moldes (100m)",
       cat: "Corte & Medição",
       tier: "Essencial",
@@ -309,7 +582,8 @@ const DEFAULT_DATA = {
     },
     {
       id: "s11",
-      name: "Giz de Alfaiate (cera e argila) + Carretilha + Pesos de Molde",
+      phase: "Futuro",
+      name: "Giz de Alfaiate + Carretilha + Pesos de Molde",
       cat: "Corte & Medição",
       tier: "Essencial",
       qty: 1,
@@ -317,11 +591,10 @@ const DEFAULT_DATA = {
       note: "Pesos evitam furar tecidos finos durante o corte",
       bought: false
     },
-
-    // Prova & Acabamento
     {
       id: "s12",
-      name: "Almofada de Alfaiate (Tailor's Ham) + Rolo de Manga + Clapper de Madeira",
+      phase: "Futuro",
+      name: "Almofada de Alfaiate (Tailor's Ham) + Rolo de Manga + Clapper",
       cat: "Prova & Acabamento",
       tier: "Essencial",
       qty: 1,
@@ -331,17 +604,19 @@ const DEFAULT_DATA = {
     },
     {
       id: "s13",
+      phase: "Futuro",
       name: "Manequim de Alfaiataria (Masculino ou Feminino)",
       cat: "Prova & Acabamento",
       tier: "Recomendado",
       qty: 1,
       price: 220,
-      note: "Preferir busto de espuma alfinetável (não plástico rígido)",
+      note: "Preferir busto de espuma alfinetável",
       bought: false
     },
     {
       id: "s14",
-      name: "Alfinetes finos de cabeça de vidro, agulhas de mão/máquina, dedal e desmancha-costuras",
+      phase: "Futuro",
+      name: "Alfinetes cabeça de vidro, agulhas, dedal e desmancha-costuras",
       cat: "Prova & Acabamento",
       tier: "Essencial",
       qty: 1,
@@ -349,10 +624,9 @@ const DEFAULT_DATA = {
       note: "Agulhas Schmetz ou Organ tamanhos 70, 80, 90",
       bought: false
     },
-
-    // Tecidos & Aviamentos
     {
       id: "s15",
+      phase: "Futuro",
       name: "Algodão Cru (Toile) para Protótipos e Provas (20 metros)",
       cat: "Tecidos & Aviamentos",
       tier: "Essencial",
@@ -363,29 +637,30 @@ const DEFAULT_DATA = {
     },
     {
       id: "s16",
+      phase: "Futuro",
       name: "Kit Inicial de Linhas, Entretelas, Botões e Fechos",
       cat: "Tecidos & Aviamentos",
       tier: "Essencial",
       qty: 1,
       price: 120,
-      note: "Linhas Gütermann/Coats cores base (preto, marinho, cinza, cru), entretela tecida e fechos YKK",
+      note: "Linhas Gütermann/Coats cores base, entretela tecida e fechos YKK",
       bought: false
     },
-
-    // Mobiliário
     {
       id: "s17",
+      phase: "Futuro",
       name: "Mesa de Corte Robusta (200cm × 100cm)",
       cat: "Mobiliário",
       tier: "Essencial",
       qty: 1,
       price: 240,
-      note: "Pode ser montada com tampo MDF + cavaletes/módulos IKEA com arrumação por baixo",
+      note: "Tampo MDF + cavaletes/módulos com arrumação por baixo",
       bought: false
     },
     {
       id: "s18",
-      name: "Charriot (Cabideiro) Metálico + Espelho Corpo Inteiro",
+      phase: "Futuro",
+      name: "Charriot Metálico + Espelho Corpo Inteiro",
       cat: "Mobiliário",
       tier: "Recomendado",
       qty: 1,
@@ -403,7 +678,7 @@ const DEFAULT_DATA = {
       fabric: "Algodão cru (treino) → Lã fria 250–280g / Sarja",
       hours: "6–9h",
       measures: "Cintura, Anca, Altura de gancho, Coxa, Joelho, Bainha, Comprimento",
-      tip: "O melhor primeiro molde de alfaiataria: ensina equilíbrio de perna, pinças, bolsos faca, braguilha e cós entretelado. Excelente procura comercial.",
+      tip: "O melhor primeiro molde de alfaiataria: ensina equilíbrio de perna, pinças, bolsos faca, braguilha e cós entretelado.",
       status: "Por estudar"
     },
     {
@@ -433,7 +708,7 @@ const DEFAULT_DATA = {
       fabric: "Lã fria / Tweed + Forro Cupro/Viscose nas costas",
       hours: "6–8h",
       measures: "Peito, Cintura, Comprimento frente/costas, Decote",
-      tip: "A ponte perfeita antes do blazer! Treina entretelagem frontal, bolsos de vivo (welt pockets), casas de botão e forro sem a dificuldade das mangas.",
+      tip: "A ponte perfeita antes do blazer! Treina entretelagem frontal, bolsos de vivo, casas de botão e forro sem mangas.",
       status: "Por estudar"
     },
     {
@@ -443,7 +718,7 @@ const DEFAULT_DATA = {
       fabric: "Lã tropical / Flanela / Linho pesado",
       hours: "8–10h",
       measures: "Cintura alta, Anca, Gancho, Pregas, Comprimento",
-      tip: "Peça diferenciadora de alfaiataria artesanal com ótima margem. Os ajustadores laterais dispensam cinto e dão aspeto bespoke.",
+      tip: "Peça diferenciadora de alfaiataria artesanal com ótima margem.",
       status: "Por estudar"
     },
     {
@@ -453,7 +728,7 @@ const DEFAULT_DATA = {
       fabric: "Lã Super 110s–130s + Crina/Entretela + Forro Bemberg",
       hours: "18–28h",
       measures: "Peito, Cintura, Anca, Ombro, Costas, Cava, Manga 2 folhas, Comprimento",
-      tip: "A peça rainha da alfaiataria. Dominar: montagem de lapela picada, manga de duas folhas embebida, ombreiras e bolso de peito (barchetta).",
+      tip: "A peça rainha da alfaiataria: lapela picada, manga de duas folhas embebida, ombreiras e bolso de peito.",
       status: "Por estudar"
     },
     {
@@ -463,13 +738,13 @@ const DEFAULT_DATA = {
       fabric: "Lã pesada (450–600g) / Caxemira",
       hours: "20–30h",
       measures: "Medidas do Blazer + folga extra de vestibilidade (2–3cm)",
-      tip: "Usa a base do blazer com maior folga para vestir por cima de fatos ou malhas grossas. Excelente peça de outono/inverno.",
+      tip: "Usa a base do blazer com maior folga para vestir por cima de fatos ou malhas grossas.",
       status: "Por estudar"
     }
   ],
 
   fixedCosts: [
-    { id: "f1", name: "Contabilista (estimativa inicial)", amount: 80 },
+    { id: "f1", name: "Contabilista (quando abrir atividade)", amount: 80 },
     { id: "f2", name: "Software de faturação & domínio", amount: 20 },
     { id: "f3", name: "Luz, água e internet (quota atelier)", amount: 60 },
     { id: "f4", name: "Marketing / Instagram / Amostras", amount: 50 }
@@ -478,11 +753,11 @@ const DEFAULT_DATA = {
   clients: [
     {
       id: "cl1",
-      name: "Exemplo — Cliente Piloto #1",
-      piece: "Calça Clássica Lã Cinza",
-      measures: "Cintura 84 | Anca 100 | Gancho 27 | Comp. 104",
-      status: "Medidas Tiradas",
-      price: 185
+      name: "Exemplo — Encomenda Natal #1",
+      piece: "Pack 4 Enfeites Feltro + Coroa Porta",
+      measures: "Cores: Vermelho, Branco e Dourado",
+      status: "Orçamento",
+      price: 45
     }
   ]
 };

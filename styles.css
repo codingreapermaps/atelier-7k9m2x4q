@@ -920,6 +920,40 @@ select:focus {
   display: none;
 }
 
+.present-banner {
+  background: linear-gradient(135deg, #244237, #5b3b1e);
+}
+
+.phase-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.phase-pill {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.phase-pill.active {
+  background: var(--ink);
+  color: #f4d9a6;
+  border-color: var(--ink);
+}
+
+.tile-highlight {
+  border-color: var(--accent) !important;
+  background: #fdf9f2 !important;
+}
+
 /* Modal Sheet */
 .modal-backdrop {
   position: fixed;

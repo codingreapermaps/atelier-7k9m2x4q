@@ -32,9 +32,14 @@
           <span class="nav-icon">◈</span>
           <span>Visão Geral</span>
         </button>
+        <button class="nav-item" data-tab="present">
+          <span class="nav-icon">★</span>
+          <span>Presente: Natal &amp; Diário</span>
+          <span class="nav-badge" id="badge-present">0/6</span>
+        </button>
         <button class="nav-item" data-tab="checklist">
           <span class="nav-icon">✓</span>
-          <span>Checklist de Arranque</span>
+          <span>Checklist (Presente &amp; Futuro)</span>
           <span class="nav-badge" id="badge-checklist">0%</span>
         </button>
         <button class="nav-item" data-tab="shopping">
@@ -44,7 +49,7 @@
         </button>
         <button class="nav-item" data-tab="patterns">
           <span class="nav-icon">◫</span>
-          <span>Guia de Moldes</span>
+          <span>Futuro: Guia de Moldes</span>
           <span class="nav-badge" id="badge-patterns">0/7</span>
         </button>
         <button class="nav-item" data-tab="business">
@@ -86,50 +91,49 @@
       <!-- TAB 1: VISÃO GERAL -->
       <section class="tab-panel active" id="tab-overview">
         <div class="quick-nav-mobile" aria-label="Atalhos rápidos">
-          <button class="quick-tile" data-jump="checklist">
-            <span class="quick-emoji">✓</span>
-            <strong>Tarefas</strong>
-            <span>O que falta fazer</span>
+          <button class="quick-tile tile-highlight" data-jump="present">
+            <span class="quick-emoji">★</span>
+            <strong>Presente: Natal &amp; Diário</strong>
+            <span>Começar já a faturar</span>
           </button>
           <button class="quick-tile" data-jump="shopping">
             <span class="quick-emoji">✂</span>
             <strong>Compras</strong>
-            <span>Equipamento e custos</span>
+            <span>Lista da Bella + Futuro</span>
+          </button>
+          <button class="quick-tile" data-jump="checklist">
+            <span class="quick-emoji">✓</span>
+            <strong>Tarefas</strong>
+            <span>Passo a passo</span>
           </button>
           <button class="quick-tile" data-jump="patterns">
             <span class="quick-emoji">◫</span>
-            <strong>Moldes</strong>
-            <span>Por onde começar</span>
-          </button>
-          <button class="quick-tile" data-jump="business">
-            <span class="quick-emoji">€</span>
-            <strong>Preços</strong>
-            <span>Calcular e clientes</span>
+            <strong>Futuro: Moldes</strong>
+            <span>Alfaiataria</span>
           </button>
         </div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Checklist de Arranque</span>
+            <span class="kpi-label">Kit Presente (Natal)</span>
+            <strong class="kpi-value accent" id="kpi-present-budget">0 €</strong>
+            <span class="kpi-sub" id="kpi-present-sub">Lista da Bella para começar já</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Checklist Geral</span>
             <strong class="kpi-value" id="kpi-checklist">0%</strong>
             <div class="progress-bar"><div class="progress-fill" id="kpi-checklist-bar"></div></div>
             <span class="kpi-sub" id="kpi-checklist-sub">0 de 0 tarefas concluídas</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Investimento Essencial</span>
-            <strong class="kpi-value" id="kpi-essential">0 €</strong>
-            <span class="kpi-sub" id="kpi-total-budget">Total geral estimado: 0 €</span>
-          </div>
-          <div class="kpi-card">
             <span class="kpi-label">Já Investido</span>
-            <strong class="kpi-value accent" id="kpi-spent">0 €</strong>
+            <strong class="kpi-value" id="kpi-spent">0 €</strong>
             <div class="progress-bar"><div class="progress-fill gold" id="kpi-spent-bar"></div></div>
             <span class="kpi-sub" id="kpi-items-bought">0 itens comprados</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Moldes Dominados</span>
-            <strong class="kpi-value" id="kpi-patterns">0 / 7</strong>
-            <div class="progress-bar"><div class="progress-fill green" id="kpi-patterns-bar"></div></div>
-            <span class="kpi-sub" id="kpi-patterns-sub">Moldes prontos para venda</span>
+            <span class="kpi-label">Futuro: Alfaiataria</span>
+            <strong class="kpi-value" id="kpi-essential">0 €</strong>
+            <span class="kpi-sub" id="kpi-patterns-sub">Moldes prontos: 0 / 7</span>
           </div>
         </div>
 
@@ -167,13 +171,57 @@
         </div>
       </section>
 
+      <!-- TAB NOVA: PRESENTE — RENDA IMEDIATA (NATAL & DIA-A-DIA) -->
+      <section class="tab-panel" id="tab-present">
+        <div class="guide-banner present-banner">
+          <div>
+            <h3>Presente → Financiar o Futuro</h3>
+            <p>Comecem já a gerar rendimento com <strong>decorações de Natal em feltro e artigos diários simples</strong> (sem precisar de saber usar máquina de costura!). Cada venda ajuda a pagar a vossa primeira máquina de costura e o arranque da alfaiataria.</p>
+          </div>
+          <button class="btn btn-primary" id="toggle-present-form">+ Nova Ideia</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters">
+            <select id="filter-present-cat">
+              <option value="all">Todas as categorias (Natal &amp; Diário)</option>
+              <option value="Natal">Natal (Renda Rápida)</option>
+              <option value="Dia-a-Dia">Dia-a-Dia (O ano todo)</option>
+            </select>
+          </div>
+          <button class="btn btn-outline-dark" data-jump="shopping" type="button">Ver Lista de Compras da Bella →</button>
+        </div>
+
+        <form class="card add-form hidden" id="present-form">
+          <input type="text" id="pr-name" placeholder="Nome da peça (ex: Coroa de Feltro)" required />
+          <select id="pr-cat">
+            <option value="Natal">Natal</option>
+            <option value="Dia-a-Dia">Dia-a-Dia</option>
+          </select>
+          <input type="text" id="pr-skill" placeholder="Nível (ex: Sem máquina / Costura reta)" required />
+          <input type="number" id="pr-cost" step="0.5" min="0" placeholder="Custo materiais (€)" required />
+          <input type="number" id="pr-price" step="0.5" min="0" placeholder="Preço venda (€)" required />
+          <input type="text" id="pr-materials" placeholder="Materiais necessários" />
+          <input type="text" id="pr-tip" placeholder="Dica de venda ou pack" />
+          <button type="submit" class="btn btn-primary">Guardar Ideia</button>
+        </form>
+
+        <div class="patterns-grid" id="present-grid"></div>
+      </section>
+
       <!-- TAB 2: CHECKLIST DE ARRANQUE -->
       <section class="tab-panel" id="tab-checklist">
         <div class="card">
           <div class="toolbar">
             <div class="filters">
+              <select id="filter-check-phase">
+                <option value="all">Presente + Futuro</option>
+                <option value="Presente">★ Só Presente (Renda Agora)</option>
+                <option value="Futuro">◫ Só Futuro (Alfaiataria)</option>
+              </select>
               <select id="filter-check-cat">
                 <option value="all">Todas as categorias</option>
+                <option value="Renda Imediata (Natal & Diário)">Renda Imediata (Natal &amp; Diário)</option>
                 <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
                 <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
                 <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
@@ -197,7 +245,12 @@
           <form class="add-form hidden" id="check-form">
             <input type="text" id="check-title" placeholder="Título da tarefa..." required />
             <input type="text" id="check-detail" placeholder="Dica ou nota (opcional)" />
+            <select id="check-phase">
+              <option value="Presente">Presente (Renda Agora)</option>
+              <option value="Futuro">Futuro (Alfaiataria)</option>
+            </select>
             <select id="check-cat">
+              <option value="Renda Imediata (Natal & Diário)">Renda Imediata (Natal &amp; Diário)</option>
               <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
               <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
               <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
@@ -222,18 +275,24 @@
 
       <!-- TAB 3: LISTA DE COMPRAS -->
       <section class="tab-panel" id="tab-shopping">
+        <div class="phase-switch" role="tablist" aria-label="Fase de compras">
+          <button class="phase-pill active" data-shop-phase="Presente" type="button">★ Presente (Natal &amp; Diário)</button>
+          <button class="phase-pill" data-shop-phase="Futuro" type="button">◫ Futuro (Alfaiataria)</button>
+          <button class="phase-pill" data-shop-phase="all" type="button">Ver Tudo</button>
+        </div>
+
         <div class="kpi-grid compact">
           <div class="kpi-card">
-            <span class="kpi-label">Essencial p/ Começar</span>
-            <strong class="kpi-value" id="shop-essential">0 €</strong>
+            <span class="kpi-label">Kit Presente (Natal)</span>
+            <strong class="kpi-value accent" id="shop-present-total">0 €</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Orçamento Total</span>
+            <span class="kpi-label">Vista Atual (Total)</span>
             <strong class="kpi-value" id="shop-total">0 €</strong>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Já Comprado</span>
-            <strong class="kpi-value accent" id="shop-bought">0 €</strong>
+            <strong class="kpi-value" id="shop-bought">0 €</strong>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Falta Comprar</span>
@@ -246,6 +305,7 @@
             <div class="filters">
               <select id="filter-shop-cat">
                 <option value="all">Todas as categorias</option>
+                <option value="Artesanato & Natal">Artesanato &amp; Natal (Bella)</option>
                 <option value="Máquinas">Máquinas</option>
                 <option value="Corte & Medição">Corte &amp; Medição</option>
                 <option value="Prova & Acabamento">Prova &amp; Acabamento</option>
@@ -263,8 +323,13 @@
           </div>
 
           <form class="add-form hidden" id="shop-form">
-            <input type="text" id="shop-name" placeholder="Nome do equipamento ou material..." required />
+            <input type="text" id="shop-name" placeholder="Nome do material ou equipamento..." required />
+            <select id="shop-phase">
+              <option value="Presente">Presente (Natal &amp; Diário)</option>
+              <option value="Futuro">Futuro (Alfaiataria)</option>
+            </select>
             <select id="shop-cat">
+              <option value="Artesanato & Natal">Artesanato &amp; Natal (Bella)</option>
               <option value="Máquinas">Máquinas</option>
               <option value="Corte & Medição">Corte &amp; Medição</option>
               <option value="Prova & Acabamento">Prova &amp; Acabamento</option>
@@ -465,17 +530,17 @@
       <span class="mnav-icon">◈</span>
       <span>Início</span>
     </button>
-    <button class="mnav-item" data-tab="checklist">
-      <span class="mnav-icon">✓</span>
-      <span>Tarefas</span>
+    <button class="mnav-item" data-tab="present">
+      <span class="mnav-icon">★</span>
+      <span>Presente</span>
     </button>
     <button class="mnav-item" data-tab="shopping">
       <span class="mnav-icon">✂</span>
       <span>Compras</span>
     </button>
-    <button class="mnav-item" data-tab="patterns">
-      <span class="mnav-icon">◫</span>
-      <span>Moldes</span>
+    <button class="mnav-item" data-tab="checklist">
+      <span class="mnav-icon">✓</span>
+      <span>Tarefas</span>
     </button>
     <button class="mnav-item" data-tab="business">
       <span class="mnav-icon">€</span>

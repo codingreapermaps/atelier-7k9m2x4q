@@ -1,29 +1,34 @@
-const STORAGE_KEY = "bella_daniel_alfaiataria_v1";
+const STORAGE_KEY = "bella_daniel_atelier_v2";
 
 const TAB_META = {
   overview: {
     title: "Visão Geral",
-    subtitle: "O vosso guia completo e painel de gestão para lançar a alfaiataria do zero."
+    subtitle: "Presente (gerar rendimento já) + Futuro (construir a vossa alfaiataria)."
+  },
+  present: {
+    title: "Presente: Natal & Dia-a-Dia",
+    subtitle: "Peças simples e rentáveis para começar já a faturar — sem precisar de máquina de costura."
   },
   checklist: {
-    title: "Checklist de Arranque",
-    subtitle: "Todas as etapas legais, técnicas e de marca para inicializar o atelier em Portugal."
+    title: "Checklist (Presente & Futuro)",
+    subtitle: "Passo a passo organizado desde as primeiras vendas de Natal até ao atelier de alfaiataria."
   },
   shopping: {
     title: "Lista de Compras & Orçamento",
-    subtitle: "Equipamentos, ferramentas e materiais organizados por prioridade e custo estimado."
+    subtitle: "Alternem facilmente entre o kit imediato da Bella (Presente) e o atelier futuro (Alfaiataria)."
   },
   patterns: {
-    title: "Guia de Moldes",
-    subtitle: "Progressão recomendada de peças para começar com confiança e rentabilidade."
+    title: "Futuro: Guia de Moldes",
+    subtitle: "Progressão recomendada de peças de alfaiataria para quando avançarem para vestuário."
   },
   business: {
-    title: "Gestão Empresarial & Preçário",
-    subtitle: "Calculadora de preços, custos fixos mensais e fichas de clientes piloto."
+    title: "Gestão & Preçário",
+    subtitle: "Calculadora de preços, custos fixos mensais e registo de encomendas/clientes."
   }
 };
 
 let state = loadState();
+let shopPhaseFilter = "Presente";
 
 function loadState() {
   try {
@@ -45,10 +50,12 @@ function saveState(msg) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const ind = document.getElementById("save-indicator");
-    ind.textContent = "● Guardado agora";
-    setTimeout(() => {
-      ind.textContent = "● Guardado localmente";
-    }, 1500);
+    if (ind) {
+      ind.textContent = "● Guardado agora";
+      setTimeout(() => {
+        ind.textContent = "● Guardado";
+      }, 1500);
+    }
     if (msg) showToast(msg);
   } catch (e) {
     console.error("Erro ao guardar:", e);
@@ -134,6 +141,7 @@ function initNav() {
 // Render All
 function renderAll() {
   renderOverview();
+  renderPresent();
   renderChecklist();
   renderShopping();
   renderPatterns();
@@ -147,10 +155,15 @@ function updateBadges() {
   const pct = totalCheck ? Math.round((doneCheck / totalCheck) * 100) : 0;
   document.getElementById("badge-checklist").textContent = pct + "%";
 
-  const remainingShop = state.shopping
-    .filter((s) => !s.bought)
+  const presentRemaining = state.shopping
+    .filter((s) => s.phase === "Presente" && !s.bought)
     .reduce((acc, s) => acc + s.qty * s.price, 0);
-  document.getElementById("badge-shopping").textContent = fmtEUR(remainingShop);
+  document.getElementById("badge-shopping").textContent = fmtEUR(presentRemaining);
+
+  const activePresent = state.presentProducts.filter(
+    (p) => p.status === "A produzir" || p.status === "À venda"
+  ).length;
+  document.getElementById("badge-present").textContent = `${activePresent}/${state.presentProducts.length}`;
 
   const readyPatterns = state.patterns.filter(
     (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
@@ -168,8 +181,16 @@ function renderOverview() {
   document.getElementById("kpi-checklist-bar").style.width = checkPct + "%";
   document.getElementById("kpi-checklist-sub").textContent = `${doneCheck} de ${totalCheck} tarefas concluídas`;
 
-  const essentialBudget = state.shopping
-    .filter((s) => s.tier === "Essencial")
+  const presentBudget = state.shopping
+    .filter((s) => s.phase === "Presente")
+    .reduce((a, s) => a + s.qty * s.price, 0);
+  const presentBought = state.shopping.filter((s) => s.phase === "Presente" && s.bought).length;
+  const presentTotalCount = state.shopping.filter((s) => s.phase === "Presente").length;
+  document.getElementById("kpi-present-budget").textContent = fmtEUR(presentBudget);
+  document.getElementById("kpi-present-sub").textContent = `${presentBought} de ${presentTotalCount} itens da Bella comprados`;
+
+  const futureEssential = state.shopping
+    .filter((s) => s.phase === "Futuro" && s.tier === "Essencial")
     .reduce((a, s) => a + s.qty * s.price, 0);
   const totalBudget = state.shopping.reduce((a, s) => a + s.qty * s.price, 0);
   const spent = state.shopping
@@ -178,8 +199,7 @@ function renderOverview() {
   const boughtCount = state.shopping.filter((s) => s.bought).length;
   const spentPct = totalBudget ? Math.min(100, Math.round((spent / totalBudget) * 100)) : 0;
 
-  document.getElementById("kpi-essential").textContent = fmtEUR(essentialBudget);
-  document.getElementById("kpi-total-budget").textContent = `Total geral estimado: ${fmtEUR(totalBudget)}`;
+  document.getElementById("kpi-essential").textContent = fmtEUR(futureEssential);
   document.getElementById("kpi-spent").textContent = fmtEUR(spent);
   document.getElementById("kpi-spent-bar").style.width = spentPct + "%";
   document.getElementById("kpi-items-bought").textContent = `${boughtCount} de ${state.shopping.length} itens comprados`;
@@ -187,16 +207,14 @@ function renderOverview() {
   const readyPatterns = state.patterns.filter(
     (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
   ).length;
-  const patPct = state.patterns.length ? Math.round((readyPatterns / state.patterns.length) * 100) : 0;
-  document.getElementById("kpi-patterns").textContent = `${readyPatterns} / ${state.patterns.length}`;
-  document.getElementById("kpi-patterns-bar").style.width = patPct + "%";
+  document.getElementById("kpi-patterns-sub").textContent = `Moldes prontos: ${readyPatterns} / ${state.patterns.length}`;
 
   // Roadmap
   const roadmapEl = document.getElementById("roadmap-list");
   roadmapEl.innerHTML = state.roadmap
     .map(
       (step) => `
-      <div class="roadmap-step">
+      <div class="roadmap-step ${step.phase === "Presente" ? "done" : ""}">
         <div class="roadmap-num">${step.num}</div>
         <div class="roadmap-body">
           <h4>${escapeHtml(step.title)}</h4>
@@ -229,13 +247,63 @@ function renderOverview() {
   }
 }
 
+// 1B. PRESENTE (NATAL & DIA-A-DIA)
+const PRESENT_STATUSES = ["Por testar", "A produzir", "À venda"];
+
+function renderPresent() {
+  const catFilter = document.getElementById("filter-present-cat").value;
+  const filtered = state.presentProducts.filter(
+    (p) => catFilter === "all" || p.cat === catFilter
+  );
+
+  const grid = document.getElementById("present-grid");
+  if (!filtered.length) {
+    grid.innerHTML = `<p class="muted">Sem ideias nesta categoria.</p>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map((p) => {
+      const profit = (Number(p.price) || 0) - (Number(p.cost) || 0);
+      const pillClass = p.cat === "Natal" ? "pill-alta" : "pill-media";
+      return `
+        <article class="pattern-card">
+          <div class="pattern-top">
+            <div>
+              <span class="pill ${pillClass}" style="margin-bottom:6px;">${escapeHtml(p.cat)} • ${escapeHtml(p.skill)}</span>
+              <h4>${escapeHtml(p.name)}</h4>
+            </div>
+            <button class="btn-icon" data-del-present="${p.id}" title="Apagar ideia">✕</button>
+          </div>
+          <div class="pattern-meta">
+            <div><strong>Custo → Venda</strong>${fmtEUR2(p.cost)} → <strong>${fmtEUR2(p.price)}</strong></div>
+            <div><strong>Lucro / Peça</strong><span style="color:var(--forest);font-weight:700;">+${fmtEUR2(profit)}</span></div>
+          </div>
+          ${p.materials ? `<div class="tiny-note" style="margin-top:0;"><strong>Materiais:</strong> ${escapeHtml(p.materials)}</div>` : ""}
+          <p class="pattern-tip">${escapeHtml(p.tip)}</p>
+          <div class="pattern-footer">
+            <span class="tiny-note" style="margin:0;">Estado:</span>
+            <select data-present-status="${p.id}">
+              ${PRESENT_STATUSES.map(
+                (st) => `<option value="${st}" ${p.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
 // 2. CHECKLIST
 function renderChecklist() {
+  const phaseFilter = document.getElementById("filter-check-phase").value;
   const catFilter = document.getElementById("filter-check-cat").value;
   const ownerFilter = document.getElementById("filter-check-owner").value;
   const statusFilter = document.getElementById("filter-check-status").value;
 
   const filtered = state.checklist.filter((item) => {
+    const itemPhase = item.phase || "Futuro";
+    if (phaseFilter !== "all" && itemPhase !== phaseFilter) return false;
     if (catFilter !== "all" && item.cat !== catFilter) return false;
     if (ownerFilter !== "all" && item.owner !== ownerFilter) return false;
     if (statusFilter === "pending" && item.done) return false;
@@ -296,31 +364,32 @@ function renderChecklist() {
 
 // 3. SHOPPING LIST
 function renderShopping() {
-  const essential = state.shopping
-    .filter((s) => s.tier === "Essencial")
-    .reduce((a, s) => a + s.qty * s.price, 0);
-  const total = state.shopping.reduce((a, s) => a + s.qty * s.price, 0);
-  const bought = state.shopping
-    .filter((s) => s.bought)
-    .reduce((a, s) => a + s.qty * s.price, 0);
-
-  document.getElementById("shop-essential").textContent = fmtEUR(essential);
-  document.getElementById("shop-total").textContent = fmtEUR(total);
-  document.getElementById("shop-bought").textContent = fmtEUR(bought);
-  document.getElementById("shop-remaining").textContent = fmtEUR(total - bought);
-
   const catFilter = document.getElementById("filter-shop-cat").value;
   const tierFilter = document.getElementById("filter-shop-tier").value;
 
+  const presentTotal = state.shopping
+    .filter((s) => s.phase === "Presente")
+    .reduce((a, s) => a + s.qty * s.price, 0);
+
   const filtered = state.shopping.filter((s) => {
+    const itemPhase = s.phase || "Futuro";
+    if (shopPhaseFilter !== "all" && itemPhase !== shopPhaseFilter) return false;
     if (catFilter !== "all" && s.cat !== catFilter) return false;
     if (tierFilter !== "all" && s.tier !== tierFilter) return false;
     return true;
   });
 
+  const viewTotal = filtered.reduce((a, s) => a + s.qty * s.price, 0);
+  const viewBought = filtered.filter((s) => s.bought).reduce((a, s) => a + s.qty * s.price, 0);
+
+  document.getElementById("shop-present-total").textContent = fmtEUR(presentTotal);
+  document.getElementById("shop-total").textContent = fmtEUR(viewTotal);
+  document.getElementById("shop-bought").textContent = fmtEUR(viewBought);
+  document.getElementById("shop-remaining").textContent = fmtEUR(viewTotal - viewBought);
+
   const tbody = document.getElementById("shopping-tbody");
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="muted">Sem itens nesta vista.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="muted">Sem itens nesta vista. Experimente mudar o filtro acima.</td></tr>`;
     return;
   }
 
@@ -347,9 +416,9 @@ function renderShopping() {
             <input type="number" class="inline-num" min="1" value="${item.qty}" data-shop-qty="${item.id}" />
           </td>
           <td data-label="Preço unit. (€)">
-            <input type="number" class="inline-num" min="0" step="1" value="${item.price}" data-shop-price="${item.id}" />
+            <input type="number" class="inline-num" min="0" step="0.5" value="${item.price}" data-shop-price="${item.id}" />
           </td>
-          <td data-label="Subtotal"><strong>${fmtEUR(item.qty * item.price)}</strong></td>
+          <td data-label="Subtotal"><strong>${fmtEUR2(item.qty * item.price)}</strong></td>
           <td class="cell-del">
             <button class="btn-icon" data-del-shop="${item.id}" title="Remover item">✕</button>
           </td>
@@ -407,7 +476,6 @@ function renderPatterns() {
 function renderBusiness() {
   updateCalculator();
 
-  // Fixed Costs
   const fixedList = document.getElementById("fixed-list");
   fixedList.innerHTML = state.fixedCosts
     .map(
@@ -422,10 +490,9 @@ function renderBusiness() {
     )
     .join("");
 
-  // Clients
   const tbody = document.getElementById("clients-tbody");
   if (!state.clients.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="muted">Sem clientes registados ainda.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">Sem encomendas ou clientes registados ainda.</td></tr>`;
     return;
   }
 
@@ -436,7 +503,7 @@ function renderBusiness() {
       <tr>
         <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(c.name)}</strong></td>
         <td data-label="Peça">${escapeHtml(c.piece)}</td>
-        <td data-label="Medidas" class="muted">${escapeHtml(c.measures || "—")}</td>
+        <td data-label="Detalhes / Medidas" class="muted">${escapeHtml(c.measures || "—")}</td>
         <td data-label="Estado">
           <select data-client-status="${c.id}">
             ${statuses
@@ -471,7 +538,6 @@ function updateCalculator() {
 
   const fixedTotal = state.fixedCosts.reduce((a, f) => a + (Number(f.amount) || 0), 0);
   document.getElementById("fixed-total").textContent = fmtEUR(fixedTotal);
-  const contribution = profit + hours * rate; // margem + mão-de-obra
   const breakeven = profit > 0 ? Math.ceil(fixedTotal / profit) : "—";
   document.getElementById("fixed-breakeven").textContent =
     typeof breakeven === "number" ? `${breakeven} peças` : "—";
@@ -479,6 +545,18 @@ function updateCalculator() {
 
 // Event Listeners
 function initEvents() {
+  // Phase switcher in Shopping
+  document.querySelectorAll("[data-shop-phase]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      shopPhaseFilter = btn.dataset.shopPhase;
+      document.querySelectorAll("[data-shop-phase]").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      document.getElementById("filter-shop-cat").value = "all";
+      renderShopping();
+    });
+  });
+
   // Notes
   document.getElementById("note-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -497,6 +575,9 @@ function initEvents() {
   });
 
   // Toggle forms
+  document.getElementById("toggle-present-form").addEventListener("click", () => {
+    document.getElementById("present-form").classList.toggle("hidden");
+  });
   document.getElementById("toggle-check-form").addEventListener("click", () => {
     document.getElementById("check-form").classList.toggle("hidden");
   });
@@ -510,11 +591,32 @@ function initEvents() {
     document.getElementById("client-form").classList.toggle("hidden");
   });
 
+  // Add present product idea
+  document.getElementById("present-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.presentProducts.unshift({
+      id: uid("pr"),
+      name: document.getElementById("pr-name").value.trim(),
+      cat: document.getElementById("pr-cat").value,
+      skill: document.getElementById("pr-skill").value.trim(),
+      cost: Number(document.getElementById("pr-cost").value) || 0,
+      price: Number(document.getElementById("pr-price").value) || 0,
+      materials: document.getElementById("pr-materials").value.trim(),
+      tip: document.getElementById("pr-tip").value.trim(),
+      status: "Por testar"
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState("Nova ideia adicionada!");
+    renderAll();
+  });
+
   // Add checklist item
   document.getElementById("check-form").addEventListener("submit", (e) => {
     e.preventDefault();
     state.checklist.unshift({
       id: uid("c"),
+      phase: document.getElementById("check-phase").value,
       title: document.getElementById("check-title").value.trim(),
       detail: document.getElementById("check-detail").value.trim(),
       cat: document.getElementById("check-cat").value,
@@ -533,6 +635,7 @@ function initEvents() {
     e.preventDefault();
     state.shopping.unshift({
       id: uid("s"),
+      phase: document.getElementById("shop-phase").value,
       name: document.getElementById("shop-name").value.trim(),
       cat: document.getElementById("shop-cat").value,
       tier: document.getElementById("shop-tier").value,
@@ -597,7 +700,8 @@ function initEvents() {
   });
 
   // Filters
-  ["filter-check-cat", "filter-check-owner", "filter-check-status"].forEach((id) => {
+  document.getElementById("filter-present-cat").addEventListener("change", renderPresent);
+  ["filter-check-phase", "filter-check-cat", "filter-check-owner", "filter-check-status"].forEach((id) => {
     document.getElementById(id).addEventListener("change", renderChecklist);
   });
   ["filter-shop-cat", "filter-shop-tier"].forEach((id) => {
@@ -616,6 +720,14 @@ function initEvents() {
       state.notes = state.notes.filter((n) => n.id !== delNote.dataset.delNote);
       saveState("Nota removida");
       renderOverview();
+      return;
+    }
+
+    const delPres = e.target.closest("[data-del-present]");
+    if (delPres) {
+      state.presentProducts = state.presentProducts.filter((p) => p.id !== delPres.dataset.delPresent);
+      saveState("Ideia removida");
+      renderAll();
       return;
     }
 
@@ -661,6 +773,16 @@ function initEvents() {
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-present-status]")) {
+      const p = state.presentProducts.find((x) => x.id === e.target.dataset.presentStatus);
+      if (p) {
+        p.status = e.target.value;
+        saveState("Estado atualizado");
+        updateBadges();
+      }
+      return;
+    }
+
     if (e.target.matches("[data-toggle-check]")) {
       const item = state.checklist.find((c) => c.id === e.target.dataset.toggleCheck);
       if (item) {
@@ -728,7 +850,7 @@ function initEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `bella-daniel-alfaiataria-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `bella-daniel-atelier-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast("Ficheiro guardado! Agora pode enviar por WhatsApp.");
