@@ -24,6 +24,10 @@ const TAB_META = {
   business: {
     title: "Gestão & Vendas",
     subtitle: "Registo de vendas, calculadora de preços, custos fixos e encomendas."
+  },
+  legal: {
+    title: "Guia: Abrir Atividade (PT)",
+    subtitle: "Passo a passo simplificado para faturar de forma legal e segura em Portugal."
   }
 };
 
@@ -40,6 +44,7 @@ function loadState() {
         ...parsed
       };
       if (!Array.isArray(merged.sales)) merged.sales = [];
+      if (!Array.isArray(merged.legalSteps)) merged.legalSteps = structuredClone(DEFAULT_DATA.legalSteps);
       merged.presentProducts = (merged.presentProducts || []).map((p) => ({
         stock: 0,
         ...p
@@ -152,7 +157,25 @@ function renderAll() {
   renderShopping();
   renderPatterns();
   renderBusiness();
+  renderLegal();
   updateBadges();
+}
+
+function renderLegal() {
+  const container = document.getElementById("legal-steps-list");
+  if (!container) return;
+  container.innerHTML = state.legalSteps
+    .map(
+      (s) => `
+      <label class="legal-step-card ${s.done ? "done" : ""}">
+        <input type="checkbox" data-toggle-legal="${s.id}" ${s.done ? "checked" : ""} />
+        <div>
+          <h4>${escapeHtml(s.title)}</h4>
+          <p>${escapeHtml(s.desc)}</p>
+        </div>
+      </label>`
+    )
+    .join("");
 }
 
 function updateBadges() {
@@ -1172,6 +1195,16 @@ function initEvents() {
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-toggle-legal]")) {
+      const step = state.legalSteps.find((s) => s.id === e.target.dataset.toggleLegal);
+      if (step) {
+        step.done = e.target.checked;
+        saveState();
+        renderLegal();
+      }
+      return;
+    }
+
     if (e.target.matches("[data-sale-paid]")) {
       const s = state.sales.find((x) => x.id === e.target.dataset.salePaid);
       if (s) {

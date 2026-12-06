@@ -133,6 +133,46 @@ const DEFAULT_DATA = {
   // Registo de Vendas (quem comprou, o quê, quanto e se já pagou)
   sales: [],
 
+  // Passo a passo simplificado para Abrir Atividade (Portugal)
+  legalSteps: [
+    {
+      id: "ls1",
+      title: "1. Decidir quem abre atividade & rever contrato de trabalho",
+      desc: "Confirmar se existe cláusula de exclusividade. Se for a Bella (florista), evitar vender arranjos florais/coroas iguais aos da loja; se for o Daniel, a Bella pode ajudar na produção e o Daniel fatura com o seu NIF pessoal.",
+      done: false
+    },
+    {
+      id: "ls2",
+      title: "2. Escolher os CAEs certos (pode juntar mais tarde sem custo)",
+      desc: "Começar com CAE 47910 (vendas online/redes sociais) e 47784/32994 (decoração e artesanato). Quando avançarem para alfaiataria, acrescentar CAE 14132 gratuitamente.",
+      done: false
+    },
+    {
+      id: "ls3",
+      title: "3. Abrir atividade online no Portal das Finanças (Gratuito)",
+      desc: "Portal das Finanças → Serviços → Início de Atividade → Entregar Declaração. Selecionar Regime Simplificado e Isenção de IVA (Artigo 53.º) se a faturação prevista estiver abaixo do limite anual.",
+      done: false
+    },
+    {
+      id: "ls4",
+      title: "4. Criar uma conta bancária pessoal gratuita só para o projeto (Opcional)",
+      desc: "Não é obrigatório por lei para ENI em Regime Simplificado, mas ter uma conta gratuita separada (ex: ActivoBank ou Moey!) facilita muito controlar os MB WAY recebidos e o Fundo Alfaiataria.",
+      done: false
+    },
+    {
+      id: "ls5",
+      title: "5. Emitir Fatura-Recibo em cada venda",
+      desc: "No Portal das Finanças (gratuito), emitir Fatura-Recibo com o valor vendido e o NIF do cliente (ou 'Consumidor Final'), escolhendo 'IVA — Regime de isenção [art.º 53.º]'.",
+      done: false
+    },
+    {
+      id: "ls6",
+      title: "6. Entregar o IRS entre Abril e Junho do ano seguinte",
+      desc: "Na Declaração Modelo 3, o salário normal já vem pré-preenchido no Anexo A. Só tens de declarar o total das vendas no Anexo B (na venda de produtos físicos, o Estado só tributa 15% da faturação).",
+      done: false
+    }
+  ],
+
   checklist: [
     // PRESENTE — Renda Imediata
     {

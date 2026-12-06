@@ -54,7 +54,11 @@
         </button>
         <button class="nav-item" data-tab="business">
           <span class="nav-icon">€</span>
-          <span>Gestão &amp; Preçário</span>
+          <span>Gestão &amp; Vendas</span>
+        </button>
+        <button class="nav-item" data-tab="legal">
+          <span class="nav-icon">§</span>
+          <span>Guia: Abrir Atividade</span>
         </button>
       </nav>
 
@@ -110,6 +114,13 @@
             <span class="quick-emoji">◫</span>
             <strong>Futuro: Moldes</strong>
             <span>Alfaiataria</span>
+          </button>
+          <button class="quick-tile quick-tile-wide" data-jump="legal">
+            <span class="quick-emoji">§</span>
+            <div>
+              <strong>Guia: Como Abrir Atividade (PT)</strong>
+              <span>Passo a passo simples: Finanças, IVA, IRS e Segurança Social</span>
+            </div>
           </button>
         </div>
         <div class="kpi-grid">
@@ -428,6 +439,14 @@
 
       <!-- TAB 5: GESTÃO EMPRESARIAL -->
       <section class="tab-panel" id="tab-business">
+        <div class="legal-shortcut-bar">
+          <div>
+            <strong>Dúvidas sobre Finanças, IVA, IRS ou Abrir Atividade?</strong>
+            <span class="muted">Consultem o passo a passo simplificado para Portugal.</span>
+          </div>
+          <button class="btn btn-outline-dark" data-jump="legal" type="button">Abrir Guia Legal →</button>
+        </div>
+
         <!-- Registo de Vendas -->
         <div class="card" style="margin-bottom: 20px;">
           <div class="toolbar">
@@ -598,6 +617,121 @@
               </thead>
               <tbody id="clients-tbody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+      <!-- TAB 6: GUIA LEGAL — COMO ABRIR ATIVIDADE (PORTUGAL) -->
+      <section class="tab-panel" id="tab-legal">
+        <div class="guide-banner legal-banner">
+          <div>
+            <h3>Guia Simplificado: Abrir Atividade em Portugal</h3>
+            <p>Tudo explicado em linguagem simples para começarem a vender <strong>de forma 100% legal e segura</strong>, sem custos desnecessários e mantendo o trabalho por conta de outrem.</p>
+          </div>
+        </div>
+
+        <!-- 4 Regras de Ouro -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">1. Abrir Atividade (ENI)</span>
+            <strong class="kpi-value accent">0 €</strong>
+            <span class="kpi-sub">Gratuito no Portal das Finanças com o teu NIF pessoal.</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">2. Segurança Social</span>
+            <strong class="kpi-value" style="color:var(--forest);">Isento*</strong>
+            <span class="kpi-sub">Se já descontas por conta de outrem (≥ 1 IAS/mês).</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">3. IVA (Artigo 53.º)</span>
+            <strong class="kpi-value">Isento*</strong>
+            <span class="kpi-sub">Sem cobrar IVA enquanto abaixo do limite anual.</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">4. IRS (Venda Peças)</span>
+            <strong class="kpi-value">15%</strong>
+            <span class="kpi-sub">No Regime Simplificado só tributa 15% do faturado.</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Passo a passo interativo -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Passo a Passo para Abrir de Forma Segura</h3>
+                <p class="muted">Podem ir marcando cada etapa à medida que avançam.</p>
+              </div>
+            </div>
+            <div id="legal-steps-list" class="legal-steps"></div>
+          </div>
+
+          <!-- CAEs + Perguntas Frequentes -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>CAEs Úteis (Códigos de Atividade)</h3>
+                  <p class="muted">Podem ter vários CAEs na mesma atividade e adicionar outros mais tarde sem custo.</p>
+                </div>
+              </div>
+              <div class="cae-list">
+                <div class="cae-item">
+                  <strong>CAE 47910</strong>
+                  <span>Comércio a retalho por correspondência ou via Internet (Instagram, WhatsApp, Vinted, site).</span>
+                </div>
+                <div class="cae-item">
+                  <strong>CAE 47784 / 32994</strong>
+                  <span>Comércio de artigos decorativos / produção artesanal de peças e acessórios.</span>
+                </div>
+                <div class="cae-item">
+                  <strong>CAE 14132 (Futuro)</strong>
+                  <span>Confecção por medida / Alfaiataria — basta acrescentar quando avançarem para vestuário.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Perguntas Frequentes (Sem Complicações)</h3>
+                </div>
+              </div>
+              <div class="faq-list">
+                <details open>
+                  <summary>Quando devo abrir atividade nas Finanças?</summary>
+                  <p>Só precisas de abrir no dia em que forem começar a vender ao público. Enquanto estiverem a testar materiais, fotografar e montar stock, ainda não precisas de abrir.</p>
+                </details>
+                <details>
+                  <summary>A minha mulher pode ajudar se a atividade estiver no meu NIF?</summary>
+                  <p>Sim! Ela pode ajudar no design, produção e gestão do stock, sendo as vendas faturadas através do teu NIF pessoal (titular da atividade).</p>
+                </details>
+                <details>
+                  <summary>E se for ela a abrir atividade trabalhando numa florista?</summary>
+                  <p>Pode fazê-lo se o contrato não tiver exclusividade, mas deve evitar vender arranjos florais ou coroas iguais às da florista para respeitar o dever de lealdade. Peças de feltro, acessórios, costura e alfaiataria não fazem concorrência.</p>
+                </details>
+                <details>
+                  <summary>Perco o IRS Automático no meu trabalho normal?</summary>
+                  <p>Sim, deixas de ter o botão "IRS Automático", mas o teu salário continua <strong>automaticamente pré-preenchido no Anexo A</strong> da Modelo 3. Só tens de acrescentar o total das vendas no <strong>Anexo B</strong> (demora ~5 minutos).</p>
+                </details>
+                <details>
+                  <summary>Preciso de abrir conta bancária empresarial?</summary>
+                  <p>Não é obrigatório por lei para ENI em Regime Simplificado. Podes usar uma conta pessoal gratuita separada (ex: ActivoBank ou Moey!) só para receber os MB WAY das vendas e pagar materiais.</p>
+                </details>
+                <details>
+                  <summary>Posso usar Ato Isolado em vez de abrir atividade?</summary>
+                  <p>O Ato Isolado só serve para uma operação única e pontual (ex: 1 venda isolada). Para vender várias peças com regularidade, o correto e seguro é abrir atividade como ENI.</p>
+                </details>
+                <details>
+                  <summary>Ao abrir atividade posso vender qualquer tipo de produto?</summary>
+                  <p>Podes vender quase tudo o que esteja coberto pelos teus <strong>CAEs</strong> (ex: decoração, acessórios, têxtil, roupa) e podes adicionar novos CAEs grátis no Portal das Finanças quando quiseres. As únicas exceções são produtos regulados (alimentação, cosméticos, brinquedos infantis com marcação CE, medicamentos ou álcool), que exigem licenças/normas específicas.</p>
+                </details>
+                <details>
+                  <summary>Preciso de contabilista mensal logo no início?</summary>
+                  <p>Em Regime Simplificado e isento de IVA, não é obrigatório por lei. Uma consulta pontual (~40–60€) para validar o CAE e o primeiro IRS costuma chegar para ficar 100% tranquilo.</p>
+                </details>
+              </div>
+              <p class="tiny-note" style="margin-top:14px;">*Nota informativa: confirma sempre os limites anuais atualizados do Artigo 53.º e da isenção de Segurança Social no Portal das Finanças ou junto de um contabilista certificado.</p>
+            </div>
           </div>
         </div>
       </section>

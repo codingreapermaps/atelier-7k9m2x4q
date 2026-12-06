@@ -1136,6 +1136,155 @@ select:focus {
   background: #fdf9f2 !important;
 }
 
+.legal-banner {
+  background: linear-gradient(135deg, #1f2b38, #244237);
+}
+
+.legal-shortcut-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #f5f0e7;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.legal-shortcut-bar strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.quick-tile-wide {
+  grid-column: span 2;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.quick-tile-wide .quick-emoji {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.quick-tile-wide strong {
+  display: block;
+}
+
+.legal-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.legal-step-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.legal-step-card.done {
+  opacity: 0.65;
+  background: #f2f6f3;
+}
+
+.legal-step-card input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--forest);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.legal-step-card h4 {
+  font-size: 0.95rem;
+  margin-bottom: 3px;
+}
+
+.legal-step-card.done h4 {
+  text-decoration: line-through;
+}
+
+.legal-step-card p {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.cae-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cae-item {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.cae-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--forest);
+  margin-bottom: 2px;
+}
+
+.cae-item span {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-list details {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 13px;
+  background: var(--surface-alt);
+}
+
+.faq-list summary {
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.faq-list summary::after {
+  content: "+";
+  font-size: 1.1rem;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.faq-list details[open] summary::after {
+  content: "−";
+}
+
+.faq-list details p {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
 /* Modal Sheet */
 .modal-backdrop {
   position: fixed;
