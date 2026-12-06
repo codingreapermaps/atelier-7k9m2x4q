@@ -34,7 +34,7 @@
         </button>
         <button class="nav-item" data-tab="present">
           <span class="nav-icon">★</span>
-          <span>Presente: Natal &amp; Diário</span>
+          <span>Presente: Peças &amp; Stock</span>
           <span class="nav-badge" id="badge-present">0/6</span>
         </button>
         <button class="nav-item" data-tab="checklist">
@@ -93,13 +93,13 @@
         <div class="quick-nav-mobile" aria-label="Atalhos rápidos">
           <button class="quick-tile tile-highlight" data-jump="present">
             <span class="quick-emoji">★</span>
-            <strong>Presente: Natal &amp; Diário</strong>
-            <span>Começar já a faturar</span>
+            <strong>Presente: Peças &amp; Stock</strong>
+            <span>Decoração, acessórios e vendas</span>
           </button>
           <button class="quick-tile" data-jump="shopping">
             <span class="quick-emoji">✂</span>
             <strong>Compras</strong>
-            <span>Lista da Bella + Futuro</span>
+            <span>Kit inicial + Futuro</span>
           </button>
           <button class="quick-tile" data-jump="checklist">
             <span class="quick-emoji">✓</span>
@@ -114,9 +114,9 @@
         </div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Kit Presente (Natal)</span>
+            <span class="kpi-label">Kit Inicial (Presente)</span>
             <strong class="kpi-value accent" id="kpi-present-budget">0 €</strong>
-            <span class="kpi-sub" id="kpi-present-sub">Lista da Bella para começar já</span>
+            <span class="kpi-sub" id="kpi-present-sub">Materiais base para começar já</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Checklist Geral</span>
@@ -171,12 +171,12 @@
         </div>
       </section>
 
-      <!-- TAB NOVA: PRESENTE — RENDA IMEDIATA (NATAL & DIA-A-DIA) -->
+      <!-- TAB NOVA: PRESENTE — PEÇAS, STOCK & VENDAS -->
       <section class="tab-panel" id="tab-present">
         <div class="guide-banner present-banner">
           <div>
             <h3>Inventário &amp; Vendas (Presente)</h3>
-            <p>Adicionem aqui as peças que produzem (ex: 5 enfeites, 6 mini coroas) usando <strong>+ / −</strong> no stock. Quando venderem, toquem em <strong>Registar Venda</strong> — o stock desce sozinho e o lucro entra logo nas contas!</p>
+            <p>Adicionem aqui as peças que produzem (decoração, acessórios, casa ou épocas festivas) usando <strong>+ / −</strong> no stock. Quando venderem, toquem em <strong>Registar Venda</strong> — o stock desce sozinho e o lucro entra logo nas contas!</p>
           </div>
           <div class="banner-actions">
             <button class="btn btn-primary" id="btn-open-sale-top" type="button">+ Registar Venda</button>
@@ -210,19 +210,23 @@
         <div class="toolbar">
           <div class="filters">
             <select id="filter-present-cat">
-              <option value="all">Todas as categorias (Natal &amp; Diário)</option>
-              <option value="Natal">Natal (Renda Rápida)</option>
-              <option value="Dia-a-Dia">Dia-a-Dia (O ano todo)</option>
+              <option value="all">Todas as categorias</option>
+              <option value="Decoração">Decoração</option>
+              <option value="Acessórios">Acessórios</option>
+              <option value="Casa & Têxtil">Casa &amp; Têxtil</option>
+              <option value="Sazonal / Festivo">Sazonal / Festivo</option>
             </select>
           </div>
-          <button class="btn btn-outline-dark" data-jump="shopping" type="button">Ver Lista de Compras da Bella →</button>
+          <button class="btn btn-outline-dark" data-jump="shopping" type="button">Ver Lista de Materiais →</button>
         </div>
 
         <form class="card add-form hidden" id="present-form">
-          <input type="text" id="pr-name" placeholder="Nome da peça (ex: Coroa de Feltro)" required />
+          <input type="text" id="pr-name" placeholder="Nome da peça (ex: Porta-chaves personalizado)" required />
           <select id="pr-cat">
-            <option value="Natal">Natal</option>
-            <option value="Dia-a-Dia">Dia-a-Dia</option>
+            <option value="Decoração">Decoração</option>
+            <option value="Acessórios">Acessórios</option>
+            <option value="Casa & Têxtil">Casa &amp; Têxtil</option>
+            <option value="Sazonal / Festivo">Sazonal / Festivo</option>
           </select>
           <input type="text" id="pr-skill" placeholder="Nível (ex: Sem máquina / Costura reta)" required />
           <input type="number" id="pr-cost" step="0.5" min="0" placeholder="Custo materiais (€)" required />
@@ -247,7 +251,7 @@
               </select>
               <select id="filter-check-cat">
                 <option value="all">Todas as categorias</option>
-                <option value="Renda Imediata (Natal & Diário)">Renda Imediata (Natal &amp; Diário)</option>
+                <option value="Renda Imediata & Vendas">Renda Imediata &amp; Vendas</option>
                 <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
                 <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
                 <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
@@ -276,7 +280,7 @@
               <option value="Futuro">Futuro (Alfaiataria)</option>
             </select>
             <select id="check-cat">
-              <option value="Renda Imediata (Natal & Diário)">Renda Imediata (Natal &amp; Diário)</option>
+              <option value="Renda Imediata & Vendas">Renda Imediata &amp; Vendas</option>
               <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
               <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
               <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
@@ -302,14 +306,14 @@
       <!-- TAB 3: LISTA DE COMPRAS -->
       <section class="tab-panel" id="tab-shopping">
         <div class="phase-switch" role="tablist" aria-label="Fase de compras">
-          <button class="phase-pill active" data-shop-phase="Presente" type="button">★ Presente (Natal &amp; Diário)</button>
+          <button class="phase-pill active" data-shop-phase="Presente" type="button">★ Presente (Artesanato &amp; Decoração)</button>
           <button class="phase-pill" data-shop-phase="Futuro" type="button">◫ Futuro (Alfaiataria)</button>
           <button class="phase-pill" data-shop-phase="all" type="button">Ver Tudo</button>
         </div>
 
         <div class="kpi-grid compact">
           <div class="kpi-card">
-            <span class="kpi-label">Kit Presente (Natal)</span>
+            <span class="kpi-label">Kit Inicial (Presente)</span>
             <strong class="kpi-value accent" id="shop-present-total">0 €</strong>
           </div>
           <div class="kpi-card">
@@ -331,7 +335,7 @@
             <div class="filters">
               <select id="filter-shop-cat">
                 <option value="all">Todas as categorias</option>
-                <option value="Artesanato & Natal">Artesanato &amp; Natal (Bella)</option>
+                <option value="Artesanato & Decoração">Artesanato &amp; Decoração</option>
                 <option value="Máquinas">Máquinas</option>
                 <option value="Corte & Medição">Corte &amp; Medição</option>
                 <option value="Prova & Acabamento">Prova &amp; Acabamento</option>
@@ -351,11 +355,11 @@
           <form class="add-form hidden" id="shop-form">
             <input type="text" id="shop-name" placeholder="Nome do material ou equipamento..." required />
             <select id="shop-phase">
-              <option value="Presente">Presente (Natal &amp; Diário)</option>
+              <option value="Presente">Presente (Artesanato &amp; Decoração)</option>
               <option value="Futuro">Futuro (Alfaiataria)</option>
             </select>
             <select id="shop-cat">
-              <option value="Artesanato & Natal">Artesanato &amp; Natal (Bella)</option>
+              <option value="Artesanato & Decoração">Artesanato &amp; Decoração</option>
               <option value="Máquinas">Máquinas</option>
               <option value="Corte & Medição">Corte &amp; Medição</option>
               <option value="Prova & Acabamento">Prova &amp; Acabamento</option>

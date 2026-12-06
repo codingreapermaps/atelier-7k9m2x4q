@@ -1,4 +1,4 @@
-const STORAGE_KEY = "bella_daniel_atelier_v2";
+const STORAGE_KEY = "bella_daniel_atelier_v3";
 
 const TAB_META = {
   overview: {
@@ -6,24 +6,24 @@ const TAB_META = {
     subtitle: "Presente (gerar rendimento já) + Futuro (construir a vossa alfaiataria)."
   },
   present: {
-    title: "Presente: Natal & Dia-a-Dia",
-    subtitle: "Peças simples e rentáveis para começar já a faturar — sem precisar de máquina de costura."
+    title: "Presente: Peças & Stock",
+    subtitle: "Decoração, acessórios, casa e artigos sazonais para faturar o ano todo."
   },
   checklist: {
     title: "Checklist (Presente & Futuro)",
-    subtitle: "Passo a passo organizado desde as primeiras vendas de Natal até ao atelier de alfaiataria."
+    subtitle: "Passo a passo organizado desde as primeiras vendas até ao atelier de alfaiataria."
   },
   shopping: {
     title: "Lista de Compras & Orçamento",
-    subtitle: "Alternem facilmente entre o kit imediato da Bella (Presente) e o atelier futuro (Alfaiataria)."
+    subtitle: "Alternem facilmente entre o kit inicial (Presente) e o atelier futuro (Alfaiataria)."
   },
   patterns: {
     title: "Futuro: Guia de Moldes",
     subtitle: "Progressão recomendada de peças de alfaiataria para quando avançarem para vestuário."
   },
   business: {
-    title: "Gestão & Preçário",
-    subtitle: "Calculadora de preços, custos fixos mensais e registo de encomendas/clientes."
+    title: "Gestão & Vendas",
+    subtitle: "Registo de vendas, calculadora de preços, custos fixos e encomendas."
   }
 };
 
@@ -292,7 +292,12 @@ function renderPresent() {
   grid.innerHTML = filtered
     .map((p) => {
       const profit = (Number(p.price) || 0) - (Number(p.cost) || 0);
-      const pillClass = p.cat === "Natal" ? "pill-alta" : "pill-media";
+      const pillClass =
+        p.cat === "Sazonal / Festivo"
+          ? "pill-alta"
+          : p.cat === "Decoração"
+          ? "pill-owner"
+          : "pill-media";
       const stock = Number(p.stock) || 0;
       return `
         <article class="pattern-card">

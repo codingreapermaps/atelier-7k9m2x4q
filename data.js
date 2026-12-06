@@ -4,8 +4,8 @@ const DEFAULT_DATA = {
     {
       num: 1,
       phase: "Presente",
-      title: "Presente: Kit de Natal & Primeiras Vendas (~58€)",
-      desc: "Comprar os materiais simples da lista da Bella, fazer decorações de Natal em feltro e vender a amigos, família, Instagram e mercados locais sem precisar de máquina."
+      title: "Presente: Kit Inicial & Primeiras Vendas (~58€)",
+      desc: "Comprar os materiais base, criar pequenas peças de decoração, acessórios e artigos sazonais e vender a amigos, família, Instagram e mercados locais sem precisar de máquina."
     },
     {
       num: 2,
@@ -36,78 +36,78 @@ const DEFAULT_DATA = {
   notes: [
     {
       id: "n1",
-      text: "Plano Presente: começar já com enfeites de Natal em feltro e guardar 50% do lucro para a máquina de costura!",
+      text: "Plano Presente: começar já com peças simples de decoração e acessórios, guardando 50% do lucro para a máquina de costura!",
       author: "Ambos",
       date: "Hoje"
     },
     {
       id: "n2",
-      text: "Comprar a lista de materiais de Natal da Bella (pistola de cola, feltro, fitas, pérolas, madeira e enchimento).",
+      text: "Comprar os materiais base da lista inicial (pistola de cola, feltro, fitas, pérolas, madeira e enchimento).",
       author: "Bella",
       date: "Hoje"
     },
     {
       id: "n3",
-      text: "Criar página de Instagram / WhatsApp para mostrar as primeiras peças de Natal a amigos e família.",
+      text: "Criar página de Instagram / WhatsApp para mostrar as primeiras peças a amigos e família.",
       author: "Daniel",
       date: "Hoje"
     }
   ],
 
-  // Produtos do PRESENTE (Renda Imediata — Natal & Dia-a-Dia) com Inventário (stock)
+  // Produtos do PRESENTE (Renda Imediata — o ano todo) com Inventário (stock)
   presentProducts: [
     {
       id: "pr1",
-      name: "Enfeites de Árvore em Feltro (Estrelas & Corações)",
-      cat: "Natal",
+      name: "Pendentes & Enfeites em Feltro (Estrelas, Corações & Formas)",
+      cat: "Decoração",
       skill: "Sem máquina (cola quente / ponto à mão)",
       cost: 1.5,
       price: 6,
       stock: 0,
-      materials: "Feltro (branco, vermelho, verde, bege), enchimento, fitas de cetim, pérolas e missangas",
-      tip: "Vender individualmente (6€) ou em pack de 4 unidades numa caixa bonita (20€). Margem excelente!",
+      materials: "Feltro, enchimento, fitas de cetim, pérolas e missangas",
+      tip: "Adapta-se a qualquer época (quartos, presentes, épocas festivas). Vender à unidade (6€) ou em pack de 4 (20€).",
       status: "Por testar"
     },
     {
       id: "pr2",
-      name: "Mini Coroa / Guirlanda de Natal p/ Porta",
-      cat: "Natal",
+      name: "Coroa / Guirlanda Decorativa p/ Porta",
+      cat: "Sazonal / Festivo",
       skill: "Sem máquina (cola quente)",
       cost: 6,
       price: 25,
       stock: 0,
-      materials: "Raminhos de pinheiro artificial, fitas de cetim dourado/vermelho, estrelas de madeira, feltro",
-      tip: "Peça com ótimo valor percebido para oferecer ou decorar portas de entrada.",
+      materials: "Raminhos decorativos, fitas de cetim, apliques de madeira, feltro",
+      tip: "Basta mudar as cores e apliques para funcionar no Natal, primavera, outono ou boas-vindas.",
       status: "Por testar"
     },
     {
       id: "pr3",
-      name: "Porta-Guardanapos / Marcadores de Mesa Natalícios",
-      cat: "Natal",
+      name: "Porta-Guardanapos & Marcadores de Mesa",
+      cat: "Casa & Têxtil",
       skill: "Sem máquina (cola quente)",
       cost: 1.2,
       price: 4.5,
       stock: 0,
-      materials: "Raminhos de pinheiro, fita de cetim, estrelas de madeira, pérolas falsas",
-      tip: "Vender em conjuntos de 4 ou 6 unidades (18€–25€) para a ceia de Natal.",
+      materials: "Fita de cetim, madeira, pérolas falsas, pequenos apliques",
+      tip: "Ótimo para jantares especiais, festas e eventos — vender em conjuntos de 4 ou 6 unidades (18€–25€).",
       status: "Por testar"
     },
     {
       id: "pr4",
-      name: "Porta-Chaves & Pendentes em Feltro Personalizados",
-      cat: "Dia-a-Dia",
+      name: "Porta-Chaves & Acessórios em Feltro Personalizados",
+      cat: "Acessórios",
       skill: "Sem máquina (cola quente / ponto à mão)",
       cost: 1,
       price: 6,
       stock: 0,
       materials: "Feltro, enchimento, missangas, pérolas, argola de porta-chaves",
-      tip: "Fácil de fazer em série e ótimo para lembranças de aniversário, batizados ou Dia dos Namorados.",
+      tip: "Fácil de fazer em série e ótimo para lembranças de aniversário, batizados ou presentes personalizados.",
       status: "Por testar"
     },
     {
       id: "pr5",
       name: "Scrunchies de Cetim & Fitas de Cabelo",
-      cat: "Dia-a-Dia",
+      cat: "Acessórios",
       skill: "Iniciante (primeira costura reta)",
       cost: 1.5,
       price: 7,
@@ -119,7 +119,7 @@ const DEFAULT_DATA = {
     {
       id: "pr6",
       name: "Tote Bags / Bolsas de Pano & Capas de Almofada",
-      cat: "Dia-a-Dia",
+      cat: "Casa & Têxtil",
       skill: "Iniciante (costuras retas)",
       cost: 4,
       price: 18,
@@ -138,9 +138,9 @@ const DEFAULT_DATA = {
     {
       id: "cp1",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
-      title: "Comprar kit inicial de materiais de Natal da Bella (~58€)",
-      detail: "Todos os itens já estão na aba Compras → filtro 'Presente (Renda & Natal)'.",
+      cat: "Renda Imediata & Vendas",
+      title: "Comprar kit inicial de materiais base (~58€)",
+      detail: "Todos os itens já estão na aba Compras → filtro 'Presente (Artesanato & Decoração)'.",
       owner: "Ambos",
       priority: "Alta",
       done: false
@@ -148,9 +148,9 @@ const DEFAULT_DATA = {
     {
       id: "cp2",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
-      title: "Produzir 4 a 6 peças piloto de Natal e cronometrar o tempo",
-      detail: "Fazer estrelas, corações e uma coroa para testar acabamento e saber quanto tempo demora cada peça.",
+      cat: "Renda Imediata & Vendas",
+      title: "Produzir 4 a 6 peças piloto e cronometrar o tempo",
+      detail: "Testar acabamento, registar o stock no painel e saber quanto tempo demora cada peça.",
       owner: "Bella",
       priority: "Alta",
       done: false
@@ -158,7 +158,7 @@ const DEFAULT_DATA = {
     {
       id: "cp3",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
+      cat: "Renda Imediata & Vendas",
       title: "Tirar fotos luminosas com o telemóvel perto de uma janela",
       detail: "Usar fundo neutro (madeira, linho ou papel bege) — boas fotos vendem 80% do produto.",
       owner: "Ambos",
@@ -168,7 +168,7 @@ const DEFAULT_DATA = {
     {
       id: "cp4",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
+      cat: "Renda Imediata & Vendas",
       title: "Divulgar primeiras peças no WhatsApp, Instagram, Vinted e família",
       detail: "Começar por encomendas por pedido (sem acumular stock parado).",
       owner: "Daniel",
@@ -178,9 +178,9 @@ const DEFAULT_DATA = {
     {
       id: "cp5",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
+      cat: "Renda Imediata & Vendas",
       title: "Criar 'Fundo Alfaiataria' (guardar 50% do lucro das vendas)",
-      detail: "Cada venda de Natal e artigos diários financia a primeira máquina de costura e materiais futuros.",
+      detail: "Cada venda financia a primeira máquina de costura e materiais futuros.",
       owner: "Ambos",
       priority: "Média",
       done: false
@@ -188,7 +188,7 @@ const DEFAULT_DATA = {
     {
       id: "cp6",
       phase: "Presente",
-      cat: "Renda Imediata (Natal & Diário)",
+      cat: "Renda Imediata & Vendas",
       title: "Aprender o básico da máquina de costura (enfiar linha, costura reta e remate)",
       detail: "Começar por fazer scrunchies e bolsas de pano antes de passar para roupa.",
       owner: "Bella",
@@ -366,67 +366,67 @@ const DEFAULT_DATA = {
   ],
 
   shopping: [
-    // ===== PRESENTE: LISTA DA BELLA (Renda Imediata — Natal & Artesanato) =====
+    // ===== PRESENTE: MATERIAIS BASE (Artesanato & Decoração) =====
     {
       id: "sp1",
       phase: "Presente",
       name: "Pistola de cola quente",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 12,
-      note: "Lista da Bella — escolher modelo com ponta fina para acabamentos limpos",
+      note: "Escolher modelo com ponta fina para acabamentos limpos",
       bought: false
     },
     {
       id: "sp2",
       phase: "Presente",
       name: "Bastões de cola quente",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 5,
-      note: "Compatíveis com o diâmetro da pistola (normalmente 7mm ou 11mm)",
+      note: "Compatíveis com o diâmetro da pistola (7mm ou 11mm)",
       bought: false
     },
     {
       id: "sp3",
       phase: "Presente",
       name: "Feltro (Branco, Vermelho, Verde e Bege)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 4,
       price: 2,
-      note: "4 cores base para enfeites de Natal e peças decorativas",
+      note: "4 cores base para peças decorativas, acessórios e presentes",
       bought: false
     },
     {
       id: "sp4",
       phase: "Presente",
       name: "Fitas de cetim (Vermelho, Branco e Dourado)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 3,
       price: 2,
-      note: "Para laços, pendurar enfeites e embalagens de presente",
+      note: "Para laços, acabamentos e embalagens de presente",
       bought: false
     },
     {
       id: "sp5",
       phase: "Presente",
       name: "Pérolas falsas (1 embalagem)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 3,
-      note: "Para dar acabamento elegante aos enfeites e acessórios",
+      note: "Acabamento elegante em acessórios e decoração",
       bought: false
     },
     {
       id: "sp6",
       phase: "Presente",
       name: "Missangas (1 embalagem)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 3,
@@ -437,40 +437,40 @@ const DEFAULT_DATA = {
       id: "sp7",
       phase: "Presente",
       name: "Estrelas e corações de madeira (algumas unidades)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 4,
-      note: "Apliques naturais para coroas, árvores e marcadores de mesa",
+      note: "Apliques naturais para coroas, pendentes e marcadores de mesa",
       bought: false
     },
     {
       id: "sp8",
       phase: "Presente",
-      name: "Raminhos de pinheiro artificial (1 pequeno conjunto)",
-      cat: "Artesanato & Natal",
+      name: "Raminhos decorativos artificiais (1 conjunto)",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 5,
-      note: "Ideal para coroas de porta e porta-guardanapos natalícios",
+      note: "Ideal para coroas de porta e arranjos de mesa",
       bought: false
     },
     {
       id: "sp9",
       phase: "Presente",
       name: "Enchimento acrílico (1 embalagem pequena)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 4,
-      note: "Para dar volume aos enfeites de feltro (estrelas, corações, bonecos)",
+      note: "Para dar volume a peças de feltro e acessórios",
       bought: false
     },
     {
       id: "sp10",
       phase: "Presente",
       name: "Tesoura de artesanato (para feltro e papel)",
-      cat: "Artesanato & Natal",
+      cat: "Artesanato & Decoração",
       tier: "Essencial",
       qty: 1,
       price: 8,
@@ -762,11 +762,11 @@ const DEFAULT_DATA = {
   clients: [
     {
       id: "cl1",
-      name: "Exemplo — Encomenda Natal #1",
-      piece: "Pack 4 Enfeites Feltro + Coroa Porta",
-      measures: "Cores: Vermelho, Branco e Dourado",
+      name: "Exemplo — Cliente #1",
+      piece: "Conjunto Decorativo Personalizado",
+      measures: "Cores: Bege e Dourado",
       status: "Orçamento",
-      price: 45
+      price: 35
     }
   ]
 };
