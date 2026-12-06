@@ -1,16 +1,25 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" data-season="natal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Bella &amp; Daniel — Atelier Artesanal • Feito à Mão em Portugal</title>
+  <title>Bella &amp; Daniel — Atelier Artesanal • Edição de Natal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
+  <!-- Subtle Procedural Cotton Paper Grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Seasonal Ambient Atmosphere Canvas (snow / petals / gold dust) -->
+  <canvas id="atmosphere-canvas" class="atmosphere-canvas" aria-hidden="true"></canvas>
+
+  <!-- Interactive Graphite Trail Canvas (Hero) -->
+  <canvas id="sketch-trail-canvas" class="sketch-trail-canvas" aria-hidden="true"></canvas>
+
   <!-- Custom Magnetic Cursor (Desktop) -->
   <div class="cursor-dot" id="cursor-dot"></div>
   <div class="cursor-ring" id="cursor-ring"><span id="cursor-label"></span></div>
@@ -30,7 +39,7 @@
       id="golden-thread-path"
       d="M 60 0 C 110 220, 10 440, 65 680 C 115 920, 15 1180, 62 1460 C 110 1740, 18 2060, 60 2320 C 90 2460, 40 2540, 60 2600"
       fill="none"
-      stroke="#b58943"
+      stroke="var(--accent)"
       stroke-width="1.6"
       stroke-linecap="round"
     />
@@ -51,69 +60,109 @@
     <button class="btn-encomenda" id="btn-header-order" data-cursor="CRIAR">Encomendar</button>
   </header>
 
-  <!-- HERO — ASYMMETRIC EDITORIAL -->
-  <section class="hero" id="topo">
-    <div class="hero-grid">
-      <div class="hero-copy reveal">
-        <span class="eyebrow">EDIÇÕES LIMITADAS • FEITO À MÃO EM PORTUGAL</span>
-        <h1>
-          Cada peça conta<br />
-          uma <em>história</em><br />
-          feita à mão.
-        </h1>
-        <p class="hero-lead">
-          Do primeiro fio ao laço final. Criamos peças artesanais de decoração, presentes personalizados e pequenas séries com a calma e o rigor de um atelier português.
-        </p>
-        <div class="hero-actions">
-          <a href="#colecao" class="btn-editorial" data-cursor="EXPLORAR">
-            <span>Explorar Coleção</span>
-            <span class="arrow">→</span>
-          </a>
-          <button class="btn-ghost" id="btn-hero-custom" data-cursor="CRIAR">Personalizar uma peça</button>
+  <!-- HERO — FULL-BLEED STORYBOOK ILLUSTRATION + LIVE PENCIL ANIMATION -->
+  <section class="hero storybook-hero" id="topo">
+    <!-- Full-bleed Risograph/Gouache Seasonal Artwork -->
+    <div class="hero-art-layer" id="hero-art-layer" aria-hidden="true">
+      <img src="assets/hero-natal.jpg" alt="" class="hero-art-img" id="hero-art-img" />
+      <div class="hero-art-tint" id="hero-art-tint"></div>
+    </div>
+
+    <!-- Live Pencil Sketch Overlay (draws over the open sky & hills!) -->
+    <svg id="pencil-svg" class="hero-pencil-overlay" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <filter id="graphite-texture" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <radialGradient id="watercolor-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--season-glow)" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="var(--season-glow)" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Soft watercolor bloom layer -->
+      <g id="sketch-bloom-layer" class="sketch-bloom-layer"></g>
+
+      <!-- Live Graphite Pencil Strokes Layer -->
+      <g id="sketch-strokes-layer" filter="url(#graphite-texture)"></g>
+
+      <!-- Graphite Dust Particles -->
+      <g id="graphite-dust-layer"></g>
+
+      <!-- Realistic Animated Artisan Pencil (tracks exact curve tangent!) -->
+      <g id="artisan-pencil" class="artisan-pencil" opacity="0">
+        <ellipse cx="18" cy="14" rx="14" ry="4" fill="rgba(24,22,20,0.14)" transform="rotate(-38)" />
+        <g transform="rotate(-42) scale(1.08)">
+          <polygon points="0,0 7,-3.2 7,3.2" fill="#23201d" />
+          <polygon points="7,-3.2 24,-7 24,7 7,3.2" fill="#e5c8a3" stroke="#9e7f58" stroke-width="0.6" />
+          <rect x="24" y="-7" width="128" height="14" rx="1" fill="#1d2c3a" stroke="#101a24" stroke-width="0.7" />
+          <rect x="24" y="-2.2" width="128" height="4.4" fill="#2a3f54" />
+          <line x1="46" y1="0" x2="105" y2="0" stroke="#d7b273" stroke-width="1.2" opacity="0.85" />
+          <rect x="152" y="-7.2" width="16" height="14.4" fill="#c79b4b" stroke="#8a6728" stroke-width="0.6" />
+          <line x1="156" y1="-7" x2="156" y2="7" stroke="#f2d699" stroke-width="1" />
+          <line x1="163" y1="-7" x2="163" y2="7" stroke="#8a6728" stroke-width="0.9" />
+          <rect x="168" y="-6.6" width="12" height="13.2" rx="4" fill="#e8d6c3" stroke="#b89f87" stroke-width="0.6" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- Editorial Typography floating cleanly in the warm cream sky (inspired by reference!) -->
+    <div class="storybook-content">
+      <div class="season-bar reveal">
+        <div class="season-pills" id="season-switcher" role="tablist" aria-label="Temática Sazonal">
+          <button class="season-pill active" data-season-btn="natal" type="button" data-cursor="NATAL">✦ Natal</button>
+          <button class="season-pill" data-season-btn="namorados" type="button" data-cursor="AMOR">♥ Namorados</button>
+          <button class="season-pill" data-season-btn="eventos" type="button" data-cursor="EVENTOS">❀ Eventos</button>
+          <button class="season-pill" data-season-btn="atelier" type="button" data-cursor="ATELIER">✂ Atelier</button>
         </div>
       </div>
 
-      <div class="hero-visual reveal">
-        <div class="hero-frame frame-main" data-parallax="0.06">
-          <img src="assets/logo.jpg" alt="Monograma Bella & Daniel" />
-          <div class="frame-caption">
-            <span>01 / ASSINATURA</span>
-            <span>Atelier Bella &amp; Daniel</span>
-          </div>
-        </div>
-        <div class="hero-frame frame-float" data-parallax="-0.09" data-cursor="VER">
-          <img src="assets/estrela.jpg" alt="Estrela artesanal feita à mão" />
-          <div class="float-tag">Feito à mão • Edição Atual</div>
+      <div class="storybook-copy reveal">
+        <h1 id="hero-headline">
+          Histórias feitas à mão,<br />
+          para o seu <em>Natal</em>.
+        </h1>
+        <p class="hero-lead" id="hero-lead">
+          Peças artesanais desenhadas e criadas à mão em Portugal, pensadas para oferecer com alma.
+        </p>
+        <div class="hero-actions">
+          <a href="#colecao" class="btn-editorial btn-navy" data-cursor="EXPLORAR">
+            <span>Explorar Coleção</span>
+          </a>
+          <button class="btn-ghost" id="btn-replay-sketch" type="button" data-cursor="DESENHAR">↻ Redesenhar a lápis</button>
+          <span class="sketch-status-inline" id="sketch-status">● A desenhar...</span>
         </div>
       </div>
     </div>
 
-    <div class="scroll-cue">
-      <span>DESLIZE PARA SEGUIR O FIO</span>
-      <div class="scroll-line"></div>
+    <!-- Bottom-left poetic signature (matching reference!) -->
+    <div class="hero-bottom-caption">
+      <span class="caption-dash"></span>
+      <span id="sheet-caption">Feito à mão em Portugal • Edição de Natal</span>
     </div>
   </section>
 
   <!-- INFINITE EDITORIAL MARQUEE -->
   <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>FEITO À MÃO EM PORTUGAL</span>
+    <div class="marquee-track" id="marquee-track">
+      <span>EDIÇÃO DE NATAL 2026</span>
       <span class="dot">✦</span>
-      <span>EDIÇÕES LIMITADAS</span>
+      <span>DESENHADO &amp; FEITO À MÃO EM PORTUGAL</span>
       <span class="dot">✦</span>
       <span>EMBALAGEM DE ATELIER</span>
       <span class="dot">✦</span>
-      <span>EVENTOS &amp; PERSONALIZAÇÃO</span>
+      <span>PEÇAS PERSONALIZADAS</span>
       <span class="dot">✦</span>
       <span>ATELIER BELLA &amp; DANIEL</span>
       <span class="dot">✦</span>
-      <span>FEITO À MÃO EM PORTUGAL</span>
+      <span>EDIÇÃO DE NATAL 2026</span>
       <span class="dot">✦</span>
-      <span>EDIÇÕES LIMITADAS</span>
+      <span>DESENHADO &amp; FEITO À MÃO EM PORTUGAL</span>
       <span class="dot">✦</span>
       <span>EMBALAGEM DE ATELIER</span>
       <span class="dot">✦</span>
-      <span>EVENTOS &amp; PERSONALIZAÇÃO</span>
+      <span>PEÇAS PERSONALIZADAS</span>
       <span class="dot">✦</span>
     </div>
   </div>
@@ -127,9 +176,9 @@
       </div>
       <div class="filter-pills" id="collection-filters">
         <button class="fpill active" data-cat="all">Todas</button>
+        <button class="fpill" data-cat="Sazonal">Natal &amp; Sazonal</button>
         <button class="fpill" data-cat="Decoração">Decoração</button>
         <button class="fpill" data-cat="Acessórios">Acessórios</button>
-        <button class="fpill" data-cat="Sazonal">Sazonal</button>
         <button class="fpill" data-cat="Futuro">Em Breve</button>
       </div>
     </div>
@@ -144,36 +193,36 @@
         <span class="eyebrow">02 / ESTÚDIO DE MATERIAIS</span>
         <h2>Toque a <em>paleta</em> do seu pedido</h2>
         <p class="muted">
-          As nossas peças nascem de combinações cuidadas de feltro, fitas de cetim, madeira natural e pérolas. Escolha uma paleta abaixo para pré-visualizar o ambiente da sua encomenda personalizada:
+          As nossas peças nascem de combinações cuidadas de feltro, fitas de cetim, madeira natural e pérolas. Escolha uma paleta abaixo para pré-visualizar o ambiente da sua encomenda:
         </p>
 
         <div class="swatch-list" id="swatch-list">
-          <button class="swatch-btn active" data-swatch="linen" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#e8dcc9;"></span>
+          <button class="swatch-btn active" data-swatch="crimson" data-cursor="TOCAR">
+            <span class="swatch-circle" style="background:#8b2626;"></span>
             <div>
-              <strong>Linho &amp; Dourado</strong>
-              <span>Minimalista • Batizados &amp; Casa</span>
-            </div>
-          </button>
-          <button class="swatch-btn" data-swatch="crimson" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#8f2b2b;"></span>
-            <div>
-              <strong>Vermelho Clássico &amp; Pérola</strong>
+              <strong>Vermelho Natal &amp; Pérola</strong>
               <span>Acolhedor • Natal &amp; Dia dos Namorados</span>
             </div>
           </button>
           <button class="swatch-btn" data-swatch="forest" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#1f382e;"></span>
+            <span class="swatch-circle" style="background:#183127;"></span>
             <div>
-              <strong>Verde Botânico &amp; Madeira</strong>
-              <span>Natural • Épocas Festivas &amp; Porta</span>
+              <strong>Verde Pinheiro &amp; Ouro</strong>
+              <span>Botânico • Natal &amp; Decoração de Porta</span>
+            </div>
+          </button>
+          <button class="swatch-btn" data-swatch="linen" data-cursor="TOCAR">
+            <span class="swatch-circle" style="background:#e8dcc9;"></span>
+            <div>
+              <strong>Linho Cru &amp; Dourado</strong>
+              <span>Minimalista • Batizados &amp; Todo o Ano</span>
             </div>
           </button>
           <button class="swatch-btn" data-swatch="noir" data-cursor="TOCAR">
             <span class="swatch-circle" style="background:#1c1b19;"></span>
             <div>
               <strong>Preto Atelier &amp; Ouro</strong>
-              <span>Sofisticado • Presentes &amp; Futuro</span>
+              <span>Sofisticado • Presentes &amp; Alfaiataria</span>
             </div>
           </button>
         </div>
@@ -181,25 +230,24 @@
 
       <div class="swatch-stage" id="swatch-stage">
         <div class="stage-card" id="stage-card">
-          <span class="stage-badge" id="stage-badge">PALETA ATUAL</span>
+          <span class="stage-badge" id="stage-badge">PALETA SELECIONADA</span>
           <div class="stage-emblem" id="stage-emblem">
             <svg viewBox="0 0 220 220" width="190" height="190">
               <path
                 id="stage-heart"
                 d="M110 185 C110 185 32 135 32 82 C32 54 54 34 80 34 C95 34 105 42 110 52 C115 42 125 34 140 34 C166 34 188 54 188 82 C188 135 110 185 110 185 Z"
-                fill="#d8c3a5"
+                fill="#8b2626"
                 stroke="#ffffff"
                 stroke-width="3"
                 stroke-dasharray="7 5"
               />
-              <!-- Ribbon bow -->
-              <path id="stage-bow-l" d="M110 62 C92 48, 72 52, 76 68 C80 82, 102 74, 110 66 Z" fill="#b58943" />
-              <path id="stage-bow-r" d="M110 62 C128 48, 148 52, 144 68 C140 82, 118 74, 110 66 Z" fill="#b58943" />
+              <path id="stage-bow-l" d="M110 62 C92 48, 72 52, 76 68 C80 82, 102 74, 110 66 Z" fill="#e8dcc9" />
+              <path id="stage-bow-r" d="M110 62 C128 48, 148 52, 144 68 C140 82, 118 74, 110 66 Z" fill="#e8dcc9" />
               <circle cx="110" cy="64" r="6" fill="#fffaf2" stroke="#b58943" stroke-width="2" />
             </svg>
           </div>
-          <h3 id="stage-title">Linho &amp; Dourado</h3>
-          <p id="stage-desc">Feltro bege natural, laço em cetim dourado e pérola central — intemporal para oferecer em qualquer estação.</p>
+          <h3 id="stage-title">Vermelho Natal &amp; Pérola</h3>
+          <p id="stage-desc">Feltro vermelho profundo, laço creme em cetim e pérola central — pensado para Natal, Dia dos Namorados e presentes com emoção.</p>
           <button class="btn-editorial small" id="btn-order-swatch" data-cursor="CRIAR">
             <span>Pedir nesta paleta</span>
             <span>→</span>
@@ -214,7 +262,7 @@
     <div class="section-head reveal">
       <div>
         <span class="eyebrow">03 / O NOSSO ATELIER</span>
-        <h2>Dois olhares, <em>um</em> só propósito</h2>
+        <h2>Do <em>lápis</em> à peça nas suas mãos</h2>
       </div>
       <p class="section-note">
         Nascido das mãos da Bella e da visão do Daniel, cada objeto sai do nosso atelier em pequenas séries — embalado em papel de seda, selado a dourado e pensado para emocionar quem o recebe.
@@ -224,17 +272,17 @@
     <div class="process-grid">
       <article class="process-card reveal">
         <span class="process-num">01</span>
-        <h3>Escolha &amp; Textura</h3>
-        <p>Selecionamos feltros, fitas de cetim, madeiras naturais e pérolas com harmonia de cores — sem excessos, com elegância duradoura.</p>
+        <h3>O Esboço &amp; A Paleta</h3>
+        <p>Cada coleção sazonal começa no papel: proporções equilibradas, cores intemporais e materiais que dão vontade de tocar.</p>
       </article>
       <article class="process-card reveal">
         <span class="process-num">02</span>
         <h3>Feito à Mão em Portugal</h3>
-        <p>Cada coração, estrela ou acessório é montado manualmente com atenção milimétrica aos laços, costuras e acabamentos.</p>
+        <p>Montagem artesanal peça a peça com feltros, fitas de cetim, madeira natural e pérolas — sem produções industriais frias.</p>
       </article>
       <article class="process-card reveal">
         <span class="process-num">03</span>
-        <h3>Experiência de Oferta</h3>
+        <h3>Embalagem de Oferta</h3>
         <p>Entregue em caixa kraft ou saquinho de atelier, envolvido em papel de seda com o selo <em>Bella &amp; Daniel</em> — pronto a oferecer.</p>
       </article>
     </div>
@@ -245,9 +293,9 @@
     <div class="events-banner reveal">
       <div class="events-content">
         <span class="eyebrow light">04 / EVENTOS &amp; ENCOMENDAS ESPECIAIS</span>
-        <h2>Casamentos, batizados &amp; <em>lembranças</em> com o seu nome</h2>
+        <h2>Natal, casamentos, batizados &amp; <em>lembranças</em> com o seu nome</h2>
         <p>
-          Procura packs de 20, 40 ou 100 lembranças personalizadas para um evento especial ou para a sua empresa? Desenhamos e produzimos à medida da sua paleta de cores.
+          Procura packs de 20, 40 ou 100 lembranças personalizadas para o Natal da sua empresa ou para um evento especial? Desenhamos e produzimos à medida da sua paleta.
         </p>
         <button class="btn-editorial light" id="btn-events-order" data-cursor="PEDIR">
           <span>Pedir Orçamento Personalizado</span>
@@ -277,7 +325,7 @@
         <a href="#processo">Atelier</a>
         <a href="#eventos">Eventos</a>
       </div>
-      <p class="footer-copy">© 2026 Bella &amp; Daniel — Protótipo Criativo de Marca</p>
+      <p class="footer-copy">© 2026 Bella &amp; Daniel — Protótipo Criativo Multi-Temático</p>
     </div>
   </footer>
 
@@ -296,10 +344,10 @@
         <label>
           <span>Peça ou Pack</span>
           <select id="ord-product">
+            <option value="Pack 4 Estrelas de Natal c/ Pérola (15 €)">Pack 4 Estrelas de Natal c/ Pérola — 15 €</option>
             <option value="Pack 4 Corações com Laço (14 €)">Pack 4 Corações com Laço — 14 €</option>
-            <option value="Pack 4 Estrelas Artesanais (15 €)">Pack 4 Estrelas Artesanais — 15 €</option>
             <option value="Pack 4 Peças Personalizadas c/ Nome (20 €)">Pack 4 Peças Personalizadas c/ Nome — 20 €</option>
-            <option value="Coroa Decorativa de Porta (25 €)">Coroa Decorativa de Porta — 25 €</option>
+            <option value="Coroa Botânica de Porta (25 €)">Coroa Botânica de Porta — 25 €</option>
             <option value="Porta-Chaves Coração c/ Laço (6 €)">Porta-Chaves Coração c/ Laço — 6 €</option>
             <option value="Encomenda para Evento (20+ unidades)">Encomenda para Evento (20+ unidades)</option>
           </select>
@@ -308,16 +356,16 @@
         <label>
           <span>Paleta de Cores</span>
           <select id="ord-palette">
-            <option value="Linho & Dourado">Linho &amp; Dourado</option>
-            <option value="Vermelho Clássico & Pérola">Vermelho Clássico &amp; Pérola</option>
-            <option value="Verde Botânico & Madeira">Verde Botânico &amp; Madeira</option>
+            <option value="Vermelho Natal & Pérola">Vermelho Natal &amp; Pérola</option>
+            <option value="Verde Pinheiro & Ouro">Verde Pinheiro &amp; Ouro</option>
+            <option value="Linho Cru & Dourado">Linho Cru &amp; Dourado</option>
             <option value="Preto Atelier & Ouro">Preto Atelier &amp; Ouro</option>
           </select>
         </label>
 
         <label>
           <span>Personalização / Iniciais (opcional)</span>
-          <input type="text" id="ord-custom" placeholder="Ex: Iniciais B & D, ou nomes para o pack..." />
+          <input type="text" id="ord-custom" placeholder="Ex: Nomes da família ou iniciais..." />
         </label>
 
         <label>
