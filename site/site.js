@@ -964,7 +964,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  document.getElementById("btn-replay-sketch").addEventListener("click", () => {
-    playLayeredEntrance(currentSeason);
-  });
+  const replayBtn = document.getElementById("btn-replay-sketch");
+  if (replayBtn) {
+    replayBtn.addEventListener("click", () => {
+      playLayeredEntrance(currentSeason);
+    });
+  }
 });
