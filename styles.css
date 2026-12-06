@@ -1406,7 +1406,8 @@ select:focus {
   text-align: left;
 }
 
-.login-card input[type="password"] {
+.login-card input[type="password"],
+.login-card input[type="email"] {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1421,6 +1422,15 @@ select:focus {
   color: var(--danger);
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+.login-info {
+  color: var(--forest);
+  background: var(--forest-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
 /* Modal Sheet */

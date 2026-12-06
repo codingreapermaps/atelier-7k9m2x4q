@@ -16,26 +16,37 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Ecrã de Login Privado (ativo automaticamente quando ligado à VPS PostgreSQL) -->
+  <!-- Ecrã de Login Privado (Supabase PostgreSQL / VPS) -->
   <div class="login-overlay hidden" id="login-overlay">
     <div class="login-card">
       <div class="brand-mark" style="margin:0 auto 12px;width:54px;height:54px;font-size:1.4rem;">B&amp;D</div>
       <h2>Bella &amp; Daniel</h2>
-      <p class="muted" style="margin-bottom:18px;">Acesso privado ao painel e base de dados do atelier.</p>
+      <p class="muted" id="login-subtitle" style="margin-bottom:16px;">Acesso privado à base de dados PostgreSQL do atelier.</p>
+
+      <div class="phase-switch" style="justify-content:center;margin-bottom:14px;" id="auth-mode-tabs">
+        <button class="phase-pill active" id="tab-auth-login" type="button">Entrar</button>
+        <button class="phase-pill" id="tab-auth-signup" type="button">Criar Conta (1.ª vez)</button>
+      </div>
+
       <form id="login-form" class="sale-modal-form">
-        <label>
-          <span>Utilizador</span>
-          <select id="login-user" required>
-            <option value="daniel">Daniel</option>
-            <option value="bella">Bella</option>
+        <label id="login-name-wrap" class="hidden">
+          <span>Quem és?</span>
+          <select id="login-display-name">
+            <option value="Daniel">Daniel</option>
+            <option value="Bella">Bella</option>
           </select>
         </label>
         <label>
-          <span>Palavra-passe</span>
-          <input type="password" id="login-pass" placeholder="Introduz a tua palavra-passe" required autocomplete="current-password" />
+          <span>Email</span>
+          <input type="email" id="login-email" placeholder="ex: daniel@email.com" required autocomplete="email" />
+        </label>
+        <label>
+          <span>Palavra-passe (mín. 6 caracteres)</span>
+          <input type="password" id="login-pass" placeholder="Introduz a tua palavra-passe" required minlength="6" autocomplete="current-password" />
         </label>
         <p class="login-error hidden" id="login-error"></p>
-        <button type="submit" class="btn btn-primary btn-lg">Entrar no Painel</button>
+        <p class="login-info hidden" id="login-info"></p>
+        <button type="submit" class="btn btn-primary btn-lg" id="login-submit-btn">Entrar no Painel</button>
       </form>
     </div>
   </div>
@@ -1073,6 +1084,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

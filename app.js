@@ -35,10 +35,14 @@ const TAB_META = {
   }
 };
 
+const SUPABASE_URL = "https://trqrqpclbxtnjzpljpay.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wQ8_L_BFNSx2knpkDC8lBA_bv8XfVr7";
+
 let state = loadState();
 let shopPhaseFilter = "Presente";
-let apiMode = false;
+let supabaseClient = null;
 let currentUser = null;
+let authMode = "login"; // "login" | "signup"
 let saveTimer = null;
 
 function setSaveIndicator(text) {
@@ -47,128 +51,440 @@ function setSaveIndicator(text) {
 }
 
 async function initBackendSync() {
+  if (!window.supabase || !window.supabase.createClient) {
+    setSaveIndicator("● Modo offline");
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
   try {
-    const healthRes = await fetch("/api/health", { cache: "no-store" });
-    if (!healthRes.ok) return;
-    const health = await healthRes.json();
-    if (!health.ok) return;
-
-    apiMode = true;
-    const meRes = await fetch("/api/me", { cache: "no-store" });
-    const me = await meRes.json();
-
-    if (!me.authenticated) {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error || !data.session) {
       showLoginScreen();
       return;
     }
-
-    currentUser = me.user;
-    onAuthenticated();
-  } catch {
-    // Modo estático / offline (GitHub Pages ou ficheiro local) — mantém localStorage
-    apiMode = false;
+    await onSupabaseSignedIn(data.session.user);
+  } catch (e) {
+    console.warn("Erro ao verificar sessão Supabase:", e);
+    showLoginScreen();
   }
 }
 
 function showLoginScreen() {
   document.getElementById("login-overlay").classList.remove("hidden");
-  document.getElementById("login-pass").focus();
 }
 
-async function onAuthenticated() {
+async function onSupabaseSignedIn(user) {
+  // Confirmar que o utilizador pertence aos 2 membros autorizados do atelier
+  const { data: member } = await supabaseClient
+    .from("workspace_members")
+    .select("display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!member) {
+    const errEl = document.getElementById("login-error");
+    errEl.textContent = "Esta conta não tem permissão para aceder ao atelier Bella & Daniel.";
+    errEl.classList.remove("hidden");
+    await supabaseClient.auth.signOut();
+    showLoginScreen();
+    return;
+  }
+
+  currentUser = {
+    id: user.id,
+    email: user.email,
+    displayName: member.display_name || user.email.split("@")[0]
+  };
+
   document.getElementById("login-overlay").classList.add("hidden");
   const logoutBtn = document.getElementById("btn-logout");
   if (logoutBtn) logoutBtn.classList.remove("hidden");
-  setSaveIndicator(`● PostgreSQL (${currentUser.displayName})`);
+  setSaveIndicator(`● Supabase (${currentUser.displayName})`);
 
   await pullFromDatabase();
 
   // Auto-sync ao voltar para a aba/app no telemóvel
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && apiMode && currentUser && !saveTimer) {
-      pullFromDatabase();
-    }
-  });
+  if (!onSupabaseSignedIn._boundVis) {
+    onSupabaseSignedIn._boundVis = true;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && supabaseClient && currentUser && !saveTimer) {
+        pullFromDatabase();
+      }
+    });
+  }
 }
 
 async function pullFromDatabase() {
+  if (!supabaseClient || !currentUser) return;
   try {
-    const res = await fetch("/api/state", { cache: "no-store" });
-    if (res.status === 401) {
-      showLoginScreen();
+    const [
+      productsRes,
+      salesRes,
+      expensesRes,
+      shoppingRes,
+      checklistRes,
+      patternsRes,
+      fixedRes,
+      clientsRes,
+      notesRes,
+      legalRes
+    ] = await Promise.all([
+      supabaseClient.from("products").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("sales").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("expenses").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("shopping_items").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("checklist_items").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("patterns").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("fixed_costs").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("clients").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("notes").select("*").order("sort_order", { ascending: true }),
+      supabaseClient.from("legal_steps").select("*").order("sort_order", { ascending: true })
+    ]);
+
+    const products = productsRes.data || [];
+    const shopping = shoppingRes.data || [];
+    const checklist = checklistRes.data || [];
+    const patterns = patternsRes.data || [];
+
+    const isEmpty = !products.length && !shopping.length && !checklist.length && !patterns.length;
+    if (isEmpty) {
+      // Primeira vez na BD: envia os dados iniciais para o PostgreSQL
+      await pushToDatabase();
       return;
     }
-    const payload = await res.json();
-    if (payload.empty) {
-      // Primeira inicialização da BD PostgreSQL: envia os dados iniciais
-      await pushToDatabase();
-    } else if (payload.data) {
-      state = {
-        ...structuredClone(DEFAULT_DATA),
-        ...payload.data
-      };
-      if (!Array.isArray(state.sales)) state.sales = [];
-      if (!Array.isArray(state.expenses)) state.expenses = [];
-      if (!Array.isArray(state.legalSteps) || !state.legalSteps.length) {
-        state.legalSteps = structuredClone(DEFAULT_DATA.legalSteps);
-      }
-      renderAll();
-    }
+
+    state = {
+      ...structuredClone(DEFAULT_DATA),
+      presentProducts: products.map((r) => ({
+        id: r.id,
+        name: r.name,
+        cat: r.cat,
+        skill: r.skill,
+        cost: Number(r.cost),
+        price: Number(r.price),
+        stock: r.stock,
+        materials: r.materials,
+        image: r.image,
+        tip: r.tip,
+        status: r.status
+      })),
+      sales: (salesRes.data || []).map((r) => ({
+        id: r.id,
+        date: r.sale_date,
+        buyer: r.buyer,
+        productId: r.product_id,
+        productName: r.product_name,
+        qty: r.qty,
+        unitCost: Number(r.unit_cost),
+        total: Number(r.total),
+        method: r.method,
+        paid: r.paid,
+        invoiced: r.invoiced
+      })),
+      expenses: (expensesRes.data || []).map((r) => ({
+        id: r.id,
+        date: r.exp_date,
+        desc: r.description,
+        cat: r.cat,
+        amount: Number(r.amount),
+        who: r.paid_by,
+        nif: r.has_nif
+      })),
+      shopping: shopping.map((r) => ({
+        id: r.id,
+        phase: r.phase,
+        name: r.name,
+        cat: r.cat,
+        tier: r.tier,
+        qty: r.qty,
+        price: Number(r.price),
+        note: r.note,
+        bought: r.bought
+      })),
+      checklist: checklist.map((r) => ({
+        id: r.id,
+        phase: r.phase,
+        cat: r.cat,
+        title: r.title,
+        detail: r.detail,
+        owner: r.owner,
+        priority: r.priority,
+        done: r.done
+      })),
+      patterns: patterns.map((r) => ({
+        id: r.id,
+        name: r.name,
+        level: r.level,
+        fabric: r.fabric,
+        hours: r.hours,
+        measures: r.measures,
+        tip: r.tip,
+        status: r.status
+      })),
+      fixedCosts: (fixedRes.data || []).map((r) => ({
+        id: r.id,
+        name: r.name,
+        amount: Number(r.amount)
+      })),
+      clients: (clientsRes.data || []).map((r) => ({
+        id: r.id,
+        name: r.name,
+        piece: r.piece,
+        measures: r.measures,
+        status: r.status,
+        price: Number(r.price)
+      })),
+      notes: (notesRes.data || []).map((r) => ({
+        id: r.id,
+        text: r.text,
+        author: r.author,
+        date: r.note_date
+      })),
+      legalSteps: (legalRes.data || []).length
+        ? legalRes.data.map((r) => ({
+            id: r.id,
+            title: r.title,
+            desc: r.description,
+            done: r.done
+          }))
+        : structuredClone(DEFAULT_DATA.legalSteps)
+    };
+
+    renderAll();
   } catch (e) {
-    console.warn("Erro ao sincronizar com PostgreSQL:", e);
+    console.warn("Erro ao sincronizar com Supabase:", e);
+  }
+}
+
+async function syncTable(tableName, rows) {
+  const { data: existing } = await supabaseClient.from(tableName).select("id");
+  const currentIds = new Set(rows.map((r) => r.id));
+  const toDelete = (existing || []).map((r) => r.id).filter((id) => !currentIds.has(id));
+
+  if (toDelete.length) {
+    const { error: delErr } = await supabaseClient.from(tableName).delete().in("id", toDelete);
+    if (delErr) throw delErr;
+  }
+  if (rows.length) {
+    const { error: upErr } = await supabaseClient.from(tableName).upsert(rows, { onConflict: "id" });
+    if (upErr) throw upErr;
   }
 }
 
 async function pushToDatabase() {
-  if (!apiMode || !currentUser) return;
+  if (!supabaseClient || !currentUser) return;
   try {
     setSaveIndicator("● A gravar na BD...");
-    const res = await fetch("/api/state", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state)
-    });
-    if (res.status === 401) {
-      showLoginScreen();
-      return;
-    }
-    if (!res.ok) throw new Error("Falha ao gravar");
-    setSaveIndicator(`● PostgreSQL (${currentUser.displayName})`);
+
+    await Promise.all([
+      syncTable(
+        "products",
+        (state.presentProducts || []).map((p, i) => ({
+          id: p.id,
+          name: p.name || "",
+          cat: p.cat || "Decoração",
+          skill: p.skill || "",
+          cost: Number(p.cost) || 0,
+          price: Number(p.price) || 0,
+          stock: Math.max(0, Number(p.stock) || 0),
+          materials: p.materials || "",
+          image: p.image || "",
+          tip: p.tip || "",
+          status: p.status || "Por testar",
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "sales",
+        (state.sales || []).map((s, i) => ({
+          id: s.id,
+          sale_date: s.date || "",
+          buyer: s.buyer || "",
+          product_id: s.productId || "__custom__",
+          product_name: s.productName || "",
+          qty: Math.max(1, Number(s.qty) || 1),
+          unit_cost: Number(s.unitCost) || 0,
+          total: Number(s.total) || 0,
+          method: s.method || "MB WAY",
+          paid: s.paid || "Pago",
+          invoiced: s.invoiced || "Não",
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "expenses",
+        (state.expenses || []).map((ex, i) => ({
+          id: ex.id,
+          exp_date: ex.date || "",
+          description: ex.desc || "",
+          cat: ex.cat || "Materiais",
+          amount: Number(ex.amount) || 0,
+          paid_by: ex.who || "Conta Projeto",
+          has_nif: ex.nif || "Sim",
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "shopping_items",
+        (state.shopping || []).map((s, i) => ({
+          id: s.id,
+          phase: s.phase || "Futuro",
+          name: s.name || "",
+          cat: s.cat || "Artesanato & Decoração",
+          tier: s.tier || "Essencial",
+          qty: Math.max(1, Number(s.qty) || 1),
+          price: Number(s.price) || 0,
+          note: s.note || "",
+          bought: Boolean(s.bought),
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "checklist_items",
+        (state.checklist || []).map((c, i) => ({
+          id: c.id,
+          phase: c.phase || "Futuro",
+          cat: c.cat || "Geral",
+          title: c.title || "",
+          detail: c.detail || "",
+          owner: c.owner || "Ambos",
+          priority: c.priority || "Média",
+          done: Boolean(c.done),
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "patterns",
+        (state.patterns || []).map((p, i) => ({
+          id: p.id,
+          name: p.name || "",
+          level: p.level || "",
+          fabric: p.fabric || "",
+          hours: p.hours || "",
+          measures: p.measures || "",
+          tip: p.tip || "",
+          status: p.status || "Por estudar",
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "fixed_costs",
+        (state.fixedCosts || []).map((f, i) => ({
+          id: f.id,
+          name: f.name || "",
+          amount: Number(f.amount) || 0,
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "clients",
+        (state.clients || []).map((c, i) => ({
+          id: c.id,
+          name: c.name || "",
+          piece: c.piece || "",
+          measures: c.measures || "",
+          status: c.status || "Orçamento",
+          price: Number(c.price) || 0,
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "notes",
+        (state.notes || []).map((n, i) => ({
+          id: n.id,
+          text: n.text || "",
+          author: n.author || "Ambos",
+          note_date: n.date || "",
+          sort_order: i
+        }))
+      ),
+      syncTable(
+        "legal_steps",
+        (state.legalSteps || []).map((l, i) => ({
+          id: l.id,
+          title: l.title || "",
+          description: l.desc || "",
+          done: Boolean(l.done),
+          sort_order: i
+        }))
+      )
+    ]);
+
+    setSaveIndicator(`● Supabase (${currentUser.displayName})`);
   } catch (e) {
-    console.error("Erro ao gravar na BD:", e);
+    console.error("Erro ao gravar na BD Supabase:", e);
     setSaveIndicator("● Erro ao sincronizar BD");
     showToast("Erro ao gravar na base de dados.");
   }
 }
 
 function initAuthEvents() {
+  const tabLogin = document.getElementById("tab-auth-login");
+  const tabSignup = document.getElementById("tab-auth-signup");
+  const nameWrap = document.getElementById("login-name-wrap");
+  const submitBtn = document.getElementById("login-submit-btn");
+  const errEl = document.getElementById("login-error");
+  const infoEl = document.getElementById("login-info");
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    tabLogin.classList.toggle("active", mode === "login");
+    tabSignup.classList.toggle("active", mode === "signup");
+    nameWrap.classList.toggle("hidden", mode !== "signup");
+    submitBtn.textContent = mode === "signup" ? "Criar Conta" : "Entrar no Painel";
+    errEl.classList.add("hidden");
+    infoEl.classList.add("hidden");
+  }
+
+  if (tabLogin && tabSignup) {
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabSignup.addEventListener("click", () => setAuthMode("signup"));
+  }
+
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("login-error");
       errEl.classList.add("hidden");
-      const username = document.getElementById("login-user").value;
+      infoEl.classList.add("hidden");
+      if (!supabaseClient) return;
+
+      const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-pass").value;
-      try {
-        const res = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password })
+
+      if (authMode === "signup") {
+        const displayName = document.getElementById("login-display-name").value;
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name: displayName } }
         });
-        const data = await res.json();
-        if (!res.ok) {
-          errEl.textContent = data.error || "Credenciais inválidas.";
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (data.session && data.user) {
+          document.getElementById("login-pass").value = "";
+          await onSupabaseSignedIn(data.user);
+          showToast(`Conta criada! Bem-vindo(a), ${displayName}!`);
+        } else {
+          infoEl.textContent = "Conta criada! Confirma o link no teu email e depois entra aqui.";
+          infoEl.classList.remove("hidden");
+          setAuthMode("login");
+        }
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = "Email ou palavra-passe incorretos.";
           errEl.classList.remove("hidden");
           return;
         }
         document.getElementById("login-pass").value = "";
-        currentUser = data.user;
-        await onAuthenticated();
+        await onSupabaseSignedIn(data.user);
         showToast(`Bem-vindo(a), ${currentUser.displayName}!`);
-      } catch {
-        errEl.textContent = "Sem ligação ao servidor.";
-        errEl.classList.remove("hidden");
       }
     });
   }
@@ -176,7 +492,7 @@ function initAuthEvents() {
   const logoutBtn = document.getElementById("btn-logout");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      await fetch("/api/logout", { method: "POST" });
+      if (supabaseClient) await supabaseClient.auth.signOut();
       currentUser = null;
       logoutBtn.classList.add("hidden");
       showLoginScreen();
@@ -211,12 +527,12 @@ function loadState() {
 function saveState(msg) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (apiMode && currentUser) {
+    if (supabaseClient && currentUser) {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
         saveTimer = null;
         pushToDatabase();
-      }, 250);
+      }, 300);
     } else {
       setSaveIndicator("● Guardado agora");
       setTimeout(() => {
