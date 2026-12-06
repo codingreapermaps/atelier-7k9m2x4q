@@ -28,19 +28,28 @@
       </div>
 
       <nav class="nav" aria-label="Navegação principal">
+        <div class="nav-group-label">Comando</div>
         <button class="nav-item active" data-tab="overview">
           <span class="nav-icon">◈</span>
           <span>Visão Geral</span>
         </button>
+
+        <div class="nav-group-label">Finanças &amp; Faturação</div>
+        <button class="nav-item" data-tab="finance">
+          <span class="nav-icon">€</span>
+          <span>Finanças &amp; Despesas</span>
+          <span class="nav-badge" id="badge-finance">0€</span>
+        </button>
+        <button class="nav-item" data-tab="business">
+          <span class="nav-icon">⊞</span>
+          <span>Preçário &amp; Clientes</span>
+        </button>
+
+        <div class="nav-group-label">Produção &amp; Stock</div>
         <button class="nav-item" data-tab="present">
           <span class="nav-icon">★</span>
-          <span>Presente: Peças &amp; Stock</span>
+          <span>Peças &amp; Stock</span>
           <span class="nav-badge" id="badge-present">0/6</span>
-        </button>
-        <button class="nav-item" data-tab="checklist">
-          <span class="nav-icon">✓</span>
-          <span>Checklist (Presente &amp; Futuro)</span>
-          <span class="nav-badge" id="badge-checklist">0%</span>
         </button>
         <button class="nav-item" data-tab="shopping">
           <span class="nav-icon">✂</span>
@@ -49,12 +58,15 @@
         </button>
         <button class="nav-item" data-tab="patterns">
           <span class="nav-icon">◫</span>
-          <span>Futuro: Guia de Moldes</span>
+          <span>Futuro: Moldes</span>
           <span class="nav-badge" id="badge-patterns">0/7</span>
         </button>
-        <button class="nav-item" data-tab="business">
-          <span class="nav-icon">€</span>
-          <span>Gestão &amp; Vendas</span>
+
+        <div class="nav-group-label">Organização &amp; Legal</div>
+        <button class="nav-item" data-tab="checklist">
+          <span class="nav-icon">✓</span>
+          <span>Checklist &amp; Plano</span>
+          <span class="nav-badge" id="badge-checklist">0%</span>
         </button>
         <button class="nav-item" data-tab="legal">
           <span class="nav-icon">§</span>
@@ -95,10 +107,15 @@
       <!-- TAB 1: VISÃO GERAL -->
       <section class="tab-panel active" id="tab-overview">
         <div class="quick-nav-mobile" aria-label="Atalhos rápidos">
-          <button class="quick-tile tile-highlight" data-jump="present">
+          <button class="quick-tile tile-highlight" data-jump="finance">
+            <span class="quick-emoji">€</span>
+            <strong>Finanças &amp; Despesas</strong>
+            <span>Vendas, gastos e lucro real</span>
+          </button>
+          <button class="quick-tile" data-jump="present">
             <span class="quick-emoji">★</span>
-            <strong>Presente: Peças &amp; Stock</strong>
-            <span>Decoração, acessórios e vendas</span>
+            <strong>Peças &amp; Stock</strong>
+            <span>Fotos, Pinterest e vender</span>
           </button>
           <button class="quick-tile" data-jump="shopping">
             <span class="quick-emoji">✂</span>
@@ -107,27 +124,28 @@
           </button>
           <button class="quick-tile" data-jump="checklist">
             <span class="quick-emoji">✓</span>
-            <strong>Tarefas</strong>
+            <strong>Checklist</strong>
             <span>Passo a passo</span>
-          </button>
-          <button class="quick-tile" data-jump="patterns">
-            <span class="quick-emoji">◫</span>
-            <strong>Futuro: Moldes</strong>
-            <span>Alfaiataria</span>
           </button>
           <button class="quick-tile quick-tile-wide" data-jump="legal">
             <span class="quick-emoji">§</span>
             <div>
               <strong>Guia: Como Abrir Atividade (PT)</strong>
-              <span>Passo a passo simples: Finanças, IVA, IRS e Segurança Social</span>
+              <span>Finanças, IVA 15.000€, IRS, Seguro e Software</span>
             </div>
           </button>
         </div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Kit Inicial (Presente)</span>
-            <strong class="kpi-value accent" id="kpi-present-budget">0 €</strong>
-            <span class="kpi-sub" id="kpi-present-sub">Materiais base para começar já</span>
+            <span class="kpi-label">Lucro Líquido Real</span>
+            <strong class="kpi-value accent" id="kpi-real-profit">0 €</strong>
+            <span class="kpi-sub" id="kpi-real-flow">Faturado 0€ − Despesas 0€</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Limite IVA (15.000 €)</span>
+            <strong class="kpi-value" id="kpi-vat-pct">0%</strong>
+            <div class="progress-bar"><div class="progress-fill green" id="kpi-vat-bar"></div></div>
+            <span class="kpi-sub" id="kpi-vat-sub">Faltam 15.000 € de margem</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Checklist Geral</span>
@@ -136,15 +154,9 @@
             <span class="kpi-sub" id="kpi-checklist-sub">0 de 0 tarefas concluídas</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Já Investido</span>
-            <strong class="kpi-value" id="kpi-spent">0 €</strong>
-            <div class="progress-bar"><div class="progress-fill gold" id="kpi-spent-bar"></div></div>
-            <span class="kpi-sub" id="kpi-items-bought">0 itens comprados</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Futuro: Alfaiataria</span>
-            <strong class="kpi-value" id="kpi-essential">0 €</strong>
-            <span class="kpi-sub" id="kpi-patterns-sub">Moldes prontos: 0 / 7</span>
+            <span class="kpi-label">Kit Presente / Futuro</span>
+            <strong class="kpi-value" id="kpi-present-budget">0 €</strong>
+            <span class="kpi-sub" id="kpi-present-sub">Alfaiataria essencial: 0 €</span>
           </div>
         </div>
 
@@ -437,45 +449,60 @@
         <div class="patterns-grid" id="patterns-grid"></div>
       </section>
 
-      <!-- TAB 5: GESTÃO EMPRESARIAL -->
-      <section class="tab-panel" id="tab-business">
-        <div class="legal-shortcut-bar">
-          <div>
-            <strong>Dúvidas sobre Finanças, IVA, IRS ou Abrir Atividade?</strong>
-            <span class="muted">Consultem o passo a passo simplificado para Portugal.</span>
+      <!-- TAB NOVA: FINANÇAS, DESPESAS & FATURAÇÃO -->
+      <section class="tab-panel" id="tab-finance">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Faturado (Vendas)</span>
+            <strong class="kpi-value" id="fin-revenue">0 €</strong>
+            <span class="kpi-sub" id="fin-pending-sub">Por receber: 0 €</span>
           </div>
-          <button class="btn btn-outline-dark" data-jump="legal" type="button">Abrir Guia Legal →</button>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Despesas</span>
+            <strong class="kpi-value" style="color:var(--danger);" id="fin-expenses">0 €</strong>
+            <span class="kpi-sub" id="fin-expenses-count">0 despesas registadas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lucro Líquido Real</span>
+            <strong class="kpi-value accent" id="fin-net-profit">0 €</strong>
+            <span class="kpi-sub" id="fin-fund-sub">Fundo Alfaiataria (50%): 0 €</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Estimativa IRS (15%*)</span>
+            <strong class="kpi-value" id="fin-irs-base">0 €</strong>
+            <span class="kpi-sub">Base tributável (Regime Simplificado)</span>
+          </div>
         </div>
 
-        <!-- Registo de Vendas -->
-        <div class="card" style="margin-bottom: 20px;">
+        <!-- Medidor de Limite IVA (Artigo 53.º — 15.000 €/ano) -->
+        <div class="card vat-card" style="margin-bottom: 20px;">
+          <div class="vat-header">
+            <div>
+              <strong>Medidor de Isenção de IVA (Artigo 53.º — Limite 15.000 €/ano)</strong>
+              <span class="muted" id="fin-vat-text">0,00 € faturados de 15.000 € (0%)</span>
+            </div>
+            <span class="pill pill-media" id="fin-vat-pill">Dentro da Isenção</span>
+          </div>
+          <div class="progress-bar" style="height:10px;margin-top:10px;">
+            <div class="progress-fill green" id="fin-vat-bar"></div>
+          </div>
+        </div>
+
+        <!-- Sub-navegação limpa: Vendas vs Despesas -->
+        <div class="phase-switch" role="tablist" aria-label="Vista financeira">
+          <button class="phase-pill active" data-fin-view="sales" type="button">💶 Faturação &amp; Vendas</button>
+          <button class="phase-pill" data-fin-view="expenses" type="button">🧾 Despesas &amp; Compras</button>
+        </div>
+
+        <!-- Bloco Vendas & Faturação -->
+        <div class="card" id="fin-panel-sales">
           <div class="toolbar">
             <div>
-              <h3>Registo de Vendas</h3>
-              <p class="muted">Acompanhem quem comprou, o que levou, quanto pagou e o que falta receber.</p>
+              <h3>Faturação &amp; Vendas</h3>
+              <p class="muted">Registem vendas, controlem quem pagou e marquem se a Fatura-Recibo já foi emitida no Vendus/AT.</p>
             </div>
             <button class="btn btn-primary" id="btn-open-sale-biz" type="button">+ Registar Nova Venda</button>
           </div>
-
-          <div class="kpi-grid compact" style="margin-bottom:14px;">
-            <div class="kpi-card">
-              <span class="kpi-label">Faturado (Pago)</span>
-              <strong class="kpi-value accent" id="biz-sales-paid">0 €</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Por Receber</span>
-              <strong class="kpi-value" id="biz-sales-pending">0 €</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Peças Vendidas</span>
-              <strong class="kpi-value" id="biz-sales-units">0</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Fundo Alfaiataria (50%)</span>
-              <strong class="kpi-value" style="color:var(--forest);" id="biz-sales-fund">0 €</strong>
-            </div>
-          </div>
-
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -486,6 +513,7 @@
                   <th>Qtd</th>
                   <th>Pagamento</th>
                   <th>Estado</th>
+                  <th>Fatura AT?</th>
                   <th>Total</th>
                   <th style="width:44px;"></th>
                 </tr>
@@ -493,6 +521,68 @@
               <tbody id="sales-tbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Bloco Despesas -->
+        <div class="card hidden" id="fin-panel-expenses">
+          <div class="toolbar">
+            <div>
+              <h3>Registo de Despesas</h3>
+              <p class="muted">Controlo interno real de materiais, envios CTT, software, seguro e marketing (mesmo em Regime Simplificado).</p>
+            </div>
+            <button class="btn btn-primary" id="toggle-expense-form" type="button">+ Nova Despesa</button>
+          </div>
+
+          <form class="add-form hidden" id="expense-form">
+            <input type="text" id="exp-desc" placeholder="Descrição (ex: Feltro e fitas, CTT, Vendus...)" required />
+            <select id="exp-cat">
+              <option value="Materiais">Materiais &amp; Tecidos</option>
+              <option value="Envios / CTT">Envios / CTT &amp; Embalagens</option>
+              <option value="Equipamento">Equipamento &amp; Ferramentas</option>
+              <option value="Software & Seguro">Software, Seguro &amp; Taxas</option>
+              <option value="Marketing">Marketing / Publicidade</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <input type="number" id="exp-amount" step="0.01" min="0" placeholder="Valor (€)" required />
+            <select id="exp-who">
+              <option value="Conta Projeto">Conta Projeto</option>
+              <option value="Daniel">Daniel</option>
+              <option value="Bella">Bella</option>
+            </select>
+            <select id="exp-nif">
+              <option value="Sim">Fatura c/ NIF ✓</option>
+              <option value="Não">Sem fatura NIF</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Guardar Despesa</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Pago por</th>
+                  <th>Fatura NIF</th>
+                  <th>Valor</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PREÇÁRIO & CLIENTES -->
+      <section class="tab-panel" id="tab-business">
+        <div class="legal-shortcut-bar">
+          <div>
+            <strong>Dúvidas sobre Finanças, IVA, IRS ou Abrir Atividade?</strong>
+            <span class="muted">Consultem o passo a passo simplificado para Portugal.</span>
+          </div>
+          <button class="btn btn-outline-dark" data-jump="legal" type="button">Abrir Guia Legal →</button>
         </div>
 
         <div class="two-col">
@@ -843,23 +933,47 @@
       <span class="mnav-icon">◈</span>
       <span>Início</span>
     </button>
+    <button class="mnav-item" data-tab="finance">
+      <span class="mnav-icon">€</span>
+      <span>Finanças</span>
+    </button>
     <button class="mnav-item" data-tab="present">
       <span class="mnav-icon">★</span>
-      <span>Presente</span>
+      <span>Peças</span>
     </button>
     <button class="mnav-item" data-tab="shopping">
       <span class="mnav-icon">✂</span>
       <span>Compras</span>
     </button>
-    <button class="mnav-item" data-tab="checklist">
-      <span class="mnav-icon">✓</span>
-      <span>Tarefas</span>
-    </button>
-    <button class="mnav-item" data-tab="business">
-      <span class="mnav-icon">€</span>
-      <span>Gestão</span>
+    <button class="mnav-item" id="btn-open-more" type="button">
+      <span class="mnav-icon">☰</span>
+      <span>Mais</span>
     </button>
   </nav>
+
+  <!-- Gaveta "Mais" para telemóvel (menus agrupados sem confusão) -->
+  <div class="modal-backdrop hidden" id="more-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Todas as Áreas</h3>
+        <button class="btn-icon" id="btn-close-more" aria-label="Fechar">✕</button>
+      </div>
+      <div class="more-grid">
+        <button class="more-btn" data-more-tab="business" type="button">
+          <span>⊞</span><strong>Preçário &amp; Clientes</strong>
+        </button>
+        <button class="more-btn" data-more-tab="checklist" type="button">
+          <span>✓</span><strong>Checklist &amp; Plano</strong>
+        </button>
+        <button class="more-btn" data-more-tab="patterns" type="button">
+          <span>◫</span><strong>Futuro: Moldes</strong>
+        </button>
+        <button class="more-btn" data-more-tab="legal" type="button">
+          <span>§</span><strong>Guia: Abrir Atividade</strong>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal rápido de Registar Venda -->
   <div class="modal-backdrop hidden" id="sale-modal">

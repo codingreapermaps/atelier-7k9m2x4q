@@ -133,6 +133,9 @@ const DEFAULT_DATA = {
   // Registo de Vendas (quem comprou, o quê, quanto e se já pagou)
   sales: [],
 
+  // Registo de Despesas reais (materiais, envios, software, seguro, etc.)
+  expenses: [],
+
   // Passo a passo simplificado para Abrir Atividade (Portugal)
   legalSteps: [
     {

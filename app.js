@@ -3,14 +3,18 @@ const STORAGE_KEY = "bella_daniel_atelier_v5";
 const TAB_META = {
   overview: {
     title: "Visão Geral",
-    subtitle: "Presente (gerar rendimento já) + Futuro (construir a vossa alfaiataria)."
+    subtitle: "Centro de comando global — Finanças, Stock, Compras, Moldes e Legal."
+  },
+  finance: {
+    title: "Finanças & Despesas",
+    subtitle: "Faturação, registo de despesas reais, lucro líquido e medidor de IVA (15.000 €)."
   },
   present: {
-    title: "Presente: Peças & Stock",
+    title: "Peças & Stock",
     subtitle: "Decoração, acessórios, casa e artigos sazonais para faturar o ano todo."
   },
   checklist: {
-    title: "Checklist (Presente & Futuro)",
+    title: "Checklist & Plano",
     subtitle: "Passo a passo organizado desde as primeiras vendas até ao atelier de alfaiataria."
   },
   shopping: {
@@ -22,8 +26,8 @@ const TAB_META = {
     subtitle: "Progressão recomendada de peças de alfaiataria para quando avançarem para vestuário."
   },
   business: {
-    title: "Gestão & Vendas",
-    subtitle: "Registo de vendas, calculadora de preços, custos fixos e encomendas."
+    title: "Preçário & Clientes",
+    subtitle: "Calculadora de preço de peça, custos fixos mensais e fichas de clientes/medidas."
   },
   legal: {
     title: "Guia: Abrir Atividade (PT)",
@@ -44,6 +48,7 @@ function loadState() {
         ...parsed
       };
       if (!Array.isArray(merged.sales)) merged.sales = [];
+      if (!Array.isArray(merged.expenses)) merged.expenses = [];
       if (!Array.isArray(merged.legalSteps)) merged.legalSteps = structuredClone(DEFAULT_DATA.legalSteps);
       merged.presentProducts = (merged.presentProducts || []).map((p) => ({
         stock: 0,
@@ -132,6 +137,28 @@ function initNav() {
     tile.addEventListener("click", () => switchTab(tile.dataset.jump));
   });
 
+  // Mobile "Mais" drawer
+  const moreModal = document.getElementById("more-modal");
+  const openMore = document.getElementById("btn-open-more");
+  const closeMore = document.getElementById("btn-close-more");
+  if (openMore && moreModal) {
+    openMore.addEventListener("click", () => moreModal.classList.remove("hidden"));
+  }
+  if (closeMore && moreModal) {
+    closeMore.addEventListener("click", () => moreModal.classList.add("hidden"));
+  }
+  if (moreModal) {
+    moreModal.addEventListener("click", (e) => {
+      if (e.target === moreModal) moreModal.classList.add("hidden");
+    });
+    moreModal.querySelectorAll("[data-more-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        moreModal.classList.add("hidden");
+        switchTab(btn.dataset.moreTab);
+      });
+    });
+  }
+
   // Mobile sync modal
   const syncModal = document.getElementById("sync-modal");
   const openBtn = document.getElementById("btn-open-sync");
@@ -152,6 +179,7 @@ function initNav() {
 // Render All
 function renderAll() {
   renderOverview();
+  renderFinance();
   renderPresent();
   renderChecklist();
   renderShopping();
@@ -198,10 +226,36 @@ function updateBadges() {
     (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
   ).length;
   document.getElementById("badge-patterns").textContent = `${readyPatterns}/${state.patterns.length}`;
+
+  const fin = calcSalesStats();
+  const badgeFin = document.getElementById("badge-finance");
+  if (badgeFin) badgeFin.textContent = fmtEUR(fin.realNetProfit);
 }
 
 // 1. OVERVIEW
 function renderOverview() {
+  const fin = calcSalesStats();
+  const realProfitEl = document.getElementById("kpi-real-profit");
+  if (realProfitEl) {
+    realProfitEl.textContent = fmtEUR2(fin.realNetProfit);
+    realProfitEl.style.color = fin.realNetProfit < 0 ? "var(--danger)" : "";
+  }
+  const realFlowEl = document.getElementById("kpi-real-flow");
+  if (realFlowEl) {
+    realFlowEl.textContent = `Faturado ${fmtEUR(fin.totalRevenue)} − Despesas ${fmtEUR(fin.totalExpenses)}`;
+  }
+
+  const vatPct = Math.min(100, Math.round((fin.totalRevenue / 15000) * 100));
+  const vatPctEl = document.getElementById("kpi-vat-pct");
+  if (vatPctEl) vatPctEl.textContent = vatPct + "%";
+  const vatBarEl = document.getElementById("kpi-vat-bar");
+  if (vatBarEl) vatBarEl.style.width = vatPct + "%";
+  const vatSubEl = document.getElementById("kpi-vat-sub");
+  if (vatSubEl) {
+    const left = Math.max(0, 15000 - fin.totalRevenue);
+    vatSubEl.textContent = left > 0 ? `Faltam ${fmtEUR(left)} de margem` : "Limite de 15.000 € atingido!";
+  }
+
   const totalCheck = state.checklist.length;
   const doneCheck = state.checklist.filter((c) => c.done).length;
   const checkPct = totalCheck ? Math.round((doneCheck / totalCheck) * 100) : 0;
@@ -213,30 +267,11 @@ function renderOverview() {
   const presentBudget = state.shopping
     .filter((s) => s.phase === "Presente")
     .reduce((a, s) => a + s.qty * s.price, 0);
-  const presentBought = state.shopping.filter((s) => s.phase === "Presente" && s.bought).length;
-  const presentTotalCount = state.shopping.filter((s) => s.phase === "Presente").length;
-  document.getElementById("kpi-present-budget").textContent = fmtEUR(presentBudget);
-  document.getElementById("kpi-present-sub").textContent = `${presentBought} de ${presentTotalCount} itens da Bella comprados`;
-
   const futureEssential = state.shopping
     .filter((s) => s.phase === "Futuro" && s.tier === "Essencial")
     .reduce((a, s) => a + s.qty * s.price, 0);
-  const totalBudget = state.shopping.reduce((a, s) => a + s.qty * s.price, 0);
-  const spent = state.shopping
-    .filter((s) => s.bought)
-    .reduce((a, s) => a + s.qty * s.price, 0);
-  const boughtCount = state.shopping.filter((s) => s.bought).length;
-  const spentPct = totalBudget ? Math.min(100, Math.round((spent / totalBudget) * 100)) : 0;
-
-  document.getElementById("kpi-essential").textContent = fmtEUR(futureEssential);
-  document.getElementById("kpi-spent").textContent = fmtEUR(spent);
-  document.getElementById("kpi-spent-bar").style.width = spentPct + "%";
-  document.getElementById("kpi-items-bought").textContent = `${boughtCount} de ${state.shopping.length} itens comprados`;
-
-  const readyPatterns = state.patterns.filter(
-    (p) => p.status === "Molde Base Pronto" || p.status === "Pronto p/ Venda"
-  ).length;
-  document.getElementById("kpi-patterns-sub").textContent = `Moldes prontos: ${readyPatterns} / ${state.patterns.length}`;
+  document.getElementById("kpi-present-budget").textContent = fmtEUR(presentBudget);
+  document.getElementById("kpi-present-sub").textContent = `Alfaiataria essencial: ${fmtEUR(futureEssential)}`;
 
   // Roadmap
   const roadmapEl = document.getElementById("roadmap-list");
@@ -287,10 +322,24 @@ function calcSalesStats() {
   const pendingRevenue = pendingSales.reduce((a, s) => a + (Number(s.total) || 0), 0);
   const totalUnits = state.sales.reduce((a, s) => a + (Number(s.qty) || 0), 0);
   const totalCost = state.sales.reduce((a, s) => a + (Number(s.unitCost) || 0) * (Number(s.qty) || 0), 0);
+  const totalExpenses = (state.expenses || []).reduce((a, ex) => a + (Number(ex.amount) || 0), 0);
   const profit = Math.max(0, totalRevenue - totalCost);
-  const fund = profit * 0.5;
+  const realNetProfit = totalRevenue - totalExpenses;
+  const fund = Math.max(0, realNetProfit) * 0.5;
+  const irsBase = totalRevenue * 0.15;
   const totalStock = state.presentProducts.reduce((a, p) => a + (Number(p.stock) || 0), 0);
-  return { totalRevenue, paidRevenue, pendingRevenue, totalUnits, profit, fund, totalStock };
+  return {
+    totalRevenue,
+    paidRevenue,
+    pendingRevenue,
+    totalUnits,
+    totalExpenses,
+    profit,
+    realNetProfit,
+    fund,
+    irsBase,
+    totalStock
+  };
 }
 
 // Visual SVG Preview + Smart Pinterest Inspiration generator
@@ -679,44 +728,93 @@ function renderPatterns() {
     .join("");
 }
 
-// 5. BUSINESS (Sales, Calculator, Fixed Costs, Clients)
-function renderSales() {
+// 5. FINANCE ENGINE (Sales, Expenses, VAT Meter, Net Profit)
+function renderFinance() {
   const stats = calcSalesStats();
-  document.getElementById("biz-sales-paid").textContent = fmtEUR2(stats.paidRevenue);
-  document.getElementById("biz-sales-pending").textContent = fmtEUR2(stats.pendingRevenue);
-  document.getElementById("biz-sales-units").textContent = stats.totalUnits;
-  document.getElementById("biz-sales-fund").textContent = fmtEUR2(stats.fund);
+  document.getElementById("fin-revenue").textContent = fmtEUR2(stats.totalRevenue);
+  document.getElementById("fin-pending-sub").textContent = `Por receber: ${fmtEUR2(stats.pendingRevenue)}`;
+  document.getElementById("fin-expenses").textContent = fmtEUR2(stats.totalExpenses);
+  document.getElementById("fin-expenses-count").textContent = `${state.expenses.length} despesas registadas`;
 
-  const tbody = document.getElementById("sales-tbody");
-  if (!state.sales.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="muted">Ainda sem vendas registadas. Toque em "+ Registar Nova Venda" para começar!</td></tr>`;
-    return;
+  const netEl = document.getElementById("fin-net-profit");
+  netEl.textContent = fmtEUR2(stats.realNetProfit);
+  netEl.style.color = stats.realNetProfit < 0 ? "var(--danger)" : "";
+  document.getElementById("fin-fund-sub").textContent = `Fundo Alfaiataria (50%): ${fmtEUR2(stats.fund)}`;
+  document.getElementById("fin-irs-base").textContent = fmtEUR2(stats.irsBase);
+
+  // Medidor IVA 15.000€
+  const vatPct = Math.min(100, Math.round((stats.totalRevenue / 15000) * 100));
+  document.getElementById("fin-vat-text").textContent = `${fmtEUR2(stats.totalRevenue)} faturados de 15.000 € (${vatPct}%)`;
+  document.getElementById("fin-vat-bar").style.width = vatPct + "%";
+  const vatPill = document.getElementById("fin-vat-pill");
+  if (stats.totalRevenue >= 15000) {
+    vatPill.textContent = "Limite 15.000 € Atingido!";
+    vatPill.className = "pill pill-alta";
+  } else if (vatPct >= 80) {
+    vatPill.textContent = "Atenção: > 80% do limite";
+    vatPill.className = "pill pill-alta";
+  } else {
+    vatPill.textContent = "Dentro da Isenção";
+    vatPill.className = "pill pill-media";
   }
 
-  tbody.innerHTML = state.sales
-    .map(
-      (s) => `
-      <tr>
-        <td data-label="Data">${escapeHtml(s.date)}</td>
-        <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(s.buyer)}</strong></td>
-        <td data-label="Peça">${escapeHtml(s.productName)}</td>
-        <td data-label="Qtd">${s.qty}</td>
-        <td data-label="Pagamento">${escapeHtml(s.method)}</td>
-        <td data-label="Estado">
-          <select data-sale-paid="${s.id}">
-            <option value="Pago" ${s.paid === "Pago" ? "selected" : ""}>Pago ✓</option>
-            <option value="Por pagar" ${s.paid !== "Pago" ? "selected" : ""}>Por pagar</option>
-          </select>
-        </td>
-        <td data-label="Total"><strong>${fmtEUR2(s.total)}</strong></td>
-        <td class="cell-del"><button class="btn-icon" data-del-sale="${s.id}" title="Apagar venda">✕</button></td>
-      </tr>`
-    )
-    .join("");
+  // Sales Table
+  const salesTbody = document.getElementById("sales-tbody");
+  if (!state.sales.length) {
+    salesTbody.innerHTML = `<tr><td colspan="9" class="muted">Ainda sem vendas registadas. Toque em "+ Registar Nova Venda" para começar!</td></tr>`;
+  } else {
+    salesTbody.innerHTML = state.sales
+      .map(
+        (s) => `
+        <tr>
+          <td data-label="Data">${escapeHtml(s.date)}</td>
+          <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(s.buyer)}</strong></td>
+          <td data-label="Peça">${escapeHtml(s.productName)}</td>
+          <td data-label="Qtd">${s.qty}</td>
+          <td data-label="Pagamento">${escapeHtml(s.method)}</td>
+          <td data-label="Estado">
+            <select data-sale-paid="${s.id}">
+              <option value="Pago" ${s.paid === "Pago" ? "selected" : ""}>Pago ✓</option>
+              <option value="Por pagar" ${s.paid !== "Pago" ? "selected" : ""}>Por pagar</option>
+            </select>
+          </td>
+          <td data-label="Fatura AT">
+            <select data-sale-invoiced="${s.id}">
+              <option value="Sim" ${s.invoiced === "Sim" ? "selected" : ""}>Emitida ✓</option>
+              <option value="Não" ${s.invoiced !== "Sim" ? "selected" : ""}>Por emitir</option>
+            </select>
+          </td>
+          <td data-label="Total"><strong>${fmtEUR2(s.total)}</strong></td>
+          <td class="cell-del"><button class="btn-icon" data-del-sale="${s.id}" title="Apagar venda">✕</button></td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  // Expenses Table
+  const expTbody = document.getElementById("expenses-tbody");
+  if (!state.expenses.length) {
+    expTbody.innerHTML = `<tr><td colspan="7" class="muted">Ainda sem despesas registadas. Registem aqui compras de materiais, CTT, software ou seguro.</td></tr>`;
+  } else {
+    expTbody.innerHTML = state.expenses
+      .map(
+        (ex) => `
+        <tr>
+          <td data-label="Data">${escapeHtml(ex.date)}</td>
+          <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(ex.desc)}</strong></td>
+          <td data-label="Categoria"><span class="pill pill-owner">${escapeHtml(ex.cat)}</span></td>
+          <td data-label="Pago por">${escapeHtml(ex.who)}</td>
+          <td data-label="Fatura NIF">${ex.nif === "Sim" ? '<span class="pill pill-media">Com NIF ✓</span>' : '<span class="pill pill-baixa">Sem NIF</span>'}</td>
+          <td data-label="Valor"><strong style="color:var(--danger);">−${fmtEUR2(ex.amount)}</strong></td>
+          <td class="cell-del"><button class="btn-icon" data-del-expense="${ex.id}" title="Apagar despesa">✕</button></td>
+        </tr>`
+      )
+      .join("");
+  }
 }
 
+// 5B. BUSINESS (Calculator, Fixed Costs, Clients)
 function renderBusiness() {
-  renderSales();
   updateCalculator();
 
   const fixedList = document.getElementById("fixed-list");
@@ -788,6 +886,39 @@ function updateCalculator() {
 
 // Event Listeners
 function initEvents() {
+  // Finance subtabs (Sales vs Expenses)
+  document.querySelectorAll("[data-fin-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const view = btn.dataset.finView;
+      document.querySelectorAll("[data-fin-view]").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      document.getElementById("fin-panel-sales").classList.toggle("hidden", view !== "sales");
+      document.getElementById("fin-panel-expenses").classList.toggle("hidden", view !== "expenses");
+    });
+  });
+
+  document.getElementById("toggle-expense-form").addEventListener("click", () => {
+    document.getElementById("expense-form").classList.toggle("hidden");
+  });
+
+  document.getElementById("expense-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.expenses.unshift({
+      id: uid("exp"),
+      date: new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "short" }),
+      desc: document.getElementById("exp-desc").value.trim(),
+      cat: document.getElementById("exp-cat").value,
+      amount: Math.max(0, Number(document.getElementById("exp-amount").value) || 0),
+      who: document.getElementById("exp-who").value,
+      nif: document.getElementById("exp-nif").value
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState("Despesa registada!");
+    renderAll();
+  });
+
   // Phase switcher in Shopping
   document.querySelectorAll("[data-shop-phase]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1137,6 +1268,14 @@ function initEvents() {
       return;
     }
 
+    const delExp = e.target.closest("[data-del-expense]");
+    if (delExp) {
+      state.expenses = state.expenses.filter((x) => x.id !== delExp.dataset.delExpense);
+      saveState("Despesa removida");
+      renderAll();
+      return;
+    }
+
     const delNote = e.target.closest("[data-del-note]");
     if (delNote) {
       state.notes = state.notes.filter((n) => n.id !== delNote.dataset.delNote);
@@ -1228,7 +1367,17 @@ function initEvents() {
       if (s) {
         s.paid = e.target.value;
         saveState("Estado de pagamento atualizado");
-        renderSales();
+        renderFinance();
+        renderOverview();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-sale-invoiced]")) {
+      const s = state.sales.find((x) => x.id === e.target.dataset.saleInvoiced);
+      if (s) {
+        s.invoiced = e.target.value;
+        saveState("Estado da fatura AT atualizado");
       }
       return;
     }

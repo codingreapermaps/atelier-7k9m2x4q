@@ -92,8 +92,22 @@ h1, h2, h3 {
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
+  overflow-y: auto;
+}
+
+.nav-group-label {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #7d766b;
+  font-weight: 700;
+  padding: 12px 10px 4px;
+}
+
+.nav-group-label:first-child {
+  padding-top: 2px;
 }
 
 .nav-item {
@@ -1313,6 +1327,52 @@ select:focus {
   background: #fdf4e4;
   border-color: #dfb97a;
   color: #5c3c0e;
+}
+
+.vat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vat-header strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.more-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.more-btn span {
+  font-size: 1.2rem;
+  color: var(--accent-dark);
+}
+
+.more-btn strong {
+  font-size: 0.9rem;
+}
+
+.more-btn:active {
+  background: #efe9df;
 }
 
 /* Modal Sheet */
