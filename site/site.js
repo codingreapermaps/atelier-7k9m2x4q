@@ -8,15 +8,14 @@ const SEASON_CONFIGS = {
     lead: "Peças artesanais desenhadas e criadas à mão em Portugal, pensadas para oferecer com alma.",
     caption: "Feito à mão em Portugal • Edição de Natal",
     particleMode: "snow",
-    // Graceful golden pencil ribbon & star sparkles drawn live over the fine-art scene!
+    // Graceful golden pencil flourishes in the open sky (never clipped by navbar, never crossing the cottage!)
     strokes: [
-      { d: "M 190 610 C 390 540, 580 680, 820 595 C 1020 525, 1190 590, 1380 515", color: "#b58943", width: 2.2, duration: 1300 },
-      { d: "M 230 635 C 430 570, 610 705, 850 622 C 1050 555, 1210 612, 1390 542", color: "#8b2626", width: 1.3, dash: "6 6", duration: 1050 },
-      { d: "M 780 140 L 780 176 M 762 158 L 798 158 M 768 146 L 792 170 M 792 146 L 768 170", color: "#b58943", width: 1.7, duration: 550 },
-      { d: "M 920 265 L 920 291 M 907 278 L 933 278", color: "#b58943", width: 1.5, duration: 360 }
+      { d: "M 760 220 C 830 165, 920 265, 1020 195 C 1075 158, 1135 178, 1175 162", color: "#b58943", width: 2, duration: 1150 },
+      { d: "M 835 155 L 835 193 M 816 174 L 854 174 M 822 161 L 848 187 M 848 161 L 822 187", color: "#b58943", width: 1.7, duration: 540 },
+      { d: "M 975 268 L 975 294 M 962 281 L 988 281", color: "#b58943", width: 1.5, duration: 360 }
     ],
     bloomSvg: `
-      <circle cx="780" cy="158" r="44" fill="url(#watercolor-glow)" />
+      <circle cx="835" cy="174" r="42" fill="url(#watercolor-glow)" />
     `
   },
 
@@ -25,18 +24,18 @@ const SEASON_CONFIGS = {
     lead: "Corações em feltro com laços de cetim e iniciais personalizadas — criados à mão para celebrar quem mais gosta.",
     caption: "Feito à mão em Portugal • Edição Namorados",
     particleMode: "petals",
+    // Positioned safely BELOW the navbar (y: 165..360) in the clean open right sky!
     strokes: [
-      { d: "M 870 0 L 870 116", color: "#b58943", width: 1.8, duration: 380 },
-      { d: "M 870 296 C 870 296 768 230 768 164 C 768 124 798 102 830 102 C 850 102 862 112 870 126 C 878 112 890 102 910 102 C 942 102 972 124 972 164 C 972 230 870 296 870 296 Z", color: "#1d2c3a", width: 2.4, duration: 1350 },
-      { d: "M 870 278 C 870 278 784 220 784 166 C 784 134 808 116 832 116 C 848 116 862 126 870 138 C 878 126 892 116 908 116 C 932 116 956 134 956 166 C 956 220 870 278 870 278 Z", color: "#b58943", width: 1.4, dash: "6 5", duration: 900 },
-      { d: "M 870 126 C 842 104, 816 114, 828 134 C 838 148, 858 136, 870 128", color: "#9c2b3d", width: 2.3, duration: 480 },
-      { d: "M 870 126 C 898 104, 924 114, 912 134 C 902 148, 882 136, 870 128", color: "#9c2b3d", width: 2.3, duration: 480 },
-      { d: "M 180 560 C 340 500, 480 620, 660 540 C 820 470, 960 555, 1140 485", color: "#9c2b3d", width: 1.8, duration: 1000 }
+      { d: "M 1030 105 L 1030 185", color: "#b58943", width: 1.8, duration: 320 },
+      { d: "M 1030 348 C 1030 348 936 286 936 226 C 936 188 964 168 994 168 C 1012 168 1023 177 1030 190 C 1037 177 1048 168 1066 168 C 1096 168 1124 188 1124 226 C 1124 286 1030 348 1030 348 Z", color: "#1d2c3a", width: 2.3, duration: 1250 },
+      { d: "M 1030 330 C 1030 330 950 276 950 228 C 950 198 972 182 996 182 C 1011 182 1023 190 1030 202 C 1037 190 1049 182 1064 182 C 1088 182 1110 198 1110 228 C 1110 276 1030 330 1030 330 Z", color: "#b58943", width: 1.4, dash: "6 5", duration: 850 },
+      { d: "M 1030 190 C 1004 170, 980 180, 991 198 C 1000 210, 1019 199, 1030 192", color: "#9c2b3d", width: 2.2, duration: 420 },
+      { d: "M 1030 190 C 1056 170, 1080 180, 1069 198 C 1060 210, 1041 199, 1030 192", color: "#9c2b3d", width: 2.2, duration: 420 }
     ],
     bloomSvg: `
-      <circle cx="870" cy="198" r="115" fill="url(#watercolor-glow)" />
-      <path d="M 870 296 C 870 296 768 230 768 164 C 768 124 798 102 830 102 C 850 102 862 112 870 126 C 878 112 890 102 910 102 C 942 102 972 124 972 164 C 972 230 870 296 870 296 Z" fill="#9c2b3d" opacity="0.16" />
-      <circle cx="870" cy="128" r="6" fill="#fffaf2" />
+      <circle cx="1030" cy="255" r="105" fill="url(#watercolor-glow)" />
+      <path d="M 1030 348 C 1030 348 936 286 936 226 C 936 188 964 168 994 168 C 1012 168 1023 177 1030 190 C 1037 177 1048 168 1066 168 C 1096 168 1124 188 1124 226 C 1124 286 1030 348 1030 348 Z" fill="#9c2b3d" opacity="0.16" />
+      <circle cx="1030" cy="192" r="5.5" fill="#fffaf2" />
     `
   },
 
@@ -46,15 +45,14 @@ const SEASON_CONFIGS = {
     caption: "Feito à mão em Portugal • Eventos & Primavera",
     particleMode: "petals",
     strokes: [
-      { d: "M 870 96 A 104 104 0 1 0 870.1 96 Z", color: "#2c4f3e", width: 2.2, duration: 1050 },
-      { d: "M 870 108 A 92 92 0 1 1 869.9 108 Z", color: "#b58943", width: 1.3, dash: "5 5", duration: 850 },
-      { d: "M 870 304 C 844 286, 824 298, 836 314 C 846 324, 862 312, 870 306", color: "#b58943", width: 2.1, duration: 420 },
-      { d: "M 870 304 C 896 286, 916 298, 904 314 C 894 324, 878 312, 870 306", color: "#b58943", width: 2.1, duration: 420 },
-      { d: "M 180 560 C 340 500, 480 620, 660 540 C 820 470, 960 555, 1140 485", color: "#2c4f3e", width: 1.8, duration: 1000 }
+      { d: "M 1030 155 A 95 95 0 1 0 1030.1 155 Z", color: "#2c4f3e", width: 2.2, duration: 1000 },
+      { d: "M 1030 167 A 83 83 0 1 1 1029.9 167 Z", color: "#b58943", width: 1.3, dash: "5 5", duration: 800 },
+      { d: "M 1030 346 C 1004 328, 984 340, 996 356 C 1006 366, 1022 354, 1030 348", color: "#b58943", width: 2.1, duration: 400 },
+      { d: "M 1030 346 C 1056 328, 1076 340, 1064 356 C 1054 366, 1038 354, 1030 348", color: "#b58943", width: 2.1, duration: 400 }
     ],
     bloomSvg: `
-      <circle cx="870" cy="200" r="115" fill="url(#watercolor-glow)" />
-      <text x="870" y="212" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="42" fill="#183127">B&amp;D</text>
+      <circle cx="1030" cy="250" r="105" fill="url(#watercolor-glow)" />
+      <text x="1030" y="262" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="40" fill="#183127">B&amp;D</text>
     `
   },
 
@@ -64,12 +62,11 @@ const SEASON_CONFIGS = {
     caption: "Feito à mão em Portugal • Atelier Clássico",
     particleMode: "gold",
     strokes: [
-      { d: "M 740 260 C 785 170, 855 290, 895 190 C 930 100, 1005 170, 970 230 C 945 270, 900 240, 922 208", color: "#b58943", width: 2.4, duration: 1250 },
-      { d: "M 795 112 L 948 265", color: "#1d2c3a", width: 2.4, duration: 600 },
-      { d: "M 180 560 C 340 500, 480 620, 660 540 C 820 470, 960 555, 1140 485", color: "#b58943", width: 1.8, duration: 1000 }
+      { d: "M 890 295 C 940 200, 1015 320, 1055 225 C 1090 140, 1165 205, 1130 265 C 1105 305, 1060 275, 1082 242", color: "#b58943", width: 2.4, duration: 1200 },
+      { d: "M 950 158 L 1105 312", color: "#1d2c3a", width: 2.4, duration: 580 }
     ],
     bloomSvg: `
-      <circle cx="870" cy="195" r="115" fill="url(#watercolor-glow)" />
+      <circle cx="1030" cy="240" r="105" fill="url(#watercolor-glow)" />
     `
   }
 };

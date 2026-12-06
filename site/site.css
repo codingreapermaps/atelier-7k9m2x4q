@@ -559,6 +559,13 @@ em {
   opacity: 1;
 }
 
+/* Hide Christmas-only PNG overlays when viewing other seasons */
+html:not([data-season="natal"]) .layer-holly,
+html:not([data-season="natal"]) .layer-ornament {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
 /* Seasonal mood adaptations */
 html[data-season="namorados"] .layer-bg {
   filter: hue-rotate(-14deg) saturate(1.1);
