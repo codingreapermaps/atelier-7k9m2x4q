@@ -2650,3 +2650,10 @@ html[data-season="atelier"] .layer-bg {
   background: var(--accent);
   transform: translateY(-1px);
 }
+
+
+/* Ensure custom Backoffice Hero image is always visible across any seasonal theme */
+.layer-bg.custom-hero-bg {
+  display: block !important;
+  opacity: 1 !important;
+}

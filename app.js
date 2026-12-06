@@ -2029,6 +2029,7 @@ function populateStoreSettingsForm() {
   const hTitle = document.getElementById("cfg-hero-title");
   const hSub = document.getElementById("cfg-hero-subtitle");
   const hCta = document.getElementById("cfg-hero-cta");
+  const hImg = document.getElementById("cfg-hero-image");
   if (wa) wa.value = storeSettings.whatsapp_phone || "";
   if (mb) mb.value = storeSettings.mbway_phone || "";
   if (sh) sh.value = storeSettings.shipping_note || "";
@@ -2038,6 +2039,21 @@ function populateStoreSettingsForm() {
   if (hTitle) hTitle.value = storeSettings.hero_title || "";
   if (hSub) hSub.value = storeSettings.hero_subtitle || "";
   if (hCta) hCta.value = storeSettings.hero_cta_text || "";
+  if (hImg) hImg.value = storeSettings.hero_image_url || "";
+  updateHeroPreview(storeSettings.hero_image_url || "");
+}
+
+function updateHeroPreview(url) {
+  const wrap = document.getElementById("cfg-hero-preview-wrap");
+  const img = document.getElementById("cfg-hero-preview");
+  if (!wrap || !img) return;
+  if (url && url.trim()) {
+    img.src = url.trim();
+    wrap.classList.remove("hidden");
+  } else {
+    img.src = "";
+    wrap.classList.add("hidden");
+  }
 }
 
 function renderWebOrders() {
@@ -2138,6 +2154,7 @@ function initWebOrdersEvents() {
         hero_title: document.getElementById("cfg-hero-title").value.trim(),
         hero_subtitle: document.getElementById("cfg-hero-subtitle").value.trim(),
         hero_cta_text: document.getElementById("cfg-hero-cta").value.trim(),
+        hero_image_url: document.getElementById("cfg-hero-image").value.trim(),
         updated_at: new Date().toISOString()
       };
       const { error } = await supabaseClient.from("store_settings").update(payload).eq("id", 1);
@@ -2147,6 +2164,57 @@ function initWebOrdersEvents() {
       }
       storeSettings = { ...storeSettings, ...payload };
       showToast("Configurações da loja guardadas e publicadas!");
+    });
+  }
+
+  // Upload custom Hero background image to Supabase Storage (site-assets)
+  const heroFileInp = document.getElementById("cfg-hero-file");
+  if (heroFileInp) {
+    heroFileInp.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!supabaseClient || !currentUser) {
+        showToast("Faça login para carregar imagens.");
+        return;
+      }
+      const statusEl = document.getElementById("cfg-hero-upload-status");
+      if (statusEl) statusEl.textContent = "A carregar imagem...";
+      try {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const filePath = `hero-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabaseClient.storage
+          .from("site-assets")
+          .upload(filePath, file, { upsert: true, contentType: file.type || "image/jpeg" });
+        if (upErr) throw upErr;
+
+        const { data: pubData } = supabaseClient.storage.from("site-assets").getPublicUrl(filePath);
+        const publicUrl = pubData.publicUrl;
+        const urlInp = document.getElementById("cfg-hero-image");
+        if (urlInp) urlInp.value = publicUrl;
+        updateHeroPreview(publicUrl);
+        if (statusEl) statusEl.textContent = "✓ Imagem carregada! Clique em Guardar.";
+        showToast("Imagem carregada! Clique em Guardar para publicar.");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Erro ao carregar.";
+        showToast("Erro ao carregar imagem: " + (err.message || err));
+      } finally {
+        e.target.value = "";
+      }
+    });
+  }
+
+  const heroUrlInp = document.getElementById("cfg-hero-image");
+  if (heroUrlInp) {
+    heroUrlInp.addEventListener("input", () => updateHeroPreview(heroUrlInp.value));
+  }
+
+  const clearHeroBtn = document.getElementById("btn-clear-hero-img");
+  if (clearHeroBtn) {
+    clearHeroBtn.addEventListener("click", () => {
+      if (heroUrlInp) heroUrlInp.value = "";
+      updateHeroPreview("");
+      const statusEl = document.getElementById("cfg-hero-upload-status");
+      if (statusEl) statusEl.textContent = "Padrão da temática selecionado (clique em Guardar).";
     });
   }
 

@@ -636,6 +636,14 @@ async function loadPublicStoreSettings() {
       if (ctaEl && publicStoreSettings.hero_cta_text) {
         ctaEl.textContent = publicStoreSettings.hero_cta_text;
       }
+
+      // Apply custom Hero background image from Backoffice (overrides seasonal backdrop)
+      const heroBgImg = document.querySelector(".hero-bg-img");
+      const layerBg = document.getElementById("layer-bg");
+      if (heroBgImg && publicStoreSettings.hero_image_url) {
+        heroBgImg.src = publicStoreSettings.hero_image_url;
+        if (layerBg) layerBg.classList.add("custom-hero-bg");
+      }
     }
   } catch {
     // Keep default fallback settings silently
