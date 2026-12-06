@@ -454,6 +454,19 @@ function initScrollEffects() {
     path.style.strokeDashoffset = pathLen;
   }
 
+  const bttBtn = document.getElementById("btn-back-top");
+  const bttRing = document.getElementById("btt-ring");
+  const bttCircumference = 2 * Math.PI * 24;
+  if (bttRing) {
+    bttRing.style.strokeDasharray = `${bttCircumference}`;
+    bttRing.style.strokeDashoffset = `${bttCircumference}`;
+  }
+  if (bttBtn) {
+    bttBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   function onScroll() {
     const scrollY = window.scrollY;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -461,6 +474,8 @@ function initScrollEffects() {
 
     if (path) path.style.strokeDashoffset = pathLen * (1 - progress);
     if (header) header.classList.toggle("scrolled", scrollY > 30);
+    if (bttBtn) bttBtn.classList.toggle("visible", scrollY > 320);
+    if (bttRing) bttRing.style.strokeDashoffset = `${bttCircumference * (1 - progress)}`;
     parallaxEls.forEach((el) => {
       const speed = Number(el.dataset.parallax) || 0;
       el.style.transform = `translateY(${scrollY * speed}px)`;
@@ -511,29 +526,198 @@ function renderCollection(filter = "all") {
     .join("");
 }
 
+// ============================================================
+// ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO
+// ============================================================
+const customState = {
+  shape: "heart",
+  shapeLabel: "Coração c/ Laço",
+  baseHex: "#8b2626",
+  baseName: "Vermelho Natal",
+  ribbonHex: "#e8dcc9",
+  ribbonName: "Creme",
+  finish: "pearl",
+  finishLabel: "Pérola Central",
+  text: "",
+  qty: 4,
+  giftbox: true
+};
+
+const SHAPE_BASE_PRICES = {
+  heart: 3.5,
+  star: 3.75,
+  keychain: 5.5,
+  wreath: 22
+};
+
+function renderCustomizer() {
+  const svg = document.getElementById("customizer-svg");
+  if (!svg) return;
+
+  const { shape, baseHex, ribbonHex, finish, text, qty, giftbox } = customState;
+  const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5";
+  const stitchStroke = finish === "goldstitch" ? "#c99b49" : isLightBase ? "#8f7d69" : "#fffaf2";
+  const textFill = isLightBase ? "#1d2c3a" : "#fffaf2";
+  const safeText = (text || "").replace(/[<>&"]/g, "").slice(0, 14);
+
+  let shapeSvg = "";
+  if (shape === "heart") {
+    shapeSvg = `
+      <line x1="130" y1="6" x2="130" y2="66" stroke="#b58943" stroke-width="2" />
+      <path d="M130 225 C130 225 42 168 42 108 C42 74 68 50 98 50 C115 50 125 59 130 70 C135 59 145 50 162 50 C192 50 218 74 218 108 C218 168 130 225 130 225 Z" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="7 5"'} />
+      <path d="M130 72 C106 54, 82 62, 92 79 C100 92, 120 82, 130 75 Z" fill="${ribbonHex}" />
+      <path d="M130 72 C154 54, 178 62, 168 79 C160 92, 140 82, 130 75 Z" fill="${ribbonHex}" />
+    `;
+  } else if (shape === "star") {
+    shapeSvg = `
+      <line x1="130" y1="4" x2="130" y2="48" stroke="#b58943" stroke-width="2" />
+      <polygon points="130,42 156,108 228,112 172,156 192,226 130,185 68,226 88,156 32,112 104,108" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="7 5"'} />
+      <path d="M130 48 C108 32, 86 40, 96 55 C103 66, 120 57, 130 51 Z" fill="${ribbonHex}" />
+      <path d="M130 48 C152 32, 174 40, 164 55 C157 66, 140 57, 130 51 Z" fill="${ribbonHex}" />
+    `;
+  } else if (shape === "keychain") {
+    shapeSvg = `
+      <circle cx="130" cy="36" r="20" fill="none" stroke="#b58943" stroke-width="5" />
+      <line x1="130" y1="56" x2="130" y2="82" stroke="#b58943" stroke-width="4" />
+      <path d="M130 226 C130 226 62 182 62 136 C62 108 82 90 104 90 C118 90 126 98 130 107 C134 98 142 90 156 90 C178 90 198 108 198 136 C198 182 130 226 130 226 Z" fill="${baseHex}" stroke="${stitchStroke}" stroke-width="${finish === "goldstitch" ? 3.5 : 2.2}" ${finish === "minimal" ? "" : 'stroke-dasharray="6 4"'} />
+      <path d="M130 98 C112 85, 96 92, 103 105 C109 114, 122 106, 130 101 Z" fill="${ribbonHex}" />
+      <path d="M130 98 C148 85, 164 92, 157 105 C151 114, 138 106, 130 101 Z" fill="${ribbonHex}" />
+    `;
+  } else {
+    shapeSvg = `
+      <circle cx="130" cy="130" r="82" fill="none" stroke="${baseHex}" stroke-width="26" stroke-dasharray="18 6" />
+      <circle cx="130" cy="130" r="82" fill="none" stroke="${stitchStroke}" stroke-width="3" opacity="0.5" stroke-dasharray="6 8" />
+      <path d="M130 206 C100 186, 76 198, 88 216 C98 228, 120 216, 130 209 Z" fill="${ribbonHex}" />
+      <path d="M130 206 C160 186, 184 198, 172 216 C162 228, 140 216, 130 209 Z" fill="${ribbonHex}" />
+    `;
+  }
+
+  let finishSvg = "";
+  if (finish === "pearl") {
+    const py = shape === "wreath" ? 208 : shape === "star" ? 50 : shape === "keychain" ? 100 : 74;
+    finishSvg = `<circle cx="130" cy="${py}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
+  } else if (finish === "wood") {
+    const wy = shape === "wreath" ? 50 : 128;
+    finishSvg = `<polygon points="130,${wy - 14} 134,${wy - 4} 145,${wy - 4} 136,${wy + 3} 139,${wy + 13} 130,${wy + 7} 121,${wy + 13} 124,${wy + 3} 115,${wy - 4} 126,${wy - 4}" fill="#d8b589" stroke="#8a673e" stroke-width="1.2" />`;
+  }
+
+  const textY = shape === "wreath" ? 138 : shape === "keychain" ? 162 : 148;
+  const textSvg = safeText
+    ? `<text x="130" y="${textY}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22" font-weight="600" fill="${shape === "wreath" ? "#1d2c3a" : textFill}">${safeText}</text>`
+    : "";
+
+  svg.innerHTML = shapeSvg + finishSvg + textSvg;
+
+  // Calculate live price
+  const baseUnit = SHAPE_BASE_PRICES[shape] || 4;
+  const extraPers = safeText ? 1.5 : 0;
+  let subtotal = (baseUnit + extraPers) * qty;
+  let discountNote = "";
+  if (qty >= 40) {
+    subtotal *= 0.8;
+    discountNote = "Desconto evento −20% aplicado";
+  } else if (qty >= 20) {
+    subtotal *= 0.85;
+    discountNote = "Desconto evento −15% aplicado";
+  }
+  const boxExtra = giftbox ? 2.5 : 0;
+  const total = subtotal + boxExtra;
+
+  document.getElementById("stage-title").textContent = `${customState.shapeLabel} • ${qty === 1 ? "1 un" : `${qty} un`}`;
+  document.getElementById("stage-summary-line").textContent = `${customState.baseName} • Laço ${customState.ribbonName} • ${customState.finishLabel}${safeText ? ` • "${safeText}"` : ""}`;
+  document.getElementById("cust-total-price").textContent = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(total);
+  document.getElementById("cust-unit-note").textContent = [
+    discountNote,
+    giftbox ? "Inclui Caixa de Presente B&D" : "Inclui Saco de Atelier"
+  ]
+    .filter(Boolean)
+    .join(" • ");
+}
+
 function initSwatches() {
-  const stageCard = document.getElementById("stage-card");
-  const heart = document.getElementById("stage-heart");
-  const bowL = document.getElementById("stage-bow-l");
-  const bowR = document.getElementById("stage-bow-r");
-  const title = document.getElementById("stage-title");
-  const desc = document.getElementById("stage-desc");
-
-  document.querySelectorAll("[data-swatch]").forEach((btn) => {
+  document.querySelectorAll("[data-cust-shape]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const sw = SWATCHES[btn.dataset.swatch];
-      if (!sw) return;
-
-      activePaletteName = sw.name;
-      document.querySelectorAll("[data-swatch]").forEach((b) => b.classList.toggle("active", b === btn));
-      heart.setAttribute("fill", sw.heart);
-      bowL.setAttribute("fill", sw.bow);
-      bowR.setAttribute("fill", sw.bow);
-      title.textContent = sw.name;
-      desc.textContent = sw.desc;
-      stageCard.classList.toggle("dark-theme", sw.dark);
+      customState.shape = btn.dataset.custShape;
+      customState.shapeLabel = btn.textContent.trim();
+      document.querySelectorAll("[data-cust-shape]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
     });
   });
+
+  document.querySelectorAll("[data-base-hex]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      customState.baseHex = btn.dataset.baseHex;
+      customState.baseName = btn.dataset.baseName;
+      document.getElementById("lbl-base-color").textContent = customState.baseName;
+      document.querySelectorAll("[data-base-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
+    });
+  });
+
+  document.querySelectorAll("[data-ribbon-hex]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      customState.ribbonHex = btn.dataset.ribbonHex;
+      customState.ribbonName = btn.dataset.ribbonName;
+      document.getElementById("lbl-ribbon-color").textContent = customState.ribbonName;
+      document.querySelectorAll("[data-ribbon-hex]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
+    });
+  });
+
+  document.querySelectorAll("[data-cust-finish]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      customState.finish = btn.dataset.custFinish;
+      customState.finishLabel = btn.textContent.trim();
+      document.querySelectorAll("[data-cust-finish]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomizer();
+    });
+  });
+
+  const textInp = document.getElementById("cust-text");
+  if (textInp) {
+    textInp.addEventListener("input", () => {
+      customState.text = textInp.value.trim();
+      renderCustomizer();
+    });
+  }
+
+  const packSel = document.getElementById("cust-pack");
+  if (packSel) {
+    packSel.addEventListener("change", () => {
+      customState.qty = Number(packSel.value) || 1;
+      renderCustomizer();
+    });
+  }
+
+  const boxChk = document.getElementById("cust-giftbox");
+  if (boxChk) {
+    boxChk.addEventListener("change", () => {
+      customState.giftbox = boxChk.checked;
+      renderCustomizer();
+    });
+  }
+
+  const orderCustomBtn = document.getElementById("btn-order-custom-studio");
+  if (orderCustomBtn) {
+    orderCustomBtn.addEventListener("click", () => {
+      const totalStr = document.getElementById("cust-total-price").textContent;
+      const msg = [
+        "Olá Bella & Daniel! Criei esta peça no vosso Estúdio de Personalização:",
+        `• Peça: ${customState.shapeLabel} (${customState.qty} un)`,
+        `• Cor Base: ${customState.baseName}`,
+        `• Laço de Cetim: ${customState.ribbonName}`,
+        `• Acabamento: ${customState.finishLabel}`,
+        customState.text ? `• Personalização: "${customState.text}"` : null,
+        `• Embalagem: ${customState.giftbox ? "Caixa de Presente B&D" : "Saco de Atelier"}`,
+        `• Estimativa: ${totalStr}`
+      ]
+        .filter(Boolean)
+        .join("\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  renderCustomizer();
 }
 
 function initOrderDrawer() {
@@ -548,7 +732,6 @@ function initOrderDrawer() {
   }
 
   document.getElementById("btn-header-order").addEventListener("click", () => openDrawer());
-  document.getElementById("btn-order-swatch").addEventListener("click", () => openDrawer("Pack 4 Corações com Laço (14 €)"));
   document.getElementById("btn-events-order").addEventListener("click", () => openDrawer("Encomenda para Evento (20+ unidades)"));
 
   document.addEventListener("click", (e) => {

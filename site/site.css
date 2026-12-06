@@ -459,11 +459,14 @@ em {
   will-change: transform, opacity;
 }
 
-/* Layer 1: Full-bleed painted Christmas landscape */
+/* Layer 1: Crisp 2.7K painted Christmas landscape (capped cleanly on ultrawide screens!) */
 .layer-bg {
   inset: 0;
   z-index: 0;
-  transform: scale(1.045) translateY(18px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform: scale(1.03) translateY(14px);
 }
 
 .layer-bg.in {
@@ -473,10 +476,13 @@ em {
 
 .hero-bg-img {
   width: 100%;
+  max-width: 1920px;
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
   display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
 }
 
 .hero-bg-sky-blend {
@@ -851,6 +857,204 @@ html[data-season="atelier"] .layer-bg {
   font-weight: 600;
 }
 
+/* ADVANCED CUSTOMIZER STUDIO */
+.customizer-shell {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 44px;
+  align-items: start;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 44px;
+}
+
+.cust-group {
+  margin-bottom: 18px;
+}
+
+.cust-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.cust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cpill {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cpill.active,
+.cpill:hover {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+}
+
+.color-dots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cdot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(24, 22, 20, 0.16);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cdot.active {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--gold);
+}
+
+.cust-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cust-field input,
+.cust-field select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.cust-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--cream);
+  border-radius: 12px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.cust-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.stage-summary-line {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+}
+
+.stage-price-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.stage-price-box > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.stage-price-box span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.stage-price-box strong {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.9rem;
+  color: var(--ink);
+}
+
+.stage-price-box small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--forest);
+  margin-top: 2px;
+}
+
+/* Creative Circular Progress Back-to-Top Button */
+.back-to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(252, 249, 244, 0.92);
+  backdrop-filter: blur(10px);
+  border: none;
+  box-shadow: 0 12px 30px rgba(24, 22, 20, 0.16);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 120;
+  opacity: 0;
+  transform: translateY(18px) scale(0.88);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  transform: translateY(-4px) scale(1.04);
+  background: #1d2c3a;
+}
+
+.back-to-top svg {
+  position: absolute;
+  inset: 0;
+}
+
+.btt-arrow {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: color 0.2s;
+}
+
+.back-to-top:hover .btt-arrow {
+  color: #f4d9a6;
+}
+
 /* SWATCH STUDIO */
 .swatch-shell {
   display: grid;
@@ -1205,9 +1409,13 @@ html[data-season="atelier"] .layer-bg {
     display: flex;
     flex-direction: column;
   }
-  .swatch-shell {
+  .swatch-shell,
+  .customizer-shell {
     grid-template-columns: 1fr;
-    padding: 28px 20px;
+    padding: 24px 18px;
+  }
+  .cust-row-2 {
+    grid-template-columns: 1fr;
   }
   .process-grid { grid-template-columns: 1fr; }
   .events-banner {

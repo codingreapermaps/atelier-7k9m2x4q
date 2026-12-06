@@ -192,70 +192,106 @@
     <div class="editorial-grid" id="editorial-grid"></div>
   </section>
 
-  <!-- INTERACTIVE TACTILE MATERIAL SWATCH STUDIO -->
+  <!-- ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO -->
   <section class="section swatch-section" id="materiais">
-    <div class="swatch-shell reveal">
-      <div class="swatch-info">
-        <span class="eyebrow">02 / ESTÚDIO DE MATERIAIS</span>
-        <h2>Toque a <em>paleta</em> do seu pedido</h2>
-        <p class="muted">
-          As nossas peças nascem de combinações cuidadas de feltro, fitas de cetim, madeira natural e pérolas. Escolha uma paleta abaixo para pré-visualizar o ambiente da sua encomenda:
+    <div class="customizer-shell reveal">
+      <!-- Left: Detailed Interactive Controls -->
+      <div class="customizer-controls">
+        <span class="eyebrow">02 / ESTÚDIO DE PERSONALIZAÇÃO</span>
+        <h2>Desenhe a sua <em>peça</em> ao detalhe</h2>
+        <p class="muted" style="margin-bottom:22px;">
+          Escolha o formato, as cores do feltro e do laço, o acabamento, adicione iniciais ou nome e veja o preço atualizado em tempo real.
         </p>
 
-        <div class="swatch-list" id="swatch-list">
-          <button class="swatch-btn active" data-swatch="crimson" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#8b2626;"></span>
-            <div>
-              <strong>Vermelho Natal &amp; Pérola</strong>
-              <span>Acolhedor • Natal &amp; Dia dos Namorados</span>
-            </div>
-          </button>
-          <button class="swatch-btn" data-swatch="forest" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#183127;"></span>
-            <div>
-              <strong>Verde Pinheiro &amp; Ouro</strong>
-              <span>Botânico • Natal &amp; Decoração de Porta</span>
-            </div>
-          </button>
-          <button class="swatch-btn" data-swatch="linen" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#e8dcc9;"></span>
-            <div>
-              <strong>Linho Cru &amp; Dourado</strong>
-              <span>Minimalista • Batizados &amp; Todo o Ano</span>
-            </div>
-          </button>
-          <button class="swatch-btn" data-swatch="noir" data-cursor="TOCAR">
-            <span class="swatch-circle" style="background:#1c1b19;"></span>
-            <div>
-              <strong>Preto Atelier &amp; Ouro</strong>
-              <span>Sofisticado • Presentes &amp; Alfaiataria</span>
-            </div>
-          </button>
+        <!-- 1. Tipo de Peça -->
+        <div class="cust-group">
+          <span class="cust-label">1. Tipo de Peça</span>
+          <div class="cust-pills" id="cust-shape-group">
+            <button type="button" class="cpill active" data-cust-shape="heart">Coração c/ Laço</button>
+            <button type="button" class="cpill" data-cust-shape="star">Estrela de Natal</button>
+            <button type="button" class="cpill" data-cust-shape="keychain">Porta-Chaves</button>
+            <button type="button" class="cpill" data-cust-shape="wreath">Coroa de Porta</button>
+          </div>
         </div>
+
+        <!-- 2. Cor da Base / Feltro -->
+        <div class="cust-group">
+          <span class="cust-label">2. Cor do Feltro / Base — <strong id="lbl-base-color">Vermelho Natal</strong></span>
+          <div class="color-dots" id="cust-base-group">
+            <button type="button" class="cdot active" data-base-hex="#8b2626" data-base-name="Vermelho Natal" style="background:#8b2626;" title="Vermelho Natal"></button>
+            <button type="button" class="cdot" data-base-hex="#d8c3a5" data-base-name="Linho Cru" style="background:#d8c3a5;" title="Linho Cru"></button>
+            <button type="button" class="cdot" data-base-hex="#183127" data-base-name="Verde Pinheiro" style="background:#183127;" title="Verde Pinheiro"></button>
+            <button type="button" class="cdot" data-base-hex="#c98986" data-base-name="Rosa Velho" style="background:#c98986;" title="Rosa Velho"></button>
+            <button type="button" class="cdot" data-base-hex="#f3eee6" data-base-name="Branco Neve" style="background:#f3eee6;" title="Branco Neve"></button>
+            <button type="button" class="cdot" data-base-hex="#23211e" data-base-name="Preto Atelier" style="background:#23211e;" title="Preto Atelier"></button>
+          </div>
+        </div>
+
+        <!-- 3. Cor do Laço de Cetim -->
+        <div class="cust-group">
+          <span class="cust-label">3. Cor do Laço de Cetim — <strong id="lbl-ribbon-color">Creme</strong></span>
+          <div class="color-dots" id="cust-ribbon-group">
+            <button type="button" class="cdot active" data-ribbon-hex="#e8dcc9" data-ribbon-name="Creme" style="background:#e8dcc9;" title="Creme"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#b58943" data-ribbon-name="Dourado" style="background:#b58943;" title="Dourado"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#8b2626" data-ribbon-name="Vermelho" style="background:#8b2626;" title="Vermelho"></button>
+            <button type="button" class="cdot" data-ribbon-hex="#1f382e" data-ribbon-name="Verde Floresta" style="background:#1f382e;" title="Verde Floresta"></button>
+          </div>
+        </div>
+
+        <!-- 4. Acabamento / Detalhe -->
+        <div class="cust-group">
+          <span class="cust-label">4. Acabamento &amp; Detalhe</span>
+          <div class="cust-pills" id="cust-finish-group">
+            <button type="button" class="cpill active" data-cust-finish="pearl">Pérola Central</button>
+            <button type="button" class="cpill" data-cust-finish="goldstitch">Pesponto Dourado</button>
+            <button type="button" class="cpill" data-cust-finish="wood">Aplique Madeira</button>
+            <button type="button" class="cpill" data-cust-finish="minimal">Minimalista</button>
+          </div>
+        </div>
+
+        <!-- 5. Personalização com Iniciais / Nome + Pack & Embalagem -->
+        <div class="cust-row-2">
+          <label class="cust-field">
+            <span class="cust-label">5. Iniciais ou Nome (+1,50 €/un)</span>
+            <input type="text" id="cust-text" maxlength="14" placeholder="Ex: B & D, Maria..." />
+          </label>
+          <label class="cust-field">
+            <span class="cust-label">6. Quantidade / Pack</span>
+            <select id="cust-pack">
+              <option value="1">1 unidade</option>
+              <option value="4" selected>Pack 4 unidades (Popular)</option>
+              <option value="20">Evento — 20 unidades (−15%)</option>
+              <option value="40">Evento — 40 unidades (−20%)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="cust-checkbox">
+          <input type="checkbox" id="cust-giftbox" checked />
+          <span><strong>Caixa de Presente B&amp;D</strong> (papel de seda + selo dourado + cartão) <em>+2,50 €</em></span>
+        </label>
       </div>
 
-      <div class="swatch-stage" id="swatch-stage">
+      <!-- Right: Live Interactive Visual Stage + Price Summary -->
+      <div class="customizer-stage">
         <div class="stage-card" id="stage-card">
-          <span class="stage-badge" id="stage-badge">PALETA SELECIONADA</span>
+          <span class="stage-badge" id="stage-badge">PRÉ-VISUALIZAÇÃO AO VIVO</span>
           <div class="stage-emblem" id="stage-emblem">
-            <svg viewBox="0 0 220 220" width="190" height="190">
-              <path
-                id="stage-heart"
-                d="M110 185 C110 185 32 135 32 82 C32 54 54 34 80 34 C95 34 105 42 110 52 C115 42 125 34 140 34 C166 34 188 54 188 82 C188 135 110 185 110 185 Z"
-                fill="#8b2626"
-                stroke="#ffffff"
-                stroke-width="3"
-                stroke-dasharray="7 5"
-              />
-              <path id="stage-bow-l" d="M110 62 C92 48, 72 52, 76 68 C80 82, 102 74, 110 66 Z" fill="#e8dcc9" />
-              <path id="stage-bow-r" d="M110 62 C128 48, 148 52, 144 68 C140 82, 118 74, 110 66 Z" fill="#e8dcc9" />
-              <circle cx="110" cy="64" r="6" fill="#fffaf2" stroke="#b58943" stroke-width="2" />
-            </svg>
+            <svg id="customizer-svg" viewBox="0 0 260 260" width="230" height="230" role="img" aria-label="Pré-visualização da peça personalizada"></svg>
           </div>
-          <h3 id="stage-title">Vermelho Natal &amp; Pérola</h3>
-          <p id="stage-desc">Feltro vermelho profundo, laço creme em cetim e pérola central — pensado para Natal, Dia dos Namorados e presentes com emoção.</p>
-          <button class="btn-editorial small" id="btn-order-swatch" data-cursor="CRIAR">
-            <span>Pedir nesta paleta</span>
+          <h3 id="stage-title">Coração c/ Laço • Pack 4</h3>
+          <p id="stage-summary-line" class="stage-summary-line">Vermelho Natal • Laço Creme • Pérola Central</p>
+
+          <div class="stage-price-box">
+            <div>
+              <span>Total Estimado</span>
+              <strong id="cust-total-price">16,50 €</strong>
+            </div>
+            <small id="cust-unit-note">Inclui Caixa de Presente B&amp;D</small>
+          </div>
+
+          <button class="btn-editorial full" id="btn-order-custom-studio" type="button" data-cursor="PEDIR">
+            <span>Pedir esta Criação via WhatsApp</span>
             <span>→</span>
           </button>
         </div>
@@ -390,6 +426,15 @@
       </form>
     </aside>
   </div>
+
+  <!-- Creative Circular Scroll-Progress Back-to-Top Button -->
+  <button class="back-to-top" id="btn-back-top" type="button" aria-label="Voltar ao topo" data-cursor="TOPO">
+    <svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true">
+      <circle cx="27" cy="27" r="24" fill="none" stroke="rgba(181,137,67,0.22)" stroke-width="2" />
+      <circle id="btt-ring" cx="27" cy="27" r="24" fill="none" stroke="#b58943" stroke-width="2.4" stroke-linecap="round" transform="rotate(-90 27 27)" />
+    </svg>
+    <span class="btt-arrow">↑</span>
+  </button>
 
   <script src="site.js"></script>
 </body>
