@@ -2657,3 +2657,32 @@ html[data-season="atelier"] .layer-bg {
   display: block !important;
   opacity: 1 !important;
 }
+
+
+/* Dynamic Catalog Card Direct Add Button */
+.feat-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.feat-add-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 22, 20, 0.2);
+  background: transparent;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.feat-add-btn:hover {
+  background: var(--accent);
+  color: #fffaf2;
+  border-color: var(--accent);
+}

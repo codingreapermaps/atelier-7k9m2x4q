@@ -548,11 +548,35 @@ function initScrollEffects() {
 }
 
 const savedFavs = new Set();
+let activePieces = [...PIECES];
+let showAllPieces = false;
+let currentCatFilter = "all";
 
-function renderCollection(filter = "all") {
+function fallbackImageForCat(cat, idx) {
+  const c = String(cat || "").toLowerCase();
+  if (c.includes("sazonal") || c.includes("festiv")) return "assets/layer-holly.png";
+  if (c.includes("decor")) return idx % 2 === 0 ? "assets/estrela.jpg" : "assets/layer-ornament.png";
+  return "assets/logo.jpg";
+}
+
+function renderCollection(filter = "all", expandAll = showAllPieces) {
   const grid = document.getElementById("editorial-grid");
   if (!grid) return;
-  const items = PIECES.filter((p) => filter === "all" || p.cat === filter).slice(0, 4);
+  currentCatFilter = filter;
+
+  const filtered = activePieces.filter((p) => {
+    if (filter === "all") return true;
+    if (filter === "Casa & Acessórios") {
+      return p.cat === "Acessórios" || p.cat === "Casa & Têxtil" || p.cat === "Casa & Acessórios";
+    }
+    return p.cat === filter;
+  });
+
+  const items = expandAll ? filtered : filtered.slice(0, 4);
+  if (!items.length) {
+    grid.innerHTML = `<p class="muted" style="grid-column:1/-1;padding:20px 0;">Ainda não existem peças nesta categoria.</p>`;
+    return;
+  }
 
   grid.innerHTML = items
     .map((p) => {
@@ -567,11 +591,81 @@ function renderCollection(filter = "all") {
             </button>
           </div>
           <div class="feat-title">${p.title}</div>
-          <div class="feat-price">${p.price}</div>
+          <div class="feat-bottom-row">
+            <div class="feat-price">${p.price}</div>
+            <button type="button" class="feat-add-btn" data-quick-add-id="${p.id}">+ Adicionar</button>
+          </div>
         </article>`;
     })
     .join("");
   if (window.observeScrollReveals) window.observeScrollReveals();
+}
+
+async function loadPublicCatalog() {
+  try {
+    const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: PUBLIC_SUPABASE_KEY,
+        Authorization: `Bearer ${PUBLIC_SUPABASE_KEY}`
+      },
+      body: "{}"
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) return;
+
+    activePieces = rows.map((r, idx) => {
+      const numPrice = Number(r.price) || 0;
+      const priceLabel = formatEur(numPrice);
+      const orderOpt = `${r.name} (${priceLabel})`;
+      QUICK_PRICES[orderOpt] = numPrice;
+      return {
+        id: r.id,
+        title: r.name,
+        cat: r.cat || "Decoração",
+        priceNum: numPrice,
+        price: priceLabel,
+        image: r.image && r.image.trim() ? r.image.trim() : fallbackImageForCat(r.cat, idx),
+        hasRealPhoto: Boolean(r.image && r.image.trim()),
+        materials: r.materials || "",
+        orderOption: orderOpt
+      };
+    });
+
+    // Update Arch collection card thumbnails dynamically when real Backoffice photos exist
+    document.querySelectorAll("#arch-grid .arch-card").forEach((card) => {
+      const pick = card.dataset.catPick;
+      const match = activePieces.find((p) => {
+        if (!p.hasRealPhoto) return false;
+        if (pick === "all") return true;
+        if (pick === "Casa & Acessórios") return p.cat === "Acessórios" || p.cat === "Casa & Têxtil";
+        return p.cat === pick;
+      });
+      if (match) {
+        const img = card.querySelector("img");
+        const media = card.querySelector(".arch-media");
+        if (img) img.src = match.image;
+        if (media) media.classList.remove("arch-padded");
+      }
+    });
+
+    // Sync Quick Order dropdown with live Backoffice products
+    const prodSelect = document.getElementById("ord-product");
+    if (prodSelect) {
+      const optionsHtml = activePieces
+        .map((p) => `<option value="${p.orderOption.replace(/"/g, "&quot;")}">${p.title} — ${p.price}</option>`)
+        .join("");
+      prodSelect.innerHTML =
+        optionsHtml + `<option value="Encomenda para Evento (20+ unidades)">Encomenda para Evento (20+ unidades)</option>`;
+      prodSelect.dispatchEvent(new Event("change"));
+    }
+
+    renderCollection(currentCatFilter, showAllPieces);
+  } catch {
+    // Keep static fallback gracefully if offline
+  }
 }
 
 // ============================================================
@@ -1496,10 +1590,36 @@ function initFilters() {
   const viewAllBtn = document.getElementById("btn-view-all-pieces");
   if (viewAllBtn) {
     viewAllBtn.addEventListener("click", () => {
+      showAllPieces = !showAllPieces;
       document.querySelectorAll("[data-cat-pick]").forEach((b, i) => b.classList.toggle("active", i === 0));
-      renderCollection("all");
+      viewAllBtn.querySelector("span").textContent = showAllPieces ? "Ver Menos" : "Ver Todos os Produtos";
+      renderCollection("all", showAllPieces);
     });
   }
+
+  // Direct "+ Adicionar" button on Featured Product cards -> adds straight into Smart Order Bag!
+  document.addEventListener("click", (e) => {
+    const addBtn = e.target.closest("[data-quick-add-id]");
+    if (!addBtn) return;
+    e.stopPropagation();
+    const piece = activePieces.find((p) => p.id === addBtn.dataset.quickAddId);
+    if (!piece) return;
+    addToOrderBag({
+      title: piece.title,
+      qty: 1,
+      baseName: piece.cat,
+      baseHex: "#8b2626",
+      patternName: "Artesanal",
+      stitchName: "",
+      ribbonName: "",
+      finishLabel: "",
+      names: [],
+      giftbox: false,
+      note: "",
+      total: Number(piece.priceNum) || QUICK_PRICES[piece.orderOption] || 0
+    });
+    if (window.openSmartDrawer) window.openSmartDrawer("bag");
+  });
 
   // Horizontal arrow scroll for arch strip on smaller screens
   const archGrid = document.getElementById("arch-grid");
@@ -1611,6 +1731,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAtmosphere();
   initSketchTrail();
   renderCollection("all");
+  loadPublicCatalog();
   initFilters();
   initSwatches();
   initOrderDrawer();
