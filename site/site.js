@@ -194,7 +194,7 @@ function runPencilSketch(seasonKey) {
   bloomLayer.innerHTML = cfg.bloomSvg;
   bloomLayer.classList.remove("bloomed");
 
-  statusEl.textContent = "● A desenhar traço...";
+  if (statusEl) statusEl.textContent = "● A desenhar traço...";
   pencil.setAttribute("opacity", "1");
 
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -231,7 +231,7 @@ function runPencilSketch(seasonKey) {
       // Finished drawing! Lift pencil gently & bloom watercolor!
       pencil.setAttribute("opacity", "0");
       bloomLayer.classList.add("bloomed");
-      statusEl.textContent = "✓ Esboço concluído";
+      if (statusEl) statusEl.textContent = "✓ Esboço concluído";
       return;
     }
 
@@ -497,30 +497,29 @@ function initScrollEffects() {
   document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
 }
 
+const savedFavs = new Set();
+
 function renderCollection(filter = "all") {
   const grid = document.getElementById("editorial-grid");
-  const items = PIECES.filter((p) => filter === "all" || p.cat === filter);
+  if (!grid) return;
+  const items = PIECES.filter((p) => filter === "all" || p.cat === filter).slice(0, 4);
 
   grid.innerHTML = items
-    .map(
-      (p) => `
-      <article class="piece-card ${p.featured && filter === "all" ? "featured" : ""}" data-cursor="VER">
-        <div class="piece-media">
-          ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" />` : p.svg}
-          <span class="piece-tag">${p.tag}</span>
-        </div>
-        <div class="piece-body">
-          <div>
-            <h3>${p.title}</h3>
-            <p>${p.desc}</p>
+    .map((p) => {
+      const isPadded = p.image && p.image.endsWith(".png");
+      const isFav = savedFavs.has(p.id);
+      return `
+        <article class="feat-card" data-order-piece="${p.orderOption}">
+          <div class="feat-media ${isPadded ? "feat-padded" : ""}">
+            ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" />` : p.svg}
+            <button type="button" class="feat-fav ${isFav ? "saved" : ""}" data-fav-id="${p.id}" aria-label="Guardar favorito">
+              ${isFav ? "♥" : "♡"}
+            </button>
           </div>
-          <div class="piece-foot">
-            <span class="piece-price">${p.price}</span>
-            <button class="btn-ghost" data-order-piece="${p.orderOption}" data-cursor="CRIAR">Encomendar →</button>
-          </div>
-        </div>
-      </article>`
-    )
+          <div class="feat-title">${p.title}</div>
+          <div class="feat-price">${p.price}</div>
+        </article>`;
+    })
     .join("");
 }
 
@@ -872,11 +871,47 @@ function initOrderDrawer() {
 }
 
 function initFilters() {
-  document.querySelectorAll("#collection-filters .fpill").forEach((btn) => {
+  // Arch collection cards filter Featured Pieces below
+  document.querySelectorAll("[data-cat-pick]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#collection-filters .fpill").forEach((b) => b.classList.toggle("active", b === btn));
-      renderCollection(btn.dataset.cat);
+      document.querySelectorAll("[data-cat-pick]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCollection(btn.dataset.catPick);
     });
+  });
+
+  const viewAllBtn = document.getElementById("btn-view-all-pieces");
+  if (viewAllBtn) {
+    viewAllBtn.addEventListener("click", () => {
+      document.querySelectorAll("[data-cat-pick]").forEach((b, i) => b.classList.toggle("active", i === 0));
+      renderCollection("all");
+    });
+  }
+
+  // Horizontal arrow scroll for arch strip on smaller screens
+  const archGrid = document.getElementById("arch-grid");
+  const prevBtn = document.getElementById("col-prev");
+  const nextBtn = document.getElementById("col-next");
+  if (archGrid && prevBtn && nextBtn) {
+    prevBtn.addEventListener("click", () => archGrid.scrollBy({ left: -260, behavior: "smooth" }));
+    nextBtn.addEventListener("click", () => archGrid.scrollBy({ left: 260, behavior: "smooth" }));
+  }
+
+  // Heart favorite toggle (prevents opening order drawer when clicking heart)
+  document.addEventListener("click", (e) => {
+    const fav = e.target.closest("[data-fav-id]");
+    if (fav) {
+      e.stopPropagation();
+      const id = fav.dataset.favId;
+      if (savedFavs.has(id)) {
+        savedFavs.delete(id);
+        fav.classList.remove("saved");
+        fav.textContent = "♡";
+      } else {
+        savedFavs.add(id);
+        fav.classList.add("saved");
+        fav.textContent = "♥";
+      }
+    }
   });
 }
 

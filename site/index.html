@@ -133,7 +133,6 @@
             <span>Explorar Coleção</span>
           </a>
           <button class="btn-ghost" id="btn-replay-sketch" type="button" data-cursor="DESENHAR">↻ Reproduzir animação</button>
-          <span class="sketch-status-inline" id="sketch-status">● A revelar camadas...</span>
         </div>
       </div>
     </div>
@@ -204,23 +203,66 @@
     </div>
   </div>
 
-  <!-- ASYMMETRIC EDITORIAL COLLECTION -->
-  <section class="section collection-section" id="colecao">
-    <div class="section-head reveal">
-      <div>
-        <span class="eyebrow">01 / A COLEÇÃO</span>
-        <h2>Peças com <em>alma</em> e acabamento de atelier</h2>
+  <!-- BAND 1: EXPLORE OUR COLLECTIONS (ARCH CARDS) -->
+  <section class="shop-band band-collections" id="colecao">
+    <div class="band-inner reveal">
+      <div class="band-sidebar">
+        <span class="eyebrow">EXPLORAR</span>
+        <h2>As Nossas<br />Coleções</h2>
+        <span class="band-dash"></span>
+        <div class="band-arrows">
+          <button type="button" class="circle-arrow" id="col-prev" aria-label="Anterior">←</button>
+          <button type="button" class="circle-arrow" id="col-next" aria-label="Seguinte">→</button>
+        </div>
       </div>
-      <div class="filter-pills" id="collection-filters">
-        <button class="fpill active" data-cat="all">Todas</button>
-        <button class="fpill" data-cat="Sazonal">Natal &amp; Sazonal</button>
-        <button class="fpill" data-cat="Decoração">Decoração</button>
-        <button class="fpill" data-cat="Acessórios">Acessórios</button>
-        <button class="fpill" data-cat="Futuro">Em Breve</button>
+
+      <div class="arch-grid" id="arch-grid">
+        <button type="button" class="arch-card active" data-cat-pick="all">
+          <div class="arch-media">
+            <img src="assets/estrela.jpg" alt="Edição de Natal" loading="lazy" />
+          </div>
+          <span class="arch-label">Edição de Natal <span>→</span></span>
+        </button>
+
+        <button type="button" class="arch-card" data-cat-pick="Decoração">
+          <div class="arch-media arch-padded">
+            <img src="assets/layer-ornament.png" alt="Estrelas e Corações Bordados" loading="lazy" />
+          </div>
+          <span class="arch-label">Bordados &amp; Feltro <span>→</span></span>
+        </button>
+
+        <button type="button" class="arch-card" data-cat-pick="Decoração">
+          <div class="arch-media arch-padded">
+            <img src="assets/layer-holly.png" alt="Botânica e Coroas" loading="lazy" />
+          </div>
+          <span class="arch-label">Botânica &amp; Coroas <span>→</span></span>
+        </button>
+
+        <button type="button" class="arch-card" data-cat-pick="Acessórios">
+          <div class="arch-media">
+            <img src="assets/logo.jpg" alt="Lembranças e Atelier" loading="lazy" />
+          </div>
+          <span class="arch-label">Lembranças &amp; Atelier <span>→</span></span>
+        </button>
       </div>
     </div>
+  </section>
 
-    <div class="editorial-grid" id="editorial-grid"></div>
+  <!-- BAND 2: BESTSELLERS — FEATURED PIECES (SQUARE CARDS + HEART FAVORITES) -->
+  <section class="shop-band band-featured" id="destaques">
+    <div class="band-inner reveal">
+      <div class="band-sidebar">
+        <span class="eyebrow">MAIS PROCURADOS</span>
+        <h2>Peças em<br />Destaque</h2>
+        <p class="band-desc">Favoritos feitos à mão no nosso atelier, escolhidos pela nossa comunidade.</p>
+        <button type="button" class="btn-outline-square" id="btn-view-all-pieces">
+          <span>Ver Todos os Produtos</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="featured-grid" id="editorial-grid"></div>
+    </div>
   </section>
 
   <!-- ADVANCED INTERACTIVE PRODUCT CUSTOMIZER STUDIO -->
