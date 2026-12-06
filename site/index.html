@@ -7,7 +7,7 @@
   <title>Bella &amp; Daniel — Atelier Artesanal • Edição de Natal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
@@ -60,33 +60,28 @@
     <button class="btn-encomenda" id="btn-header-order" data-cursor="CRIAR">Encomendar</button>
   </header>
 
-  <!-- HERO — 6-LAYER REVEAL CHRISTMAS STORYBOOK + LIVE PENCIL ANIMATION -->
+  <!-- HERO — FINE-ART LAYERED CHRISTMAS REVEAL + LIVE PENCIL ANIMATION -->
   <section class="hero storybook-hero" id="topo">
-    <!-- Multi-Layer Textured Christmas Editorial Scene (6 staged layers!) -->
-    <svg id="hero-scene-svg" class="hero-scene-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <!-- LAYER 1: Rich Hand-Painted Christmas Landscape Backdrop -->
+    <div class="art-layer layer-bg" id="layer-bg" aria-hidden="true">
+      <img src="assets/hero-natal-v3.jpg" alt="" class="hero-bg-img" />
+      <div class="hero-bg-sky-blend"></div>
+    </div>
+
+    <!-- LAYER 2: Transparent Gouache Holly, Pine, Pinecone & Bauble (Bottom-Left) -->
+    <div class="art-layer layer-holly" id="layer-holly" aria-hidden="true">
+      <img src="assets/layer-holly.png" alt="" />
+    </div>
+
+    <!-- LAYER 3: Transparent Handcrafted Embroidered Felt Star & Ribbon (Hanging Top-Right) -->
+    <div class="art-layer layer-ornament" id="layer-ornament" aria-hidden="true">
+      <span class="ornament-thread"></span>
+      <img src="assets/layer-ornament.png" alt="" />
+    </div>
+
+    <!-- LAYER 4: Live Tangent-Tracking Artisan Pencil Sketch Overlay -->
+    <svg id="pencil-svg" class="hero-scene-svg art-layer layer-pencil" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <!-- Risograph / stipple dot pattern for authentic editorial print texture -->
-        <pattern id="stipple-dark" width="10" height="10" patternUnits="userSpaceOnUse">
-          <circle cx="2.5" cy="2.5" r="1.15" fill="#1d2c3a" opacity="0.16" />
-          <circle cx="7.5" cy="7.5" r="0.9" fill="#1d2c3a" opacity="0.12" />
-        </pattern>
-        <pattern id="stipple-snow" width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="3" r="1.2" fill="#ffffff" opacity="0.55" />
-          <circle cx="9" cy="8" r="0.9" fill="#ffffff" opacity="0.4" />
-        </pattern>
-        <pattern id="stipple-gold" width="11" height="11" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="4" r="1.1" fill="#b58943" opacity="0.22" />
-          <circle cx="8" cy="9" r="0.85" fill="#b58943" opacity="0.16" />
-        </pattern>
-        <radialGradient id="christmas-sun-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#d79b4b" stop-opacity="0.45" />
-          <stop offset="65%" stop-color="#c96f4b" stop-opacity="0.14" />
-          <stop offset="100%" stop-color="#c96f4b" stop-opacity="0" />
-        </radialGradient>
-        <radialGradient id="window-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffd97d" stop-opacity="0.7" />
-          <stop offset="100%" stop-color="#ffd97d" stop-opacity="0" />
-        </radialGradient>
         <filter id="graphite-texture" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
@@ -97,181 +92,23 @@
         </radialGradient>
       </defs>
 
-      <!-- LAYER 1: Winter Sky, Warm Christmas Moon/Sun, Clouds & Twinkling Stars -->
-      <g class="scene-layer layer-1" data-depth="0.015">
-        <circle cx="1095" cy="340" r="165" fill="url(#christmas-sun-glow)" />
-        <circle cx="1095" cy="340" r="70" fill="#c96f4b" opacity="0.88" />
-        <!-- Soft blush & ivory winter clouds -->
-        <path d="M 885 375 C 915 335, 975 332, 1010 355 C 1045 315, 1125 322, 1165 362 C 1215 338, 1285 352, 1315 385 L 860 385 Z" fill="#e6cec7" opacity="0.82" />
-        <path d="M 960 398 C 990 364, 1055 362, 1095 382 C 1135 352, 1215 358, 1255 398 Z" fill="#fbf7f0" opacity="0.92" />
-        <path d="M 1020 190 C 1055 162, 1110 165, 1140 185 C 1175 165, 1230 175, 1255 198 L 995 198 Z" fill="#ffffff" opacity="0.68" />
-        <!-- Twinkling golden Christmas stars -->
-        <g class="twinkle-stars" fill="#b58943">
-          <path d="M 940 155 L 943 165 L 953 168 L 943 171 L 940 181 L 937 171 L 927 168 L 937 165 Z" opacity="0.85" />
-          <path d="M 1225 135 L 1227 143 L 1235 145 L 1227 147 L 1225 155 L 1223 147 L 1215 145 L 1223 143 Z" opacity="0.75" />
-          <path d="M 815 245 L 817 251 L 823 253 L 817 255 L 815 261 L 813 255 L 807 253 L 813 251 Z" opacity="0.65" />
-          <circle cx="1165" cy="220" r="2.5" opacity="0.7" />
-          <circle cx="885" cy="195" r="2" opacity="0.6" />
-          <circle cx="1290" cy="240" r="2.5" opacity="0.65" />
-        </g>
-      </g>
+      <g id="sketch-bloom-layer" class="sketch-bloom-layer"></g>
+      <g id="sketch-strokes-layer" filter="url(#graphite-texture)"></g>
+      <g id="graphite-dust-layer"></g>
 
-      <!-- LAYER 2: Distant Snow-Capped Winter Mountains -->
-      <g class="scene-layer layer-2" data-depth="0.03">
-        <path d="M -20 620 L 210 475 L 430 570 L 670 465 L 940 560 L 1190 445 L 1460 565 L 1460 820 L -20 820 Z" fill="#9fb0a3" opacity="0.72" />
-        <path d="M -20 620 L 210 475 L 430 570 L 670 465 L 940 560 L 1190 445 L 1460 565 L 1460 820 L -20 820 Z" fill="url(#stipple-dark)" />
-        <!-- Snow caps on mountain peaks -->
-        <path d="M 210 475 L 265 500 L 235 512 L 208 498 L 175 512 L 155 508 Z" fill="#fbf8f2" opacity="0.9" />
-        <path d="M 670 465 L 725 492 L 695 505 L 668 490 L 638 504 L 615 498 Z" fill="#fbf8f2" opacity="0.9" />
-        <path d="M 1190 445 L 1255 478 L 1222 490 L 1190 474 L 1152 490 L 1128 482 Z" fill="#fbf8f2" opacity="0.92" />
-      </g>
-
-      <!-- LAYER 3: Evergreen Christmas Pine Forest & Glowing Baubles (Right & Midground) -->
-      <g class="scene-layer layer-3" data-depth="0.05">
-        <!-- Mid snowy hill -->
-        <path d="M -20 615 C 240 535, 510 565, 760 615 C 1020 665, 1240 530, 1460 575 L 1460 820 L -20 820 Z" fill="#e6ddd0" />
-        <path d="M -20 615 C 240 535, 510 565, 760 615 C 1020 665, 1240 530, 1460 575 L 1460 820 L -20 820 Z" fill="url(#stipple-gold)" />
-
-        <!-- Right Christmas Pine Cluster -->
-        <g class="pine-forest">
-          <!-- Back slate pines -->
-          <polygon points="1090,455 1045,585 1135,585" fill="#223b37" />
-          <polygon points="1220,415 1165,580 1275,580" fill="#1b3329" />
-          <polygon points="1355,390 1295,580 1415,580" fill="#172c24" />
-          <!-- Front rich Christmas pines with snow accents & tiny festive lights -->
-          <g transform="translate(1165, 435)">
-            <polygon points="0,0 -48,145 48,145" fill="#18362a" />
-            <path d="M -18 52 Q 0 60 18 52 M -28 92 Q 0 102 28 92" stroke="#f7f2e7" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75" />
-            <circle cx="-12" cy="72" r="3.2" fill="#c93b3b" />
-            <circle cx="16" cy="84" r="3" fill="#e7be6d" />
-            <circle cx="-6" cy="116" r="3" fill="#e7be6d" />
-            <circle cx="18" cy="122" r="3.2" fill="#c93b3b" />
-          </g>
-          <g transform="translate(1290, 410)">
-            <polygon points="0,0 -56,170 56,170" fill="#142d23" />
-            <path d="M -20 58 Q 0 68 20 58 M -34 106 Q 0 118 34 106" stroke="#f7f2e7" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.72" />
-            <!-- Gold star topper -->
-            <circle cx="0" cy="-3" r="5" fill="#e7be6d" />
-            <circle cx="-14" cy="82" r="3.5" fill="#e7be6d" />
-            <circle cx="18" cy="96" r="3.5" fill="#c93b3b" />
-            <circle cx="-22" cy="132" r="3.5" fill="#c93b3b" />
-            <circle cx="14" cy="144" r="3.5" fill="#e7be6d" />
-          </g>
-        </g>
-      </g>
-
-      <!-- LAYER 4: Cozy Christmas Atelier Cottage, Chimney Smoke & Decorated Pine (Left Ridge) -->
-      <g class="scene-layer layer-4" data-depth="0.065">
-        <!-- Left snowy ridge -->
-        <path d="M -20 550 C 170 500, 390 545, 620 630 C 810 700, 1120 620, 1460 600 L 1460 820 L -20 820 Z" fill="#8fa08e" />
-        <path d="M -20 550 C 170 500, 390 545, 620 630 C 810 700, 1120 620, 1460 600 L 1460 820 L -20 820 Z" fill="url(#stipple-dark)" />
-
-        <!-- Tall decorated Christmas pine beside cottage -->
-        <g transform="translate(158, 345)">
-          <rect x="-5" y="175" width="10" height="30" fill="#2a211c" />
-          <polygon points="0,0 -58,185 58,185" fill="#183328" />
-          <path d="M -22 65 Q 0 75 22 65 M -36 118 Q 0 130 36 118" stroke="#f7f2e7" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.82" />
-          <!-- Star topper & warm ornaments -->
-          <path d="M 0 -14 L 3.5 -4 L 14 -4 L 5.5 2 L 8.5 12 L 0 6 L -8.5 12 L -5.5 2 L -14 -4 L -3.5 -4 Z" fill="#e7be6d" />
-          <circle cx="-16" cy="86" r="4" fill="#c93b3b" />
-          <circle cx="18" cy="100" r="3.8" fill="#e7be6d" />
-          <circle cx="-24" cy="144" r="4" fill="#e7be6d" />
-          <circle cx="8" cy="152" r="4" fill="#c93b3b" />
-          <circle cx="28" cy="166" r="3.5" fill="#fffaf2" />
-        </g>
-
-        <!-- Cozy Christmas Atelier Cottage -->
-        <g transform="translate(232, 466)">
-          <!-- Animated gentle chimney smoke -->
-          <g class="chimney-smoke" fill="#ffffff" opacity="0.6">
-            <circle cx="16" cy="-16" r="6" />
-            <circle cx="24" cy="-32" r="9" />
-            <circle cx="38" cy="-50" r="12" />
-          </g>
-          <!-- Chimney -->
-          <rect x="10" y="-6" width="14" height="28" fill="#1d2c3a" />
-          <!-- Cottage body -->
-          <polygon points="0,26 54,-8 108,26 108,82 0,82" fill="#1d2c3a" />
-          <!-- Snowy roof cap -->
-          <path d="M -8 29 L 54 -12 L 116 29" fill="none" stroke="#fbf7f0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Warm glowing atelier windows -->
-          <circle cx="34" cy="48" r="24" fill="url(#window-glow)" />
-          <rect x="24" y="38" width="20" height="20" rx="2" fill="#ffd97d" />
-          <line x1="34" y1="38" x2="34" y2="58" stroke="#1d2c3a" stroke-width="1.8" />
-          <line x1="24" y1="48" x2="44" y2="48" stroke="#1d2c3a" stroke-width="1.8" />
-          <!-- Atelier door with tiny Christmas wreath! -->
-          <rect x="66" y="42" width="22" height="40" rx="2" fill="#2d3f50" />
-          <circle cx="77" cy="57" r="6" fill="none" stroke="#2f664b" stroke-width="3" />
-          <circle cx="77" cy="62" r="2" fill="#c93b3b" />
-        </g>
-      </g>
-
-      <!-- LAYER 5: Snowy Foreground Hills, Flowing Contour Lines & Christmas Holly + Red Berries -->
-      <g class="scene-layer layer-5" data-depth="0.09">
-        <!-- Foreground snow drift -->
-        <path d="M -20 660 C 260 585, 560 725, 890 660 C 1120 615, 1300 635, 1460 665 L 1460 820 L -20 820 Z" fill="#faf6ef" />
-        <path d="M -20 660 C 260 585, 560 725, 890 660 C 1120 615, 1300 635, 1460 665 L 1460 820 L -20 820 Z" fill="url(#stipple-snow)" />
-
-        <!-- Flowing hand-drawn contour lines (exact nod to the reference image!) -->
-        <g fill="none" stroke="#1d2c3a" stroke-width="1.2" opacity="0.32">
-          <path d="M 40 695 C 310 620, 610 755, 920 690 C 1140 645, 1310 665, 1450 695" />
-          <path d="M 100 725 C 360 655, 650 780, 950 720 C 1160 675, 1320 695, 1450 722" />
-          <path d="M 180 755 C 430 695, 700 805, 980 750 C 1180 710, 1330 728, 1450 752" />
-        </g>
-
-        <!-- Bottom-Left Christmas Holly, Pine & Red Berries -->
-        <g transform="translate(0, 625)">
-          <path d="M 28 195 C 45 125, 82 70, 132 32" stroke="#183127" stroke-width="3.5" fill="none" />
-          <!-- Holly leaves -->
-          <path d="M 48 140 C 12 125, 8 92, 42 96 C 35 76, 60 68, 72 95 C 62 115, 58 128, 48 140 Z" fill="#1f4635" />
-          <path d="M 88 92 C 74 52, 102 30, 124 52 C 142 36, 162 60, 136 82 C 118 90, 102 92, 88 92 Z" fill="#183127" />
-          <path d="M 110 155 C 145 112, 192 108, 212 135 C 188 158, 152 170, 110 155 Z" fill="#8fa08e" />
-          <!-- Festive terracotta / crimson botanical sprig -->
-          <path d="M 168 195 C 185 150, 218 118, 255 98" stroke="#8b2626" stroke-width="2.5" fill="none" />
-          <ellipse cx="205" cy="145" rx="14" ry="7" transform="rotate(-35 205 145)" fill="#c96f4b" />
-          <ellipse cx="230" cy="122" rx="13" ry="6.5" transform="rotate(-30 230 122)" fill="#c96f4b" />
-          <!-- Bright Christmas red berries -->
-          <circle cx="72" cy="112" r="8" fill="#b82929" />
-          <circle cx="88" cy="118" r="7.5" fill="#9c1f1f" />
-          <circle cx="78" cy="128" r="7" fill="#d13838" />
-          <circle cx="70" cy="109" r="2.2" fill="#fffaf2" opacity="0.7" />
-          <circle cx="86" cy="115" r="2" fill="#fffaf2" opacity="0.65" />
-        </g>
-
-        <!-- Bottom-Right Christmas Holly, Pine & Red Berries -->
-        <g transform="translate(1150, 625)">
-          <path d="M 260 195 C 235 125, 195 72, 148 38" stroke="#183127" stroke-width="3.5" fill="none" />
-          <path d="M 235 138 C 272 122, 274 90, 240 94 C 246 74, 222 66, 210 92 C 220 112, 225 126, 235 138 Z" fill="#1f4635" />
-          <path d="M 192 92 C 206 52, 178 32, 156 54 C 138 38, 118 62, 144 84 C 162 92, 178 92, 192 92 Z" fill="#183127" />
-          <path d="M 172 155 C 138 112, 92 108, 72 135 C 96 158, 132 170, 172 155 Z" fill="#c96f4b" opacity="0.88" />
-          <!-- Bright Christmas red berries -->
-          <circle cx="208" cy="114" r="8" fill="#b82929" />
-          <circle cx="192" cy="120" r="7.5" fill="#9c1f1f" />
-          <circle cx="202" cy="130" r="7" fill="#d13838" />
-          <circle cx="206" cy="111" r="2.2" fill="#fffaf2" opacity="0.7" />
-        </g>
-      </g>
-
-      <!-- LAYER 6: Live Graphite Pencil Sketch & Artisan Pencil (drawn after layers 1–5 unfold!) -->
-      <g class="scene-layer layer-6" data-depth="0.02">
-        <g id="sketch-bloom-layer" class="sketch-bloom-layer"></g>
-        <g id="sketch-strokes-layer" filter="url(#graphite-texture)"></g>
-        <g id="graphite-dust-layer"></g>
-
-        <!-- Realistic Animated Artisan Pencil (tracks exact curve tangent!) -->
-        <g id="artisan-pencil" class="artisan-pencil" opacity="0">
-          <ellipse cx="18" cy="14" rx="14" ry="4" fill="rgba(24,22,20,0.14)" transform="rotate(-38)" />
-          <g transform="rotate(-42) scale(1.12)">
-            <polygon points="0,0 7,-3.2 7,3.2" fill="#23201d" />
-            <polygon points="7,-3.2 24,-7 24,7 7,3.2" fill="#e5c8a3" stroke="#9e7f58" stroke-width="0.6" />
-            <rect x="24" y="-7" width="128" height="14" rx="1" fill="#183127" stroke="#0f211a" stroke-width="0.7" />
-            <rect x="24" y="-2.2" width="128" height="4.4" fill="#244a3b" />
-            <line x1="46" y1="0" x2="105" y2="0" stroke="#d7b273" stroke-width="1.2" opacity="0.85" />
-            <rect x="152" y="-7.2" width="16" height="14.4" fill="#c79b4b" stroke="#8a6728" stroke-width="0.6" />
-            <line x1="156" y1="-7" x2="156" y2="7" stroke="#f2d699" stroke-width="1" />
-            <line x1="163" y1="-7" x2="163" y2="7" stroke="#8a6728" stroke-width="0.9" />
-            <rect x="168" y="-6.6" width="12" height="13.2" rx="4" fill="#e8d6c3" stroke="#b89f87" stroke-width="0.6" />
-          </g>
+      <!-- Realistic Animated Artisan Pencil -->
+      <g id="artisan-pencil" class="artisan-pencil" opacity="0">
+        <ellipse cx="18" cy="14" rx="14" ry="4" fill="rgba(24,22,20,0.14)" transform="rotate(-38)" />
+        <g transform="rotate(-42) scale(1.12)">
+          <polygon points="0,0 7,-3.2 7,3.2" fill="#23201d" />
+          <polygon points="7,-3.2 24,-7 24,7 7,3.2" fill="#e5c8a3" stroke="#9e7f58" stroke-width="0.6" />
+          <rect x="24" y="-7" width="128" height="14" rx="1" fill="#183127" stroke="#0f211a" stroke-width="0.7" />
+          <rect x="24" y="-2.2" width="128" height="4.4" fill="#244a3b" />
+          <line x1="46" y1="0" x2="105" y2="0" stroke="#d7b273" stroke-width="1.2" opacity="0.85" />
+          <rect x="152" y="-7.2" width="16" height="14.4" fill="#c79b4b" stroke="#8a6728" stroke-width="0.6" />
+          <line x1="156" y1="-7" x2="156" y2="7" stroke="#f2d699" stroke-width="1" />
+          <line x1="163" y1="-7" x2="163" y2="7" stroke="#8a6728" stroke-width="0.9" />
+          <rect x="168" y="-6.6" width="12" height="13.2" rx="4" fill="#e8d6c3" stroke="#b89f87" stroke-width="0.6" />
         </g>
       </g>
     </svg>

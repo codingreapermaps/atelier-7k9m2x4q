@@ -8,20 +8,15 @@ const SEASON_CONFIGS = {
     lead: "Peças artesanais desenhadas e criadas à mão em Portugal, pensadas para oferecer com alma.",
     caption: "Feito à mão em Portugal • Edição de Natal",
     particleMode: "snow",
-    // Drawn live in the open right sky (viewBox 1440x820) + flowing over the snowy hills!
+    // Graceful golden pencil ribbon & star sparkles drawn live over the fine-art scene!
     strokes: [
-      { d: "M 1030 0 L 1030 112", color: "#b58943", width: 2, duration: 400 },
-      { d: "M 1030 112 C 1002 90, 974 102, 988 122 C 998 134, 1020 120, 1030 114", color: "#8b2626", width: 2.4, duration: 440 },
-      { d: "M 1030 112 C 1058 90, 1086 102, 1072 122 C 1062 134, 1040 120, 1030 114", color: "#8b2626", width: 2.4, duration: 440 },
-      { d: "M 1030 126 L 1054 190 L 1122 194 L 1068 236 L 1086 302 L 1030 264 L 974 302 L 992 236 L 938 194 L 1006 190 Z", color: "#1d2c3a", width: 2.5, duration: 1200 },
-      { d: "M 1030 144 L 1048 194 L 1102 198 L 1060 232 L 1074 284 L 1030 253 L 986 284 L 1000 232 L 958 198 L 1012 194 Z", color: "#b58943", width: 1.5, dash: "5 5", duration: 820 },
-      { d: "M 1030 190 L 1030 248 M 1004 204 L 1056 234 M 1056 204 L 1004 234", color: "#5e564e", width: 1.5, duration: 450 },
-      { d: "M 240 650 C 440 585, 620 715, 840 645 C 1040 580, 1200 635, 1380 575", color: "#b58943", width: 2.1, duration: 1100 }
+      { d: "M 190 610 C 390 540, 580 680, 820 595 C 1020 525, 1190 590, 1380 515", color: "#b58943", width: 2.2, duration: 1300 },
+      { d: "M 230 635 C 430 570, 610 705, 850 622 C 1050 555, 1210 612, 1390 542", color: "#8b2626", width: 1.3, dash: "6 6", duration: 1050 },
+      { d: "M 780 140 L 780 176 M 762 158 L 798 158 M 768 146 L 792 170 M 792 146 L 768 170", color: "#b58943", width: 1.7, duration: 550 },
+      { d: "M 920 265 L 920 291 M 907 278 L 933 278", color: "#b58943", width: 1.5, duration: 360 }
     ],
     bloomSvg: `
-      <circle cx="1030" cy="218" r="120" fill="url(#watercolor-glow)" />
-      <polygon points="1030,126 1054,190 1122,194 1068,236 1086,302 1030,264 974,302 992,236 938,194 1006,190" fill="#8b2626" opacity="0.18" />
-      <circle cx="1030" cy="219" r="6.5" fill="#fffaf2" stroke="#b58943" stroke-width="1.6" />
+      <circle cx="780" cy="158" r="44" fill="url(#watercolor-glow)" />
     `
   },
 
@@ -94,43 +89,25 @@ const PIECES = [
   },
   {
     id: "coracoes",
-    title: "Corações com Laço de Cetim",
+    title: "Estrela Bordada c/ Laço de Cetim",
     cat: "Decoração",
-    tag: "Assinatura • Todo o Ano",
-    price: "14 € (Pack 4)",
-    desc: "Corações macios feitos à mão com laço em cetim e pérola central. Perfeitos para Natal, Dia dos Namorados e presentes.",
+    tag: "Assinatura • Edição Especial",
+    price: "16 € (Pack 4)",
+    desc: "Peças em feltro bordadas a fio dourado com laço em cetim vermelho e raminho de pinheiro — acabamento de atelier.",
     featured: false,
     orderOption: "Pack 4 Corações com Laço (14 €)",
-    svg: `<svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
-      <rect width="420" height="340" fill="#efe6da"/>
-      <line x1="150" y1="0" x2="150" y2="90" stroke="#b58943" stroke-width="1.5"/>
-      <path d="M150 230 C150 230 85 186 85 140 C85 114 104 96 126 96 C138 96 146 102 150 110 C154 102 162 96 174 96 C196 96 215 114 215 140 C215 186 150 230 150 230 Z" fill="#8b2626" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/>
-      <path d="M150 108 C134 96, 118 100, 122 114 C125 124, 144 118, 150 112 Z" fill="#e8dcc9"/>
-      <path d="M150 108 C166 96, 182 100, 178 114 C175 124, 156 118, 150 112 Z" fill="#e8dcc9"/>
-      <circle cx="150" cy="111" r="4.5" fill="#fffaf2"/>
-      <line x1="275" y1="0" x2="275" y2="128" stroke="#b58943" stroke-width="1.5"/>
-      <path d="M275 256 C275 256 222 220 222 182 C222 160 238 146 256 146 C265 146 272 151 275 157 C278 151 285 146 294 146 C312 146 328 160 328 182 C328 220 275 256 275 256 Z" fill="#d9c4a6" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/>
-      <circle cx="275" cy="162" r="4.5" fill="#b58943"/>
-    </svg>`
+    image: "assets/layer-ornament.png"
   },
   {
     id: "coroa",
-    title: "Coroa Botânica de Porta",
+    title: "Arranjo Botânico & Pinha",
     cat: "Decoração",
     tag: "Peça de Destaque",
     price: "25 €",
-    desc: "Guirlanda artesanal com raminhos botânicos, apliques em madeira natural e laço de cetim personalizável.",
+    desc: "Composição natalícia artesanal com azevinho, pinha natural, bagas vermelhas e bola pintada a ouro.",
     featured: false,
     orderOption: "Coroa Botânica de Porta (25 €)",
-    svg: `<svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg">
-      <rect width="360" height="280" fill="#ece4d8"/>
-      <circle cx="180" cy="138" r="72" fill="none" stroke="#183127" stroke-width="22" stroke-dasharray="18 7"/>
-      <circle cx="180" cy="138" r="72" fill="none" stroke="#2d5544" stroke-width="10" stroke-dasharray="10 12"/>
-      <circle cx="180" cy="68" r="7" fill="#b58943"/>
-      <circle cx="235" cy="108" r="6" fill="#fffaf2"/>
-      <circle cx="128" cy="176" r="6" fill="#fffaf2"/>
-      <path d="M164 202 L180 232 L196 202 Z" fill="#8b2626"/>
-    </svg>`
+    image: "assets/layer-holly.png"
   },
   {
     id: "porta-chaves",
@@ -609,27 +586,26 @@ function initFilters() {
   });
 }
 
-// Choreographed Layer-by-Layer Reveal (Layers 1 -> 5, then Layer 6 Pencil Sketch!)
+// Choreographed Layer-by-Layer Fine-Art Reveal (Backdrop -> Holly -> Ornament -> Live Pencil!)
 function playLayeredEntrance(seasonKey) {
-  const layers = document.querySelectorAll(".scene-layer");
+  const layers = document.querySelectorAll(".art-layer");
   const statusEl = document.getElementById("sketch-status");
-  if (statusEl) statusEl.textContent = "● A revelar cenário...";
+  if (statusEl) statusEl.textContent = "● A revelar camadas...";
 
   layers.forEach((l) => l.classList.remove("in"));
-  // Reset pencil strokes immediately
   const strokesLayer = document.getElementById("sketch-strokes-layer");
   const bloomLayer = document.getElementById("sketch-bloom-layer");
   if (strokesLayer) strokesLayer.innerHTML = "";
   if (bloomLayer) bloomLayer.classList.remove("bloomed");
 
-  const delays = [80, 420, 780, 1160, 1540, 1920];
+  const delays = [120, 680, 1150, 1650];
   layers.forEach((layer, idx) => {
     setTimeout(() => {
       layer.classList.add("in");
       if (idx === layers.length - 1) {
         runPencilSketch(seasonKey);
       }
-    }, delays[idx] || idx * 350);
+    }, delays[idx] || idx * 450);
   });
 }
 
