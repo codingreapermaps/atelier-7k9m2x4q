@@ -150,24 +150,30 @@ const DEFAULT_DATA = {
     {
       id: "ls3",
       title: "3. Abrir atividade online no Portal das Finanças (Gratuito)",
-      desc: "Portal das Finanças → Serviços → Início de Atividade → Entregar Declaração. Selecionar Regime Simplificado e Isenção de IVA (Artigo 53.º) se a faturação prevista estiver abaixo do limite anual.",
+      desc: "Portal das Finanças → Serviços → Início de Atividade → Entregar Declaração. Selecionar Regime Simplificado e Isenção de IVA (Artigo 53.º) se a faturação prevista estiver abaixo dos 15.000 €/ano.",
       done: false
     },
     {
       id: "ls4",
-      title: "4. Criar uma conta bancária pessoal gratuita só para o projeto (Opcional)",
-      desc: "Não é obrigatório por lei para ENI em Regime Simplificado, mas ter uma conta gratuita separada (ex: ActivoBank ou Moey!) facilita muito controlar os MB WAY recebidos e o Fundo Alfaiataria.",
+      title: "4. Fazer Seguro de Acidentes de Trabalho de ENI (Obrigatório)",
+      desc: "Fazer logo após o Passo 3 (a seguradora pede o comprovativo de início de atividade das Finanças). Custa ~60–100 €/ano e cobre o titular do NIF.",
       done: false
     },
     {
       id: "ls5",
-      title: "5. Configurar software de faturação certificado & faturar cada venda",
-      desc: "Escolher já um software certificado pela AT (ex: Moloni, Vendus ou InvoiceXpress — ou a app gratuita ATGo) para emitir Fatura-Recibo com o vosso logótipo, comunicar automaticamente às Finanças e enviar ao cliente com 'IVA — Regime de isenção [art.º 53.º]'.",
+      title: "5. Criar uma conta bancária pessoal gratuita só para o projeto (Opcional)",
+      desc: "Não é obrigatório por lei para ENI em Regime Simplificado, mas ter uma conta gratuita separada (ex: ActivoBank ou Moey!) facilita muito controlar os MB WAY recebidos e o Fundo Alfaiataria.",
       done: false
     },
     {
       id: "ls6",
-      title: "6. Entregar o IRS entre Abril e Junho do ano seguinte",
+      title: "6. Configurar software de faturação certificado & faturar cada venda",
+      desc: "Configurar o Vendus ou Moloni (ligando o utilizador Webservice AT p/ ATCUD e comunicação até dia 5) — ou usar a app gratuita ATGo — emitindo Fatura-Recibo em cada venda com 'IVA — Regime de isenção [art.º 53.º]'.",
+      done: false
+    },
+    {
+      id: "ls7",
+      title: "7. Entregar o IRS entre Abril e Junho do ano seguinte",
       desc: "Na Declaração Modelo 3, o salário normal já vem pré-preenchido no Anexo A. Só tens de declarar o total das vendas no Anexo B (na venda de produtos físicos, o Estado só tributa 15% da faturação).",
       done: false
     }
