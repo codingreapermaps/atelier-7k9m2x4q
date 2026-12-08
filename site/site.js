@@ -743,10 +743,64 @@ async function loadPublicStoreSettings() {
       if (publicStoreSettings.customizer_config) {
         applyDynamicCustomizerConfig(publicStoreSettings.customizer_config);
       }
+
+      renderFooterSocials();
     }
   } catch {
-    // Keep default fallback settings silently
+    renderFooterSocials();
   }
+}
+
+function normalizeSocialUrl(raw, baseUrl) {
+  const v = String(raw || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  const handle = v.replace(/^@+/, "");
+  return `${baseUrl}${handle}`;
+}
+
+function renderFooterSocials() {
+  const wrap = document.getElementById("footer-socials");
+  if (!wrap) return;
+
+  const igUrl = normalizeSocialUrl(publicStoreSettings.instagram_url, "https://instagram.com/");
+  const ttUrl = normalizeSocialUrl(publicStoreSettings.tiktok_url, "https://www.tiktok.com/@");
+  const fbUrl = normalizeSocialUrl(publicStoreSettings.facebook_url, "https://facebook.com/");
+  const waUrl = publicStoreSettings.whatsapp_phone
+    ? buildWhatsAppUrl("Olá Bella & Daniel! Gostaria de saber mais sobre as vossas peças artesanais.")
+    : "";
+
+  const links = [];
+  if (igUrl) {
+    links.push(`
+      <a class="social-pill" href="${igUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram Bella & Daniel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>`);
+  }
+  if (ttUrl) {
+    links.push(`
+      <a class="social-pill" href="${ttUrl}" target="_blank" rel="noopener noreferrer" aria-label="TikTok Bella & Daniel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+        <span>TikTok</span>
+      </a>`);
+  }
+  if (fbUrl) {
+    links.push(`
+      <a class="social-pill" href="${fbUrl}" target="_blank" rel="noopener noreferrer" aria-label="Facebook Bella & Daniel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        <span>Facebook</span>
+      </a>`);
+  }
+  if (waUrl) {
+    links.push(`
+      <a class="social-pill" href="${waUrl}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Bella & Daniel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>WhatsApp</span>
+      </a>`);
+  }
+
+  wrap.innerHTML = links.join("");
 }
 
 function formatEur(val) {

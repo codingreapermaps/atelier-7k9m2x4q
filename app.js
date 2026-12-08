@@ -2057,6 +2057,9 @@ function populateStoreSettingsForm() {
   const hSub = document.getElementById("cfg-hero-subtitle");
   const hCta = document.getElementById("cfg-hero-cta");
   const hImg = document.getElementById("cfg-hero-image");
+  const ig = document.getElementById("cfg-instagram");
+  const tt = document.getElementById("cfg-tiktok");
+  const fb = document.getElementById("cfg-facebook");
   if (wa) wa.value = storeSettings.whatsapp_phone || "";
   if (mb) mb.value = storeSettings.mbway_phone || "";
   if (sh) sh.value = storeSettings.shipping_note || "";
@@ -2067,6 +2070,9 @@ function populateStoreSettingsForm() {
   if (hSub) hSub.value = storeSettings.hero_subtitle || "";
   if (hCta) hCta.value = storeSettings.hero_cta_text || "";
   if (hImg) hImg.value = storeSettings.hero_image_url || "";
+  if (ig) ig.value = storeSettings.instagram_url || "";
+  if (tt) tt.value = storeSettings.tiktok_url || "";
+  if (fb) fb.value = storeSettings.facebook_url || "";
   updateHeroPreview(storeSettings.hero_image_url || "");
   loadCustomizerConfigIntoUI(storeSettings.customizer_config);
 }
@@ -2183,6 +2189,9 @@ function initWebOrdersEvents() {
         hero_subtitle: document.getElementById("cfg-hero-subtitle").value.trim(),
         hero_cta_text: document.getElementById("cfg-hero-cta").value.trim(),
         hero_image_url: document.getElementById("cfg-hero-image").value.trim(),
+        instagram_url: document.getElementById("cfg-instagram").value.trim(),
+        tiktok_url: document.getElementById("cfg-tiktok").value.trim(),
+        facebook_url: document.getElementById("cfg-facebook").value.trim(),
         updated_at: new Date().toISOString()
       };
       const { error } = await supabaseClient.from("store_settings").update(payload).eq("id", 1);
