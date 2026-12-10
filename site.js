@@ -1823,11 +1823,30 @@ window.addEventListener("load", () => {
   }, 650);
 });
 
-// Clean Editorial Privacy & Essential Storage Banner (RGPD)
+// Clean Editorial Privacy & Essential Storage Banner (RGPD) + Consent-Gated GTM Loader
+const GTM_CONTAINER_ID = "GTM-5RLGV8W5";
+let gtmLoaded = false;
+
+function loadGoogleTagManager() {
+  if (gtmLoaded || !GTM_CONTAINER_ID) return;
+  gtmLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+  document.head.appendChild(s);
+}
+
 function initPrivacyBanner() {
   const CONSENT_KEY = "bd_privacy_accepted_v1";
   try {
-    if (localStorage.getItem(CONSENT_KEY) === "1") return;
+    const choice = localStorage.getItem(CONSENT_KEY);
+    if (choice === "1") {
+      loadGoogleTagManager();
+      return;
+    }
+    if (choice === "essential") return;
   } catch {
     return;
   }
@@ -1840,12 +1859,12 @@ function initPrivacyBanner() {
     <div class="privacy-banner-text">
       <strong>Privacidade &amp; Transparência</strong>
       <p>
-        Usamos apenas armazenamento essencial para guardar o seu saco de encomenda — sem cookies de publicidade.
-        Ao continuar, concorda com a nossa <a href="legal.html#privacidade">Política de Privacidade</a> e <a href="legal.html#termos">Termos e Condições</a>.
+        Usamos armazenamento essencial para o saco de encomenda e estatísticas anónimas (Google Analytics/Tag Manager) apenas com o seu consentimento.
+        Consulte a nossa <a href="legal.html#privacidade">Política de Privacidade</a> e <a href="legal.html#termos">Termos e Condições</a>.
       </p>
     </div>
     <div class="privacy-banner-actions">
-      <a href="legal.html#privacidade" class="privacy-btn-link">Saber mais</a>
+      <button type="button" class="privacy-btn-link" id="btn-reject-privacy" style="background:none;border:none;cursor:pointer;">Só essenciais</button>
       <button type="button" class="privacy-btn-accept" id="btn-accept-privacy">Aceitar</button>
     </div>
   `;
@@ -1858,6 +1877,20 @@ function initPrivacyBanner() {
     acceptBtn.addEventListener("click", () => {
       try {
         localStorage.setItem(CONSENT_KEY, "1");
+      } catch {
+        // ignore
+      }
+      loadGoogleTagManager();
+      banner.classList.remove("show");
+      setTimeout(() => banner.remove(), 300);
+    });
+  }
+
+  const rejectBtn = banner.querySelector("#btn-reject-privacy");
+  if (rejectBtn) {
+    rejectBtn.addEventListener("click", () => {
+      try {
+        localStorage.setItem(CONSENT_KEY, "essential");
       } catch {
         // ignore
       }
