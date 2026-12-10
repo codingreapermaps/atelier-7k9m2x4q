@@ -60,7 +60,7 @@ html {
 body {
   background: var(--cream);
   color: var(--ink);
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -93,7 +93,7 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.015em;
 }
@@ -295,7 +295,7 @@ em {
   border: none;
   border-radius: 999px;
   padding: 10px 22px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -381,7 +381,7 @@ em {
   color: var(--cream);
   text-decoration: none;
   border: none;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.92rem;
   letter-spacing: 0.01em;
   font-weight: 600;
@@ -741,7 +741,7 @@ html[data-season="atelier"] .layer-bg {
   display: flex;
   gap: 32px;
   white-space: nowrap;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.25rem;
   letter-spacing: 0.14em;
   color: var(--ink);
@@ -1183,7 +1183,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .piece-price {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.55rem;
   font-weight: 600;
 }
@@ -1434,7 +1434,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .stage-price-box strong {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.9rem;
   color: var(--ink);
 }
@@ -1615,7 +1615,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .process-num {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 2.6rem;
   color: var(--gold);
   line-height: 1;
@@ -1690,7 +1690,7 @@ html[data-season="atelier"] .layer-bg {
   gap: 8px;
   padding: 13px 24px;
   border-radius: 999px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
@@ -1749,7 +1749,7 @@ html[data-season="atelier"] .layer-bg {
 
 .footer-brand strong {
   display: block;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   letter-spacing: 0.12em;
 }
 
@@ -2033,7 +2033,7 @@ html[data-season="atelier"] .layer-bg {
   background: transparent;
   color: var(--ink);
   border: 1px solid rgba(24, 22, 20, 0.24);
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
@@ -2066,7 +2066,7 @@ html[data-season="atelier"] .layer-bg {
   background: transparent;
   padding: 10px 12px;
   border-radius: 9px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-soft);
@@ -2115,7 +2115,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .bag-empty h4 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.4rem;
   margin-bottom: 6px;
 }
@@ -2250,7 +2250,7 @@ html[data-season="atelier"] .layer-bg {
 
 .bag-total-row strong,
 .quick-price-row strong {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.45rem;
   color: var(--ink);
 }
@@ -2307,7 +2307,8 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .studio-breadcrumb {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-soft);
@@ -2320,7 +2321,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .studio-hero-intro h1 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(2.3rem, 4.4vw, 3.6rem);
   line-height: 1.06;
   margin: 8px 0 14px;
@@ -2430,7 +2431,7 @@ html[data-season="atelier"] .layer-bg {
   background: var(--accent);
   color: #fffaf2;
   border: none;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -2506,7 +2507,7 @@ html[data-season="atelier"] .layer-bg {
 }
 
 .mbway-success-box h4 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.3rem;
   margin-bottom: 6px;
 }
@@ -2596,7 +2597,7 @@ html[data-season="atelier"] .layer-bg {
 
 .privacy-banner-text strong {
   display: block;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.05rem;
   color: var(--ink);
   margin-bottom: 4px;
@@ -2639,7 +2640,7 @@ html[data-season="atelier"] .layer-bg {
   border: none;
   border-radius: 999px;
   padding: 9px 20px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -2674,7 +2675,7 @@ html[data-season="atelier"] .layer-bg {
   border: 1px solid rgba(24, 22, 20, 0.2);
   background: transparent;
   color: var(--ink);
-  font-family: "DM Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;

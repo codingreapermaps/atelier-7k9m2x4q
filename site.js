@@ -52,7 +52,7 @@ const SEASON_CONFIGS = {
     ],
     bloomSvg: `
       <circle cx="1030" cy="250" r="105" fill="url(#watercolor-glow)" />
-      <text x="1030" y="262" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="40" fill="#183127">B&amp;D</text>
+      <text x="1030" y="262" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="40" fill="#183127">B&amp;D</text>
     `
   },
 
@@ -1182,7 +1182,7 @@ function renderCustomizer() {
   const textY = shape === "wreath" ? 146 : shape === "keychain" ? 174 : shape === "stocking" ? 78 : 160;
   const textColor = shape === "wreath" || shape === "stocking" ? "#1d2c3a" : textFill;
   const textSvg = safeText
-    ? `<text x="${textX}" y="${textY}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="${shape === "stocking" ? 18 : 22}" font-weight="600" fill="${textColor}">${safeText}</text>`
+    ? `<text x="${textX}" y="${textY}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="${shape === "stocking" ? 18 : 22}" font-weight="600" fill="${textColor}">${safeText}</text>`
     : "";
 
   svg.innerHTML = defs + shapeSvg + finishSvg + textSvg;
