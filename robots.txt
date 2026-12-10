@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /gestao/
+Disallow: /site/
 Disallow: /print_designs/
+
+Sitemap: https://bellaedaniel.pt/sitemap.xml
