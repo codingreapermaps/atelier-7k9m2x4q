@@ -2389,6 +2389,7 @@ const DEFAULT_CUSTOMIZER_CFG = {
   shapes: [
     { id: "star", visual: "star", label: "Estrela de Cortiça", price: 4.5, enabled: true },
     { id: "heart", visual: "heart", label: "Coração de Cortiça", price: 4.5, enabled: true },
+    { id: "tag", visual: "tag", label: "Etiqueta de Cortiça", price: 3.5, enabled: true },
     { id: "keychain", visual: "keychain", label: "Porta-Chaves de Cortiça", price: 5.5, enabled: true }
   ],
   finishes: [

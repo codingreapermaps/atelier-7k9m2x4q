@@ -870,6 +870,7 @@ const customState = {
 const SHAPE_BASE_PRICES = {
   star: 4.5,
   heart: 4.5,
+  tag: 3.5,
   keychain: 5.5
 };
 
@@ -1086,6 +1087,21 @@ function renderCustomizer() {
         <path d="M140 76 C168 54, 198 64, 186 84 C176 98, 152 86, 140 79 Z" fill="${ribbonHex}" />
       </g>
     `;
+  } else if (shape === "tag") {
+    const tagPath = "M108 54 L172 54 L198 84 L198 238 C198 244 193 248 187 248 L93 248 C87 248 82 244 82 238 L82 84 Z";
+    shapeSvg = `
+      <line x1="140" y1="4" x2="140" y2="66" stroke="#b58943" stroke-width="2" />
+      <g filter="url(#piece-shadow)">
+        <path d="${tagPath}" fill="${baseHex}" stroke="${corkStroke}" stroke-width="5.5" stroke-linejoin="round" />
+        <path d="${tagPath}" fill="${overlayUrl}" />
+        <path d="${tagPath}" fill="url(#foam-sheen)" />
+        <circle cx="140" cy="78" r="8" fill="#faf4e4" stroke="#b58943" stroke-width="2" />
+        <path d="M138 78 C126 98, 118 114, 114 128" stroke="${ribbonHex}" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0.94" />
+        <path d="M142 78 C154 98, 162 114, 166 128" stroke="${ribbonHex}" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0.94" />
+        <path d="M140 76 C114 56, 88 64, 98 82 C107 95, 129 85, 140 79 Z" fill="${ribbonHex}" />
+        <path d="M140 76 C166 56, 192 64, 182 82 C173 95, 151 85, 140 79 Z" fill="${ribbonHex}" />
+      </g>
+    `;
   } else if (shape === "keychain") {
     const keyPath = "M140 242 C140 242 66 194 66 144 C66 114 88 94 112 94 C127 94 135 102 140 112 C145 102 153 94 168 94 C192 94 214 114 214 144 C214 194 140 242 140 242 Z";
     shapeSvg = `
@@ -1113,7 +1129,7 @@ function renderCustomizer() {
     `;
   }
 
-  const bowY = shape === "keychain" ? 106 : shape === "heart" ? 78 : 53;
+  const bowY = shape === "keychain" ? 106 : shape === "heart" || shape === "tag" ? 78 : 53;
   const finishSvg =
     finish === "pearl"
       ? `<circle cx="140" cy="${bowY}" r="7.2" fill="#fffaf2" stroke="#d5c6b0" stroke-width="1.6" />`
