@@ -2387,38 +2387,29 @@ const DEFAULT_CUSTOMIZER_CFG = {
   nameFee: 1.5,
   giftboxFee: 2.5,
   shapes: [
-    { id: "heart", visual: "heart", label: "Coração c/ Laço", price: 3.5, enabled: true },
-    { id: "star", visual: "star", label: "Estrela de Natal", price: 3.75, enabled: true },
-    { id: "keychain", visual: "keychain", label: "Porta-Chaves", price: 5.5, enabled: true },
-    { id: "wreath", visual: "wreath", label: "Coroa de Porta", price: 22, enabled: true },
-    { id: "stocking", visual: "stocking", label: "Meia de Natal", price: 12, enabled: true }
+    { id: "star", visual: "star", label: "Estrela de Cortiça", price: 4.5, enabled: true },
+    { id: "heart", visual: "heart", label: "Coração de Cortiça", price: 4.5, enabled: true },
+    { id: "keychain", visual: "keychain", label: "Porta-Chaves de Cortiça", price: 5.5, enabled: true }
   ],
   finishes: [
-    { id: "pearl", label: "Pérola Natural", enabled: true },
-    { id: "wood", label: "Botão de Madeira", enabled: true },
-    { id: "bell", label: "Mini Sino Dourado", enabled: true },
-    { id: "holly", label: "Raminho de Azevinho", enabled: true },
-    { id: "goldstar", label: "Estrela Dourada", enabled: true },
-    { id: "minimal", label: "Sem Aplique", enabled: true }
+    { id: "pearl", label: "Pérola Simples", enabled: true },
+    { id: "minimal", label: "Sem Pérola", enabled: true }
   ],
   baseColors: [
-    { hex: "#8b2626", name: "Vermelho Natal" },
-    { hex: "#5c1a22", name: "Bordô Veludo" },
-    { hex: "#183127", name: "Verde Pinheiro" },
-    { hex: "#d8c3a5", name: "Linho Cru" },
-    { hex: "#f3eee6", name: "Branco Neve" },
-    { hex: "#c98986", name: "Rosa Velho" },
-    { hex: "#1c2a3a", name: "Azul Meia-Noite" },
-    { hex: "#23211e", name: "Preto Atelier" }
+    { hex: "#9e2a2b", name: "Vermelho Brilho" },
+    { hex: "#b68b5e", name: "Cortiça Natural" },
+    { hex: "#c79a4b", name: "Dourado Brilho" },
+    { hex: "#1f4a38", name: "Verde Natal Brilho" },
+    { hex: "#ece9e2", name: "Branco / Prata Brilho" },
+    { hex: "#c98986", name: "Rosa Brilho" }
   ],
   ribbonColors: [
-    { hex: "#e8dcc9", name: "Creme Pérola" },
-    { hex: "#b58943", name: "Dourado Champagne" },
-    { hex: "#8b2626", name: "Vermelho Natal" },
-    { hex: "#5c1a22", name: "Bordô Vinho" },
-    { hex: "#1f382e", name: "Verde Floresta" },
-    { hex: "#c48a8e", name: "Rosa Antigo" },
-    { hex: "#23374d", name: "Azul Marinho" }
+    { hex: "#e8dcc9", name: "Creme" },
+    { hex: "#b58943", name: "Dourado" },
+    { hex: "#8b2626", name: "Vermelho" },
+    { hex: "#1f382e", name: "Verde" },
+    { hex: "#ffffff", name: "Branco" },
+    { hex: "#c48a8e", name: "Rosa Antigo" }
   ]
 };
 

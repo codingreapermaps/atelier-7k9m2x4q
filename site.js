@@ -847,19 +847,19 @@ function removeFromOrderBag(idx) {
 }
 
 const customState = {
-  shape: "heart",
-  visual: "heart",
-  shapeLabel: "Coração c/ Laço",
-  baseHex: "#8b2626",
-  baseName: "Vermelho Natal",
+  shape: "star",
+  visual: "star",
+  shapeLabel: "Estrela de Cortiça",
+  baseHex: "#9e2a2b",
+  baseName: "Vermelho Brilho",
   pattern: "solid",
-  patternName: "Liso Clássico",
-  stitchHex: "#d4a853",
-  stitchName: "Ponto Dourado",
+  patternName: "",
+  stitchHex: "none",
+  stitchName: "",
   ribbonHex: "#e8dcc9",
-  ribbonName: "Creme Pérola",
+  ribbonName: "Creme",
   finish: "pearl",
-  finishLabel: "Pérola Natural",
+  finishLabel: "Pérola Simples",
   names: [],
   activeNameIdx: 0,
   qty: 4,
@@ -868,11 +868,9 @@ const customState = {
 };
 
 const SHAPE_BASE_PRICES = {
-  heart: 3.5,
-  star: 3.75,
-  keychain: 5.5,
-  wreath: 22,
-  stocking: 12
+  star: 4.5,
+  heart: 4.5,
+  keychain: 5.5
 };
 
 let dynamicNameFee = 1.5;
@@ -1039,29 +1037,39 @@ function renderCustomizer() {
   const svg = document.getElementById("customizer-svg");
   if (!svg) return;
 
-  const { baseHex, pattern, stitchHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
+  const { baseHex, ribbonHex, finish, names, activeNameIdx, qty, giftbox } = customState;
   const shape = customState.visual || customState.shape;
-  const isLightBase = baseHex === "#f3eee6" || baseHex === "#d8c3a5" || baseHex === "#efe4d2";
-  const hasStitch = stitchHex !== "none";
-  const stitchStroke = hasStitch ? stitchHex : "transparent";
+  const isLightBase = baseHex === "#ece9e2" || baseHex === "#f3eee6" || baseHex === "#d8c3a5" || baseHex === "#efe4d2";
+  const isRawCork = baseHex.toLowerCase() === "#b68b5e";
   const textFill = isLightBase ? "#1d2c3a" : "#fffaf2";
   const activeRaw = names.length ? names[Math.min(activeNameIdx, names.length - 1)] : "";
   const safeText = activeRaw.replace(/[<>&"]/g, "").slice(0, 16);
-  const patternDef = buildPatternDefs(pattern, isLightBase);
-  const hasPattern = pattern !== "solid";
 
   const defs = `
     <defs>
       <filter id="piece-shadow" x="-15%" y="-15%" width="130%" height="130%">
         <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#181614" flood-opacity="0.18"/>
       </filter>
-      <radialGradient id="felt-sheen" cx="38%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <radialGradient id="foam-sheen" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
         <stop offset="100%" stop-color="#000000" stop-opacity="0.14"/>
       </radialGradient>
-      ${patternDef}
+      <pattern id="glitter-sparkle" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="4" cy="5" r="1.1" fill="#ffffff" opacity="0.42" />
+        <circle cx="13" cy="11" r="0.9" fill="#fff4cc" opacity="0.48" />
+        <circle cx="9" cy="15" r="0.7" fill="#ffffff" opacity="0.32" />
+        <circle cx="15" cy="3" r="0.8" fill="#ffffff" opacity="0.38" />
+      </pattern>
+      <pattern id="cork-grain" width="22" height="22" patternUnits="userSpaceOnUse">
+        <ellipse cx="6" cy="7" rx="3.2" ry="1.4" fill="#8b633d" opacity="0.24" />
+        <ellipse cx="16" cy="15" rx="2.6" ry="1.2" fill="#6f4c2a" opacity="0.2" />
+        <circle cx="14" cy="5" r="1" fill="#d9b791" opacity="0.28" />
+      </pattern>
     </defs>
   `;
+
+  const overlayUrl = isRawCork ? "url(#cork-grain)" : "url(#glitter-sparkle)";
+  const corkStroke = "#b68b5e";
 
   let shapeSvg = "";
   if (shape === "heart") {
@@ -1069,27 +1077,13 @@ function renderCustomizer() {
     shapeSvg = `
       <line x1="140" y1="6" x2="140" y2="70" stroke="#b58943" stroke-width="2" />
       <g filter="url(#piece-shadow)">
-        <path d="${heartPath}" fill="${baseHex}" />
-        ${hasPattern ? `<path d="${heartPath}" fill="url(#fabric-pattern)" />` : ""}
-        <path d="${heartPath}" fill="url(#felt-sheen)" />
-        <path d="M140 230 C140 230 55 174 55 116 C55 85 78 64 106 64 C122 64 134 73 140 84 C146 73 158 64 174 64 C202 64 225 85 225 116 C225 174 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.4" stroke-dasharray="6 5" ${hasStitch ? "" : 'opacity="0"'} />
+        <path d="${heartPath}" fill="${baseHex}" stroke="${corkStroke}" stroke-width="5.5" stroke-linejoin="round" />
+        <path d="${heartPath}" fill="${overlayUrl}" />
+        <path d="${heartPath}" fill="url(#foam-sheen)" />
         <path d="M138 78 C126 100, 118 118, 114 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.94" />
         <path d="M142 78 C154 100, 162 118, 166 134" stroke="${ribbonHex}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.94" />
         <path d="M140 76 C112 54, 82 64, 94 84 C104 98, 128 86, 140 79 Z" fill="${ribbonHex}" />
         <path d="M140 76 C168 54, 198 64, 186 84 C176 98, 152 86, 140 79 Z" fill="${ribbonHex}" />
-      </g>
-    `;
-  } else if (shape === "star") {
-    const starPts = "140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114";
-    shapeSvg = `
-      <line x1="140" y1="4" x2="140" y2="50" stroke="#b58943" stroke-width="2" />
-      <g filter="url(#piece-shadow)">
-        <polygon points="${starPts}" fill="${baseHex}" />
-        ${hasPattern ? `<polygon points="${starPts}" fill="url(#fabric-pattern)" />` : ""}
-        <polygon points="${starPts}" fill="url(#felt-sheen)" />
-        <polygon points="140,58 163,118 228,121 178,162 196,224 140,187 84,224 102,162 52,121 117,118" fill="none" stroke="${stitchStroke}" stroke-width="2.4" stroke-dasharray="6 5" ${hasStitch ? "" : 'opacity="0"'} />
-        <path d="M140 50 C115 32, 90 42, 102 58 C110 70, 128 60, 140 54 Z" fill="${ribbonHex}" />
-        <path d="M140 50 C165 32, 190 42, 178 58 C170 70, 152 60, 140 54 Z" fill="${ribbonHex}" />
       </g>
     `;
   } else if (shape === "keychain") {
@@ -1098,91 +1092,36 @@ function renderCustomizer() {
       <g filter="url(#piece-shadow)">
         <circle cx="140" cy="38" r="22" fill="none" stroke="#c79b4b" stroke-width="5.5" />
         <line x1="140" y1="60" x2="140" y2="88" stroke="#c79b4b" stroke-width="4.5" />
-        <path d="${keyPath}" fill="${baseHex}" />
-        ${hasPattern ? `<path d="${keyPath}" fill="url(#fabric-pattern)" />` : ""}
-        <path d="${keyPath}" fill="url(#felt-sheen)" />
-        <path d="M140 230 C140 230 76 188 76 145 C76 121 94 104 114 104 C126 104 135 111 140 120 C145 111 154 104 166 104 C186 104 204 121 204 145 C204 188 140 230 140 230 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.2" stroke-dasharray="5 4" ${hasStitch ? "" : 'opacity="0"'} />
+        <path d="${keyPath}" fill="${baseHex}" stroke="${corkStroke}" stroke-width="5" stroke-linejoin="round" />
+        <path d="${keyPath}" fill="${overlayUrl}" />
+        <path d="${keyPath}" fill="url(#foam-sheen)" />
         <path d="M140 104 C120 88, 100 96, 109 111 C116 121, 131 112, 140 107 Z" fill="${ribbonHex}" />
         <path d="M140 104 C160 88, 180 96, 171 111 C164 121, 149 112, 140 107 Z" fill="${ribbonHex}" />
       </g>
     `;
-  } else if (shape === "stocking") {
-    const sockPath = "M104 72 L182 72 L182 178 C182 214 156 238 114 238 C80 238 66 218 68 194 C70 174 88 164 104 160 Z";
-    shapeSvg = `
-      <path d="M174 52 C192 42, 198 60, 182 72" fill="none" stroke="#b58943" stroke-width="3.2" stroke-linecap="round" />
-      <g filter="url(#piece-shadow)">
-        <path d="${sockPath}" fill="${baseHex}" />
-        ${hasPattern ? `<path d="${sockPath}" fill="url(#fabric-pattern)" />` : ""}
-        <path d="${sockPath}" fill="url(#felt-sheen)" />
-        <path d="M112 84 L174 84 L174 178 C174 208 152 228 115 228 C88 228 77 212 79 194 C81 178 96 170 112 167 Z" fill="none" stroke="${stitchStroke}" stroke-width="2.2" stroke-dasharray="5 4" ${hasStitch ? "" : 'opacity="0"'} />
-        <!-- Soft cream cuff -->
-        <rect x="96" y="54" width="94" height="36" rx="10" fill="#f5ede1" stroke="${stitchStroke}" stroke-width="1.6" />
-        <!-- Satin bow on cuff -->
-        <path d="M168 92 C152 76, 134 84, 142 96 C149 105, 161 98, 168 94 Z" fill="${ribbonHex}" />
-        <path d="M168 92 C184 76, 202 84, 194 96 C187 105, 175 98, 168 94 Z" fill="${ribbonHex}" />
-      </g>
-    `;
   } else {
+    const starPts = "140,42 169,114 246,118 186,166 208,242 140,198 72,242 94,166 34,118 111,114";
     shapeSvg = `
+      <line x1="140" y1="4" x2="140" y2="50" stroke="#b58943" stroke-width="2" />
       <g filter="url(#piece-shadow)">
-        <circle cx="140" cy="140" r="88" fill="none" stroke="${baseHex}" stroke-width="20" opacity="0.88" />
-        <circle cx="140" cy="140" r="88" fill="none" stroke="${hasStitch ? stitchStroke : "#183127"}" stroke-width="4" stroke-dasharray="10 7" opacity="0.72" />
-        <image href="assets/layer-holly.png" x="12" y="10" width="132" height="118" transform="rotate(-24 78 69)" />
-        <image href="assets/layer-holly.png" x="136" y="10" width="132" height="118" transform="rotate(62 202 69)" />
-        <image href="assets/layer-holly.png" x="136" y="142" width="132" height="118" transform="rotate(155 202 201)" />
-        <image href="assets/layer-holly.png" x="12" y="142" width="132" height="118" transform="rotate(-118 78 201)" />
-        ${safeText ? `<rect x="74" y="122" width="132" height="36" rx="18" fill="#faf4e4" stroke="#b58943" stroke-width="1.6" />` : ""}
-        <path d="M138 226 C126 248, 118 262, 114 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
-        <path d="M142 226 C154 248, 162 262, 166 274" stroke="${ribbonHex}" stroke-width="8" stroke-linecap="round" fill="none" />
-        <path d="M140 222 C108 198, 78 210, 92 230 C102 244, 126 232, 140 225 Z" fill="${ribbonHex}" />
-        <path d="M140 222 C172 198, 202 210, 188 230 C178 244, 154 232, 140 225 Z" fill="${ribbonHex}" />
+        <polygon points="${starPts}" fill="${baseHex}" stroke="${corkStroke}" stroke-width="5.5" stroke-linejoin="round" />
+        <polygon points="${starPts}" fill="${overlayUrl}" />
+        <polygon points="${starPts}" fill="url(#foam-sheen)" />
+        <path d="M140 50 C115 32, 90 42, 102 58 C110 70, 128 60, 140 54 Z" fill="${ribbonHex}" />
+        <path d="M140 50 C165 32, 190 42, 178 58 C170 70, 152 60, 140 54 Z" fill="${ribbonHex}" />
       </g>
     `;
   }
 
-  // Live Appliqué / Center Detail
-  const bowX = shape === "stocking" ? 168 : 140;
-  const bowY = shape === "wreath" ? 224 : shape === "star" ? 53 : shape === "keychain" ? 106 : shape === "stocking" ? 94 : 78;
-  let finishSvg = "";
-  if (finish === "pearl") {
-    finishSvg = `<circle cx="${bowX}" cy="${bowY}" r="7.5" fill="#fffaf2" stroke="#b58943" stroke-width="2" />`;
-  } else if (finish === "wood") {
-    finishSvg = `
-      <g transform="translate(${bowX}, ${bowY})">
-        <circle cx="0" cy="0" r="9.5" fill="#cfa678" stroke="#8a6239" stroke-width="1.6" />
-        <circle cx="-2.8" cy="-2.2" r="1.2" fill="#6f4c2a" />
-        <circle cx="2.8" cy="-2.2" r="1.2" fill="#6f4c2a" />
-        <circle cx="-2.8" cy="2.6" r="1.2" fill="#6f4c2a" />
-        <circle cx="2.8" cy="2.6" r="1.2" fill="#6f4c2a" />
-      </g>`;
-  } else if (finish === "bell") {
-    finishSvg = `
-      <g transform="translate(${bowX}, ${bowY + 4})">
-        <circle cx="0" cy="4" r="8.5" fill="#d4a853" stroke="#8c6825" stroke-width="1.4" />
-        <path d="M-5 5 L5 5" stroke="#6f4c12" stroke-width="1.4" stroke-linecap="round" />
-        <circle cx="0" cy="5" r="2.2" fill="#6f4c12" />
-      </g>`;
-  } else if (finish === "holly") {
-    finishSvg = `
-      <g transform="translate(${bowX}, ${bowY})">
-        <path d="M0 0 C-10 -8, -18 -2, -16 6 C-10 4, -5 6, 0 0 Z" fill="#1f4a38" />
-        <path d="M0 0 C10 -8, 18 -2, 16 6 C10 4, 5 6, 0 0 Z" fill="#275c46" />
-        <circle cx="-3" cy="2" r="3" fill="#a82020" />
-        <circle cx="3" cy="2" r="3" fill="#a82020" />
-        <circle cx="0" cy="-2" r="3" fill="#c22929" />
-      </g>`;
-  } else if (finish === "goldstar") {
-    finishSvg = `
-      <g transform="translate(${bowX}, ${bowY})">
-        <polygon points="0,-11 3,-3 11,-3 5,2 7,10 0,5 -7,10 -5,2 -11,-3 -3,-3" fill="#e0b865" stroke="#9b7328" stroke-width="1.1" />
-      </g>`;
-  }
+  const bowY = shape === "keychain" ? 106 : shape === "heart" ? 78 : 53;
+  const finishSvg =
+    finish === "pearl"
+      ? `<circle cx="140" cy="${bowY}" r="7.2" fill="#fffaf2" stroke="#d5c6b0" stroke-width="1.6" />`
+      : "";
 
-  const textX = shape === "stocking" ? 143 : 140;
-  const textY = shape === "wreath" ? 146 : shape === "keychain" ? 174 : shape === "stocking" ? 78 : 160;
-  const textColor = shape === "wreath" || shape === "stocking" ? "#1d2c3a" : textFill;
+  const textY = shape === "keychain" ? 174 : 158;
   const textSvg = safeText
-    ? `<text x="${textX}" y="${textY}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="${shape === "stocking" ? 18 : 22}" font-weight="600" fill="${textColor}">${safeText}</text>`
+    ? `<text x="140" y="${textY}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="24" font-weight="600" fill="${textFill}">${safeText}</text>`
     : "";
 
   svg.innerHTML = defs + shapeSvg + finishSvg + textSvg;
@@ -1197,22 +1136,22 @@ function renderCustomizer() {
 
   if (titleEl) titleEl.textContent = `${customState.shapeLabel} • ${qty === 1 ? "1 un" : `${qty} un`}`;
   if (sumEl) {
-    sumEl.textContent = `${customState.baseName} • ${customState.patternName} • ${customState.stitchName} • Laço ${customState.ribbonName}`;
+    sumEl.textContent = [customState.baseName, `Laço ${customState.ribbonName}`, customState.finishLabel].filter(Boolean).join(" • ");
   }
   if (specsEl) {
     specsEl.innerHTML = [
+      "Base em Cortiça",
       customState.baseName,
-      customState.patternName,
-      customState.stitchName,
       `Laço ${customState.ribbonName}`,
       customState.finishLabel
     ]
+      .filter(Boolean)
       .map((s) => `<span>${s}</span>`)
       .join("");
   }
   if (priceEl) priceEl.textContent = formatEur(total);
   if (unitEl) {
-    unitEl.textContent = [discountNote, giftbox ? "Inclui Caixa de Presente B&D" : "Inclui Saco de Atelier"]
+    unitEl.textContent = [discountNote, giftbox ? "Inclui Embalagem Presente B&D" : "Inclui Saco de Atelier"]
       .filter(Boolean)
       .join(" • ");
   }
@@ -1389,14 +1328,13 @@ function initSwatches() {
     orderCustomBtn.addEventListener("click", () => {
       const item = buildCustomBagItem();
       const msg = [
-        "Olá Bella & Daniel! Criei esta peça no vosso Estúdio de Personalização:",
+        "Olá Bella & Daniel! Criei este pendente de cortiça no vosso Estúdio de Personalização:",
         `• Peça: ${item.title} (${item.qty} un)`,
-        `• Tecido: ${item.baseName} (${item.patternName})`,
-        `• Ponto: ${item.stitchName}`,
+        `• Cor / Espuma Brilhante: ${item.baseName}`,
         `• Laço de Cetim: ${item.ribbonName}`,
-        `• Aplique: ${item.finishLabel}`,
+        item.finishLabel ? `• Detalhe no Laço: ${item.finishLabel}` : null,
         item.names.length ? `• Nomes (${item.names.length}): ${item.names.join(" | ")}` : null,
-        `• Embalagem: ${item.giftbox ? "Caixa de Presente B&D" : "Saco de Atelier"}`,
+        `• Embalagem: ${item.giftbox ? "Embalagem Presente B&D" : "Saco de Atelier"}`,
         item.note ? `• Nota: ${item.note}` : null,
         `• Estimativa: ${formatEur(item.total)}`
       ]
