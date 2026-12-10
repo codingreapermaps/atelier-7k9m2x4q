@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bella & Daniel" />
+  <meta name="theme-color" content="#191816" />
+  <title>Bella &amp; Daniel — Painel de Gestão &amp; Guia de Alfaiataria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ecrã de Login Privado (Supabase PostgreSQL / VPS) -->
+  <div class="login-overlay hidden" id="login-overlay">
+    <div class="login-card">
+      <div class="brand-mark" style="margin:0 auto 12px;width:54px;height:54px;font-size:1.4rem;">B&amp;D</div>
+      <h2>Bella &amp; Daniel</h2>
+      <p class="muted" id="login-subtitle" style="margin-bottom:16px;">Acesso privado à base de dados PostgreSQL do atelier.</p>
+
+      <div class="phase-switch" style="justify-content:center;margin-bottom:14px;" id="auth-mode-tabs">
+        <button class="phase-pill active" id="tab-auth-login" type="button">Entrar</button>
+        <button class="phase-pill" id="tab-auth-signup" type="button">Criar Conta (1.ª vez)</button>
+      </div>
+
+      <form id="login-form" class="sale-modal-form">
+        <label id="login-name-wrap" class="hidden">
+          <span>Quem és?</span>
+          <select id="login-display-name">
+            <option value="Daniel">Daniel</option>
+            <option value="Bella">Bella</option>
+          </select>
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" id="login-email" placeholder="ex: daniel@email.com" required autocomplete="email" />
+        </label>
+        <label>
+          <span>Palavra-passe (mín. 6 caracteres)</span>
+          <input type="password" id="login-pass" placeholder="Introduz a tua palavra-passe" required minlength="6" autocomplete="current-password" />
+        </label>
+        <p class="login-error hidden" id="login-error"></p>
+        <p class="login-info hidden" id="login-info"></p>
+        <button type="submit" class="btn btn-primary btn-lg" id="login-submit-btn">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">B&amp;D</div>
+        <div class="brand-text">
+          <h1>Bella &amp; Daniel</h1>
+          <span>Atelier de Alfaiataria</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <div class="nav-group-label">Comando</div>
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-icon">◈</span>
+          <span>Visão Geral</span>
+        </button>
+        <button class="nav-item" data-tab="orders">
+          <span class="nav-icon">✉</span>
+          <span>Encomendas do Site</span>
+          <span class="nav-badge" id="badge-orders">0</span>
+        </button>
+
+        <div class="nav-group-label">Finanças &amp; Faturação</div>
+        <button class="nav-item" data-tab="finance">
+          <span class="nav-icon">€</span>
+          <span>Finanças &amp; Despesas</span>
+          <span class="nav-badge" id="badge-finance">0€</span>
+        </button>
+        <button class="nav-item" data-tab="business">
+          <span class="nav-icon">⊞</span>
+          <span>Preçário &amp; Clientes</span>
+        </button>
+
+        <div class="nav-group-label">Produção &amp; Stock</div>
+        <button class="nav-item" data-tab="present">
+          <span class="nav-icon">★</span>
+          <span>Peças &amp; Stock</span>
+          <span class="nav-badge" id="badge-present">0/6</span>
+        </button>
+        <button class="nav-item" data-tab="shopping">
+          <span class="nav-icon">✂</span>
+          <span>Lista de Compras</span>
+          <span class="nav-badge" id="badge-shopping">0€</span>
+        </button>
+        <button class="nav-item" data-tab="patterns">
+          <span class="nav-icon">◫</span>
+          <span>Futuro: Moldes</span>
+          <span class="nav-badge" id="badge-patterns">0/7</span>
+        </button>
+
+        <div class="nav-group-label">Organização &amp; Legal</div>
+        <button class="nav-item" data-tab="checklist">
+          <span class="nav-icon">✓</span>
+          <span>Checklist &amp; Plano</span>
+          <span class="nav-badge" id="badge-checklist">0%</span>
+        </button>
+        <button class="nav-item" data-tab="legal">
+          <span class="nav-icon">§</span>
+          <span>Guia: Abrir Atividade</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-box">
+          <p class="sync-title">Guardar &amp; Partilhar</p>
+          <p class="sync-desc">Os dados ficam guardados automaticamente neste navegador. Exporte para partilhar entre computadores.</p>
+          <div class="sync-actions">
+            <button class="btn btn-outline btn-sm" id="btn-export">Exportar JSON</button>
+            <label class="btn btn-outline btn-sm" for="input-import">Importar</label>
+            <input type="file" id="input-import" accept=".json" hidden />
+          </div>
+        </div>
+        <button class="btn-reset" id="btn-reset" title="Repor dados iniciais">Repor dados de origem</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand-mark">B&amp;D</div>
+          <div>
+            <h2 id="page-title">Visão Geral</h2>
+            <p id="page-subtitle">O vosso guia completo e painel de gestão para lançar a alfaiataria do zero.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="save-indicator" id="save-indicator">● Guardado</span>
+          <button class="btn btn-outline-dark btn-sm hidden" id="btn-logout" type="button">Sair</button>
+          <button class="btn btn-outline-dark btn-sm mobile-sync-btn" id="btn-open-sync" type="button">Sincronizar</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: VISÃO GERAL -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="quick-nav-mobile" aria-label="Atalhos rápidos">
+          <button class="quick-tile tile-highlight" data-jump="finance">
+            <span class="quick-emoji">€</span>
+            <strong>Finanças &amp; Despesas</strong>
+            <span>Vendas, gastos e lucro real</span>
+          </button>
+          <button class="quick-tile" data-jump="present">
+            <span class="quick-emoji">★</span>
+            <strong>Peças &amp; Stock</strong>
+            <span>Fotos, Pinterest e vender</span>
+          </button>
+          <button class="quick-tile" data-jump="shopping">
+            <span class="quick-emoji">✂</span>
+            <strong>Compras</strong>
+            <span>Kit inicial + Futuro</span>
+          </button>
+          <button class="quick-tile" data-jump="checklist">
+            <span class="quick-emoji">✓</span>
+            <strong>Checklist</strong>
+            <span>Passo a passo</span>
+          </button>
+          <button class="quick-tile quick-tile-wide" data-jump="legal">
+            <span class="quick-emoji">§</span>
+            <div>
+              <strong>Guia: Como Abrir Atividade (PT)</strong>
+              <span>Finanças, IVA 15.000€, IRS, Seguro e Software</span>
+            </div>
+          </button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Lucro Líquido Real</span>
+            <strong class="kpi-value accent" id="kpi-real-profit">0 €</strong>
+            <span class="kpi-sub" id="kpi-real-flow">Faturado 0€ − Despesas 0€</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Limite IVA (15.000 €)</span>
+            <strong class="kpi-value" id="kpi-vat-pct">0%</strong>
+            <div class="progress-bar"><div class="progress-fill green" id="kpi-vat-bar"></div></div>
+            <span class="kpi-sub" id="kpi-vat-sub">Faltam 15.000 € de margem</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Checklist Geral</span>
+            <strong class="kpi-value" id="kpi-checklist">0%</strong>
+            <div class="progress-bar"><div class="progress-fill" id="kpi-checklist-bar"></div></div>
+            <span class="kpi-sub" id="kpi-checklist-sub">0 de 0 tarefas concluídas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Kit Presente / Futuro</span>
+            <strong class="kpi-value" id="kpi-present-budget">0 €</strong>
+            <span class="kpi-sub" id="kpi-present-sub">Alfaiataria essencial: 0 €</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Roadmap -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Roteiro de Lançamento (5 Fases)</h3>
+                <p class="muted">Passo a passo recomendado para sair do zero até às primeiras peças vendidas.</p>
+              </div>
+            </div>
+            <div class="roadmap" id="roadmap-list"></div>
+          </div>
+
+          <!-- Notas & Próximos Passos -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Mural Bella &amp; Daniel</h3>
+                <p class="muted">Decisões rápidas, ideias de nome, fornecedores ou lembretes entre vocês.</p>
+              </div>
+            </div>
+            <form class="inline-form" id="note-form">
+              <input type="text" id="note-text" placeholder="Ex: Visitar loja de tecidos no sábado..." required />
+              <select id="note-author">
+                <option value="Ambos">Ambos</option>
+                <option value="Bella">Bella</option>
+                <option value="Daniel">Daniel</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Adicionar</button>
+            </form>
+            <div class="notes-list" id="notes-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB NOVA: PRESENTE — PEÇAS, STOCK & VENDAS -->
+      <section class="tab-panel" id="tab-present">
+        <div class="guide-banner present-banner">
+          <div>
+            <h3>Inventário &amp; Vendas (Presente)</h3>
+            <p>Adicionem aqui as peças que produzem (decoração, acessórios, casa ou épocas festivas) usando <strong>+ / −</strong> no stock. Quando venderem, toquem em <strong>Registar Venda</strong> — o stock desce sozinho e o lucro entra logo nas contas!</p>
+          </div>
+          <div class="banner-actions">
+            <button class="btn btn-primary" id="btn-open-sale-top" type="button">+ Registar Venda</button>
+            <button class="btn btn-outline-light" id="toggle-present-form" type="button">+ Nova Peça</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid compact">
+          <div class="kpi-card">
+            <span class="kpi-label">Peças em Stock</span>
+            <strong class="kpi-value" id="pres-kpi-stock">0</strong>
+            <span class="kpi-sub">Prontas para vender</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Faturado</span>
+            <strong class="kpi-value accent" id="pres-kpi-revenue">0 €</strong>
+            <span class="kpi-sub" id="pres-kpi-sales-count">0 vendas registadas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lucro Estimado</span>
+            <strong class="kpi-value" id="pres-kpi-profit">0 €</strong>
+            <span class="kpi-sub">Receita menos materiais</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Fundo Alfaiataria (50%)</span>
+            <strong class="kpi-value" style="color:var(--forest);" id="pres-kpi-fund">0 €</strong>
+            <span class="kpi-sub">Poupado p/ máquinas</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters">
+            <select id="filter-present-cat">
+              <option value="all">Todas as categorias</option>
+              <option value="Decoração">Decoração</option>
+              <option value="Acessórios">Acessórios</option>
+              <option value="Casa & Têxtil">Casa &amp; Têxtil</option>
+              <option value="Sazonal / Festivo">Sazonal / Festivo</option>
+            </select>
+          </div>
+          <button class="btn btn-outline-dark" data-jump="shopping" type="button">Ver Lista de Materiais →</button>
+        </div>
+
+        <form class="card add-form hidden" id="present-form">
+          <input type="text" id="pr-name" placeholder="Nome da peça (ex: Porta-chaves personalizado)" required />
+          <select id="pr-cat">
+            <option value="Decoração">Decoração</option>
+            <option value="Acessórios">Acessórios</option>
+            <option value="Casa & Têxtil">Casa &amp; Têxtil</option>
+            <option value="Sazonal / Festivo">Sazonal / Festivo</option>
+          </select>
+          <input type="text" id="pr-skill" placeholder="Nível (ex: Sem máquina / Costura reta)" required />
+          <input type="number" id="pr-cost" step="0.5" min="0" placeholder="Custo materiais (€)" required />
+          <input type="number" id="pr-price" step="0.5" min="0" placeholder="Preço venda (€)" required />
+          <input type="text" id="pr-materials" placeholder="Materiais necessários" />
+          <input type="text" id="pr-image" placeholder="Link de foto / imagem (opcional)" />
+          <input type="text" id="pr-tip" placeholder="Dica de venda ou pack" />
+          <button type="submit" class="btn btn-primary">Guardar Peça</button>
+        </form>
+        <input type="file" id="product-photo-input" accept="image/*" hidden />
+
+        <div class="patterns-grid" id="present-grid"></div>
+      </section>
+
+      <!-- TAB 2: CHECKLIST DE ARRANQUE -->
+      <section class="tab-panel" id="tab-checklist">
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <select id="filter-check-phase">
+                <option value="all">Presente + Futuro</option>
+                <option value="Presente">★ Só Presente (Renda Agora)</option>
+                <option value="Futuro">◫ Só Futuro (Alfaiataria)</option>
+              </select>
+              <select id="filter-check-cat">
+                <option value="all">Todas as categorias</option>
+                <option value="Renda Imediata & Vendas">Renda Imediata &amp; Vendas</option>
+                <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
+                <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
+                <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
+                <option value="Marca & Lançamento">Marca &amp; Lançamento</option>
+              </select>
+              <select id="filter-check-owner">
+                <option value="all">Todos os responsáveis</option>
+                <option value="Ambos">Ambos</option>
+                <option value="Bella">Bella</option>
+                <option value="Daniel">Daniel</option>
+              </select>
+              <select id="filter-check-status">
+                <option value="all">Todos os estados</option>
+                <option value="pending">Pendentes</option>
+                <option value="done">Concluídos</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="toggle-check-form">+ Nova Tarefa</button>
+          </div>
+
+          <form class="add-form hidden" id="check-form">
+            <input type="text" id="check-title" placeholder="Título da tarefa..." required />
+            <input type="text" id="check-detail" placeholder="Dica ou nota (opcional)" />
+            <select id="check-phase">
+              <option value="Presente">Presente (Renda Agora)</option>
+              <option value="Futuro">Futuro (Alfaiataria)</option>
+            </select>
+            <select id="check-cat">
+              <option value="Renda Imediata & Vendas">Renda Imediata &amp; Vendas</option>
+              <option value="Legal & Fiscal">Legal &amp; Fiscal (PT)</option>
+              <option value="Espaço & Atelier">Espaço &amp; Atelier</option>
+              <option value="Técnica & Moldes">Técnica &amp; Moldes</option>
+              <option value="Marca & Lançamento">Marca &amp; Lançamento</option>
+            </select>
+            <select id="check-owner">
+              <option value="Ambos">Ambos</option>
+              <option value="Bella">Bella</option>
+              <option value="Daniel">Daniel</option>
+            </select>
+            <select id="check-priority">
+              <option value="Alta">Prioridade Alta</option>
+              <option value="Média" selected>Prioridade Média</option>
+              <option value="Baixa">Prioridade Baixa</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </form>
+
+          <div id="checklist-container" class="checklist-groups"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LISTA DE COMPRAS -->
+      <section class="tab-panel" id="tab-shopping">
+        <div class="phase-switch" role="tablist" aria-label="Fase de compras">
+          <button class="phase-pill active" data-shop-phase="Presente" type="button">★ Presente (Artesanato &amp; Decoração)</button>
+          <button class="phase-pill" data-shop-phase="Futuro" type="button">◫ Futuro (Alfaiataria)</button>
+          <button class="phase-pill" data-shop-phase="all" type="button">Ver Tudo</button>
+        </div>
+
+        <div class="kpi-grid compact">
+          <div class="kpi-card">
+            <span class="kpi-label">Kit Inicial (Presente)</span>
+            <strong class="kpi-value accent" id="shop-present-total">0 €</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Vista Atual (Total)</span>
+            <strong class="kpi-value" id="shop-total">0 €</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Já Comprado</span>
+            <strong class="kpi-value" id="shop-bought">0 €</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Falta Comprar</span>
+            <strong class="kpi-value" id="shop-remaining">0 €</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <select id="filter-shop-cat">
+                <option value="all">Todas as categorias</option>
+                <option value="Artesanato & Decoração">Artesanato &amp; Decoração</option>
+                <option value="Máquinas">Máquinas</option>
+                <option value="Corte & Medição">Corte &amp; Medição</option>
+                <option value="Prova & Acabamento">Prova &amp; Acabamento</option>
+                <option value="Tecidos & Aviamentos">Tecidos &amp; Aviamentos</option>
+                <option value="Mobiliário">Mobiliário</option>
+              </select>
+              <select id="filter-shop-tier">
+                <option value="all">Todas as prioridades</option>
+                <option value="Essencial">Essencial (Dia 1)</option>
+                <option value="Recomendado">Recomendado</option>
+                <option value="Fase 2">Fase 2 (Crescimento)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="toggle-shop-form">+ Novo Item</button>
+          </div>
+
+          <form class="add-form hidden" id="shop-form">
+            <input type="text" id="shop-name" placeholder="Nome do material ou equipamento..." required />
+            <select id="shop-phase">
+              <option value="Presente">Presente (Artesanato &amp; Decoração)</option>
+              <option value="Futuro">Futuro (Alfaiataria)</option>
+            </select>
+            <select id="shop-cat">
+              <option value="Artesanato & Decoração">Artesanato &amp; Decoração</option>
+              <option value="Máquinas">Máquinas</option>
+              <option value="Corte & Medição">Corte &amp; Medição</option>
+              <option value="Prova & Acabamento">Prova &amp; Acabamento</option>
+              <option value="Tecidos & Aviamentos">Tecidos &amp; Aviamentos</option>
+              <option value="Mobiliário">Mobiliário</option>
+            </select>
+            <select id="shop-tier">
+              <option value="Essencial">Essencial (Dia 1)</option>
+              <option value="Recomendado">Recomendado</option>
+              <option value="Fase 2">Fase 2 (Crescimento)</option>
+            </select>
+            <input type="number" id="shop-qty" value="1" min="1" placeholder="Qtd" required />
+            <input type="number" id="shop-price" step="0.01" min="0" placeholder="Preço unit. (€)" required />
+            <input type="text" id="shop-note" placeholder="Marca sugerida / nota" />
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">✓</th>
+                  <th>Item &amp; Notas</th>
+                  <th>Categoria</th>
+                  <th>Prioridade</th>
+                  <th>Qtd</th>
+                  <th>Unitário (€)</th>
+                  <th>Subtotal</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="shopping-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GUIA DE MOLDES -->
+      <section class="tab-panel" id="tab-patterns">
+        <div class="guide-banner">
+          <div>
+            <h3>Por que moldes começar numa Alfaiataria?</h3>
+            <p>Não comecem logo pelo blazer completo! O percurso mais sólido e rentável é dominar primeiro <strong>Calça Clássica</strong>, <strong>Camisa por Medida</strong> e <strong>Saia Reta</strong> (Nível 1), avançar para <strong>Colete</strong> (Nível 2 — introduz entretela e bolsos de vivo sem manga) e só então passar ao <strong>Blazer Half-Canvas</strong> e <strong>Sobretudo</strong> (Nível 3). Testem sempre cada molde em <em>algodão cru (toile)</em> antes de cortar lã ou linho.</p>
+          </div>
+          <button class="btn btn-primary" id="toggle-pattern-form">+ Novo Molde</button>
+        </div>
+
+        <form class="card add-form hidden" id="pattern-form">
+          <input type="text" id="pat-name" placeholder="Nome do molde (ex: Calça Gurkha)" required />
+          <select id="pat-level">
+            <option value="Nível 1 — Começar Aqui">Nível 1 — Começar Aqui</option>
+            <option value="Nível 2 — Intermédio">Nível 2 — Intermédio</option>
+            <option value="Nível 3 — Peça Assinatura">Nível 3 — Peça Assinatura</option>
+          </select>
+          <input type="text" id="pat-fabric" placeholder="Tecido recomendado (ex: Lã fria 260g)" required />
+          <input type="text" id="pat-hours" placeholder="Tempo médio (ex: 6–8h)" required />
+          <input type="text" id="pat-measures" placeholder="Medidas chave (ex: Cintura, Anca, Gancho)" />
+          <input type="text" id="pat-tip" placeholder="Dica técnica ou objetivo" />
+          <button type="submit" class="btn btn-primary">Guardar Molde</button>
+        </form>
+
+        <div class="patterns-grid" id="patterns-grid"></div>
+      </section>
+
+      <!-- TAB NOVA: FINANÇAS, DESPESAS & FATURAÇÃO -->
+      <section class="tab-panel" id="tab-finance">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Faturado (Vendas)</span>
+            <strong class="kpi-value" id="fin-revenue">0 €</strong>
+            <span class="kpi-sub" id="fin-pending-sub">Por receber: 0 €</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Despesas</span>
+            <strong class="kpi-value" style="color:var(--danger);" id="fin-expenses">0 €</strong>
+            <span class="kpi-sub" id="fin-expenses-count">0 despesas registadas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lucro Líquido Real</span>
+            <strong class="kpi-value accent" id="fin-net-profit">0 €</strong>
+            <span class="kpi-sub" id="fin-fund-sub">Fundo Alfaiataria (50%): 0 €</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Estimativa IRS (15%*)</span>
+            <strong class="kpi-value" id="fin-irs-base">0 €</strong>
+            <span class="kpi-sub">Base tributável (Regime Simplificado)</span>
+          </div>
+        </div>
+
+        <!-- Medidor de Limite IVA (Artigo 53.º — 15.000 €/ano) -->
+        <div class="card vat-card" style="margin-bottom: 20px;">
+          <div class="vat-header">
+            <div>
+              <strong>Medidor de Isenção de IVA (Artigo 53.º — Limite 15.000 €/ano)</strong>
+              <span class="muted" id="fin-vat-text">0,00 € faturados de 15.000 € (0%)</span>
+            </div>
+            <span class="pill pill-media" id="fin-vat-pill">Dentro da Isenção</span>
+          </div>
+          <div class="progress-bar" style="height:10px;margin-top:10px;">
+            <div class="progress-fill green" id="fin-vat-bar"></div>
+          </div>
+        </div>
+
+        <!-- Sub-navegação limpa: Vendas vs Despesas -->
+        <div class="phase-switch" role="tablist" aria-label="Vista financeira">
+          <button class="phase-pill active" data-fin-view="sales" type="button">💶 Faturação &amp; Vendas</button>
+          <button class="phase-pill" data-fin-view="expenses" type="button">🧾 Despesas &amp; Compras</button>
+        </div>
+
+        <!-- Bloco Vendas & Faturação -->
+        <div class="card" id="fin-panel-sales">
+          <div class="toolbar">
+            <div>
+              <h3>Faturação &amp; Vendas</h3>
+              <p class="muted">Registem vendas, controlem quem pagou e marquem se a Fatura-Recibo já foi emitida no Vendus/AT.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-open-sale-biz" type="button">+ Registar Nova Venda</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Comprador</th>
+                  <th>Peça</th>
+                  <th>Qtd</th>
+                  <th>Pagamento</th>
+                  <th>Estado</th>
+                  <th>Fatura AT?</th>
+                  <th>Total</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="sales-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bloco Despesas -->
+        <div class="card hidden" id="fin-panel-expenses">
+          <div class="toolbar">
+            <div>
+              <h3>Registo de Despesas</h3>
+              <p class="muted">Controlo interno real de materiais, envios CTT, software, seguro e marketing (mesmo em Regime Simplificado).</p>
+            </div>
+            <button class="btn btn-primary" id="toggle-expense-form" type="button">+ Nova Despesa</button>
+          </div>
+
+          <form class="add-form hidden" id="expense-form">
+            <input type="text" id="exp-desc" placeholder="Descrição (ex: Feltro e fitas, CTT, Vendus...)" required />
+            <select id="exp-cat">
+              <option value="Materiais">Materiais &amp; Tecidos</option>
+              <option value="Envios / CTT">Envios / CTT &amp; Embalagens</option>
+              <option value="Equipamento">Equipamento &amp; Ferramentas</option>
+              <option value="Software & Seguro">Software, Seguro &amp; Taxas</option>
+              <option value="Marketing">Marketing / Publicidade</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <input type="number" id="exp-amount" step="0.01" min="0" placeholder="Valor (€)" required />
+            <select id="exp-who">
+              <option value="Conta Projeto">Conta Projeto</option>
+              <option value="Daniel">Daniel</option>
+              <option value="Bella">Bella</option>
+            </select>
+            <select id="exp-nif">
+              <option value="Sim">Fatura c/ NIF ✓</option>
+              <option value="Não">Sem fatura NIF</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Guardar Despesa</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Pago por</th>
+                  <th>Fatura NIF</th>
+                  <th>Valor</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PREÇÁRIO & CLIENTES -->
+      <section class="tab-panel" id="tab-business">
+        <div class="legal-shortcut-bar">
+          <div>
+            <strong>Dúvidas sobre Finanças, IVA, IRS ou Abrir Atividade?</strong>
+            <span class="muted">Consultem o passo a passo simplificado para Portugal.</span>
+          </div>
+          <button class="btn btn-outline-dark" data-jump="legal" type="button">Abrir Guia Legal →</button>
+        </div>
+
+        <div class="two-col">
+          <!-- Calculadora de Preço -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Calculadora de Preço de Peça</h3>
+                <p class="muted">Definam preços sustentáveis desde o primeiro cliente.</p>
+              </div>
+            </div>
+            <div class="calc-grid">
+              <label>
+                <span>Tecido + Forro (€)</span>
+                <input type="number" id="calc-fabric" value="65" min="0" step="1" />
+              </label>
+              <label>
+                <span>Aviamentos &amp; Entretelas (€)</span>
+                <input type="number" id="calc-trims" value="18" min="0" step="1" />
+              </label>
+              <label>
+                <span>Horas de Trabalho</span>
+                <input type="number" id="calc-hours" value="8" min="0.5" step="0.5" />
+              </label>
+              <label>
+                <span>Valor/Hora do Atelier (€)</span>
+                <input type="number" id="calc-rate" value="22" min="1" step="1" />
+              </label>
+              <label>
+                <span>Custos Indiretos / Peça (€)</span>
+                <input type="number" id="calc-overhead" value="15" min="0" step="1" />
+              </label>
+              <label>
+                <span>Margem de Lucro (%)</span>
+                <input type="number" id="calc-margin" value="30" min="0" max="200" step="5" />
+              </label>
+            </div>
+            <div class="calc-results">
+              <div class="calc-row">
+                <span>Custo Total de Produção</span>
+                <strong id="res-cost">0 €</strong>
+              </div>
+              <div class="calc-row">
+                <span>Preço Sugerido (s/ IVA)</span>
+                <strong id="res-net">0 €</strong>
+              </div>
+              <div class="calc-row highlight">
+                <span>Preço Final ao Cliente (c/ IVA 23%)</span>
+                <strong id="res-gross">0 €</strong>
+              </div>
+              <div class="calc-row">
+                <span>Lucro Líquido Estimado / Peça</span>
+                <strong class="accent" id="res-profit">0 €</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custos Fixos Mensais -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Custos Fixos Mensais &amp; Break-even</h3>
+                <p class="muted">Quanto precisam de faturar por mês para cobrir o atelier.</p>
+              </div>
+            </div>
+            <form class="inline-form" id="fixed-form">
+              <input type="text" id="fixed-name" placeholder="Ex: Renda, Contabilidade, Luz..." required />
+              <input type="number" id="fixed-amount" placeholder="€/mês" min="0" step="1" required style="max-width:110px;" />
+              <button type="submit" class="btn btn-primary">+</button>
+            </form>
+            <div id="fixed-list" class="fixed-list"></div>
+            <div class="fixed-summary">
+              <div>
+                <span>Total Custos Fixos / Mês</span>
+                <strong id="fixed-total">0 €</strong>
+              </div>
+              <div>
+                <span>Peças/mês p/ cobrir custos*</span>
+                <strong class="accent" id="fixed-breakeven">0 peças</strong>
+              </div>
+            </div>
+            <p class="tiny-note">*Baseado no lucro líquido por peça da calculadora ao lado.</p>
+          </div>
+        </div>
+
+        <!-- Clientes Piloto & Fichas de Medidas -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="toolbar">
+            <div>
+              <h3>Fichas de Clientes &amp; Medidas</h3>
+              <p class="muted">Comecem por registar amigos, familiares e primeiros clientes piloto.</p>
+            </div>
+            <button class="btn btn-primary" id="toggle-client-form">+ Novo Cliente</button>
+          </div>
+
+          <form class="add-form hidden" id="client-form">
+            <input type="text" id="cli-name" placeholder="Nome do cliente" required />
+            <input type="text" id="cli-piece" placeholder="Peça (ex: Calça Lã Cinza)" required />
+            <select id="cli-status">
+              <option value="Orçamento">Orçamento</option>
+              <option value="Medidas Tiradas">Medidas Tiradas</option>
+              <option value="1ª Prova">1ª Prova</option>
+              <option value="2ª Prova">2ª Prova</option>
+              <option value="Entregue">Entregue</option>
+            </select>
+            <input type="text" id="cli-measures" placeholder="Medidas (ex: Peito 98 | Cintura 84 | Anca 100 | Manga 63)" />
+            <input type="number" id="cli-price" placeholder="Valor (€)" min="0" step="1" />
+            <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Peça</th>
+                  <th>Medidas Principais</th>
+                  <th>Estado</th>
+                  <th>Valor</th>
+                  <th style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="clients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <!-- TAB 6: GUIA LEGAL — COMO ABRIR ATIVIDADE (PORTUGAL) -->
+      <section class="tab-panel" id="tab-legal">
+        <div class="guide-banner legal-banner">
+          <div>
+            <h3>Guia Simplificado: Abrir Atividade em Portugal</h3>
+            <p>Tudo explicado em linguagem simples para começarem a vender <strong>de forma 100% legal e segura</strong>, sem custos desnecessários e mantendo o trabalho por conta de outrem.</p>
+          </div>
+        </div>
+
+        <!-- 4 Regras de Ouro -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">1. Abrir Atividade (ENI)</span>
+            <strong class="kpi-value accent">0 €</strong>
+            <span class="kpi-sub">Gratuito no Portal das Finanças com o teu NIF pessoal.</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">2. Segurança Social</span>
+            <strong class="kpi-value" style="color:var(--forest);">Isento*</strong>
+            <span class="kpi-sub">Se já descontas por conta de outrem (≥ 1 IAS/mês).</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">3. IVA (Artigo 53.º)</span>
+            <strong class="kpi-value">Isento*</strong>
+            <span class="kpi-sub">Sem cobrar IVA enquanto abaixo do limite anual.</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">4. IRS (Venda Peças)</span>
+            <strong class="kpi-value">15%</strong>
+            <span class="kpi-sub">No Regime Simplificado só tributa 15% do faturado.</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Passo a passo interativo -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Passo a Passo para Abrir de Forma Segura</h3>
+                  <p class="muted">Podem ir marcando cada etapa à medida que avançam.</p>
+                </div>
+              </div>
+              <div id="legal-steps-list" class="legal-steps"></div>
+            </div>
+
+            <!-- Teste Interativo: Quando passar para Contabilidade Organizada / Lda. -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Estás pronto para Contabilidade Organizada / Lda.?</h3>
+                  <p class="muted">Marca os pontos que já se aplicam a ti para saberes quando compensa dar o próximo salto.</p>
+                </div>
+              </div>
+              <div class="legal-steps" id="upgrade-checks">
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Despesas reais acima de 85% do faturado</h4>
+                    <p>Gastas quase tudo em materiais, publicidade ou equipamento (e o Regime Simplificado já não compensa).</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Faturação alta (30.000 €–50.000 €+/ano) e IRS alto</h4>
+                    <p>O lucro já te empurra para escalões de IRS de 35%+ onde o IRC de uma Lda. sai mais barato.</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Vais alugar atelier/loja, contratar ou ser sócio oficial com a Bella</h4>
+                    <p>Precisas de proteger o património pessoal e deduzir rendas, máquinas e salários.</p>
+                  </div>
+                </label>
+                <label class="legal-step-card">
+                  <input type="checkbox" class="upgrade-chk" />
+                  <div>
+                    <h4>Faturação acima de 200.000 €/ano (Obrigatório por lei)</h4>
+                    <p>Passagem automática e obrigatória para Contabilidade Organizada.</p>
+                  </div>
+                </label>
+              </div>
+              <div id="upgrade-verdict" class="verdict-box verdict-stay">
+                <strong>🟢 Recomendação Atual: Continua no Regime Simplificado!</strong>
+                <p>Enquanto nenhum destes pontos se aplicar, poupas ~1.200–2.400 €/ano em contabilista mensal e só pagas IRS sobre 15% das vendas de produtos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAEs + Perguntas Frequentes -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Software de Faturação Recomendado</h3>
+                  <p class="muted">Certificados pela Autoridade Tributária e fáceis de usar no telemóvel.</p>
+                </div>
+              </div>
+              <div class="cae-list">
+                <div class="cae-item" style="border-color: var(--accent); background: #fdf9f2;">
+                  <strong>★ Escolha Recomendada: Vendus</strong>
+                  <span>O mais simples e intuitivo para usar no telemóvel ou PC — cria faturas com o vosso logótipo, envia por email/WhatsApp e comunica automaticamente às Finanças.</span>
+                  <div style="margin-top:8px;">
+                    <a class="btn btn-primary btn-sm" href="https://www.vendus.pt/" target="_blank" rel="noopener noreferrer">Abrir Vendus.pt ↗</a>
+                  </div>
+                </div>
+                <div class="cae-item">
+                  <strong>Alternativa p/ Loja Online: Moloni</strong>
+                  <span>Muito popular em Portugal, excelente se mais tarde ligarem a uma loja online (Shopify / WooCommerce).</span>
+                  <div style="margin-top:8px;">
+                    <a class="btn btn-outline-dark btn-sm" href="https://www.moloni.pt/" target="_blank" rel="noopener noreferrer">Abrir Moloni.pt ↗</a>
+                  </div>
+                </div>
+                <div class="cae-item">
+                  <strong>Opção 100% Gratuita (0 €/mês): App ATGo / Portal das Finanças</strong>
+                  <span>App oficial das Finanças para emitir Fatura-Recibo grátis enquanto estão a testar as primeiras vendas.</span>
+                  <div style="margin-top:8px;">
+                    <a class="btn btn-outline-dark btn-sm" href="https://www.portaldasfinancas.gov.pt/" target="_blank" rel="noopener noreferrer">Portal das Finanças ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>CAEs Úteis (Códigos de Atividade)</h3>
+                  <p class="muted">Podem ter vários CAEs na mesma atividade e adicionar outros mais tarde sem custo.</p>
+                </div>
+              </div>
+              <div class="cae-list">
+                <div class="cae-item">
+                  <strong>CAE 47910</strong>
+                  <span>Comércio a retalho por correspondência ou via Internet (Instagram, WhatsApp, Vinted, site).</span>
+                </div>
+                <div class="cae-item">
+                  <strong>CAE 47784 / 32994</strong>
+                  <span>Comércio de artigos decorativos / produção artesanal de peças e acessórios.</span>
+                </div>
+                <div class="cae-item">
+                  <strong>CAE 14132 (Futuro)</strong>
+                  <span>Confecção por medida / Alfaiataria — basta acrescentar quando avançarem para vestuário.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Perguntas Frequentes (Sem Complicações)</h3>
+                </div>
+              </div>
+              <div class="faq-list">
+                <details open>
+                  <summary>Como sei se cobro ou não IVA no 1.º ano (limite dos 15.000 €)?</summary>
+                  <p>Ao abrir atividade nas Finanças, colocas uma <strong>previsão de faturação</strong> (ex: 3.000 € ou 5.000 €). Enquanto a previsão for inferior a <strong>15.000 €/ano</strong> (proporcional aos meses que faltam no ano), entras logo em <strong>isenção de IVA (Artigo 53.º)</strong> e emites todas as faturas <strong>sem cobrar IVA ao cliente</strong>. Só passas a cobrar IVA se e quando ultrapassares esse limite (comunicando a alteração nas Finanças). <em>Nota: o limite de 50.000 €/ano é apenas para a obrigatoriedade de usar software de faturação pago — abaixo disso podes faturar grátis na app oficial ATGo / Portal das Finanças.</em></p>
+                </details>
+                <details>
+                  <summary>No Regime Simplificado, preciso de declarar faturas de despesas?</summary>
+                  <p>Na <strong>venda de produtos físicos</strong> (coeficiente 0,15), o Estado já assume automaticamente 85% de custos — por isso as faturas de materiais não abatem diretamente no IRS. Ainda assim, pede sempre fatura com o teu NIF (e guarda-as) para saberes o teu <strong>lucro real</strong> e teres comprovativo das compras do negócio.</p>
+                </details>
+                <details>
+                  <summary>Quando devo abrir atividade nas Finanças?</summary>
+                  <p>Só precisas de abrir no dia em que forem começar a vender ao público. Enquanto estiverem a testar materiais, fotografar e montar stock, ainda não precisas de abrir.</p>
+                </details>
+                <details>
+                  <summary>A minha mulher vai produzir as peças mas eu abro atividade — há algum cuidado?</summary>
+                  <p>Sim, um ponto importante: o <strong>Seguro de Acidentes de Trabalho de ENI</strong> (obrigatório em Portugal para trabalhadores independentes, ~60–100 €/ano) cobre apenas o <strong>titular do NIF</strong>. Se for a Bella a produzir regularmente a maioria das peças (e o contrato da florista não tiver exclusividade nem concorrência direta), o mais limpo é abrir a atividade em nome dela (ela também fica isenta de Segurança Social extra por já descontar na florista). Se preferirem abrir no teu NIF, ela pode dar apoio familiar/ocasional, mas quando crescerem o ideal é passar para uma <strong>Lda.</strong> com os dois como sócios.</p>
+                </details>
+                <details>
+                  <summary>Que obrigações técnicas existem depois de abrir (Seguro, SAF-T, Devoluções, Reclamações)?</summary>
+                  <p>
+                    <strong>1. Seguro de Acidentes de Trabalho:</strong> obrigatório para qualquer ENI em Portugal (~60–100 €/ano).<br/>
+                    <strong>2. Comunicação de faturas (ATCUD / SAF-T):</strong> no Vendus ou Moloni, basta ligar o utilizador Webservice das Finanças uma vez para gerar o código ATCUD e comunicar automaticamente até dia 5 de cada mês (na app ATGo já é automático).<br/>
+                    <strong>3. Devoluções online (14 dias):</strong> em vendas à distância o cliente tem 14 dias para devolver — <em>exceto peças personalizadas ou feitas por medida</em>, desde que avisem antes da compra.<br/>
+                    <strong>4. Livro de Reclamações Eletrónico:</strong> só é obrigatório quando tiverem site/loja online própria (não é necessário enquanto venderem só por mensagem no Instagram/WhatsApp).
+                  </p>
+                </details>
+                <details>
+                  <summary>Quando é que compensa abrir uma Empresa (Lda.)?</summary>
+                  <p>Nunca és obrigado só por faturar muito (acima de 200.000 €/ano apenas passas a Contabilidade Organizada). Na prática, compensa passar para <strong>Lda.</strong> quando: (1) o lucro te empurra para escalões altos de IRS e o IRC fica mais barato; (2) quiserem proteger o património pessoal (ex: ao alugar loja ou contratar); ou (3) quiserem ser <strong>ambos sócios oficiais</strong> da marca.</p>
+                </details>
+                <details>
+                  <summary>E se for ela a abrir atividade trabalhando numa florista?</summary>
+                  <p>Pode fazê-lo se o contrato não tiver exclusividade, mas deve evitar vender arranjos florais ou coroas iguais às da florista para respeitar o dever de lealdade. Peças de feltro, acessórios, costura e alfaiataria não fazem concorrência.</p>
+                </details>
+                <details>
+                  <summary>Perco o IRS Automático no meu trabalho normal?</summary>
+                  <p>Sim, deixas de ter o botão "IRS Automático", mas o teu salário continua <strong>automaticamente pré-preenchido no Anexo A</strong> da Modelo 3. Só tens de acrescentar o total das vendas no <strong>Anexo B</strong> (demora ~5 minutos).</p>
+                </details>
+                <details>
+                  <summary>Preciso de abrir conta bancária empresarial?</summary>
+                  <p>Não é obrigatório por lei para ENI em Regime Simplificado. Podes usar uma conta pessoal gratuita separada (ex: ActivoBank ou Moey!) só para receber os MB WAY das vendas e pagar materiais.</p>
+                </details>
+                <details>
+                  <summary>Posso usar Ato Isolado em vez de abrir atividade?</summary>
+                  <p>O Ato Isolado só serve para uma operação única e pontual (ex: 1 venda isolada). Para vender várias peças com regularidade, o correto e seguro é abrir atividade como ENI.</p>
+                </details>
+                <details>
+                  <summary>Ao abrir atividade posso vender qualquer tipo de produto?</summary>
+                  <p>Podes vender quase tudo o que esteja coberto pelos teus <strong>CAEs</strong> (ex: decoração, acessórios, têxtil, roupa) e podes adicionar novos CAEs grátis no Portal das Finanças quando quiseres. As únicas exceções são produtos regulados (alimentação, cosméticos, brinquedos infantis com marcação CE, medicamentos ou álcool), que exigem licenças/normas específicas.</p>
+                </details>
+                <details>
+                  <summary>Preciso de contabilista mensal logo no início?</summary>
+                  <p>Em Regime Simplificado e isento de IVA, não é obrigatório por lei. Uma consulta pontual (~40–60€) para validar o CAE e o primeiro IRS costuma chegar para ficar 100% tranquilo.</p>
+                </details>
+              </div>
+              <p class="tiny-note" style="margin-top:14px;">*Nota informativa: confirma sempre os limites anuais atualizados do Artigo 53.º e da isenção de Segurança Social no Portal das Finanças ou junto de um contabilista certificado.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ENCOMENDAS DO SITE & CONFIGURAÇÃO DA LOJA (SUB-ABAS HORIZONTAIS) -->
+      <section class="tab-panel" id="tab-orders">
+        <div class="subtabs-bar" role="tablist" aria-label="Secções da Loja Online">
+          <button type="button" class="subtab-btn active" data-orders-subtab="list">📦 Encomendas</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="store">🎨 Hero &amp; Pagamentos</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="studio">✂ Estúdio de Personalização</button>
+          <button type="button" class="subtab-btn" data-orders-subtab="prompts">✨ Prompts IA</button>
+          <a href="../" target="_blank" rel="noopener" class="subtab-site-link">Abrir Site ↗</a>
+        </div>
+
+        <!-- SUB-ABA 1: ENCOMENDAS RECEBIDAS -->
+        <div class="orders-subpane active" id="orders-pane-list">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Resumo de Encomendas Online</h3>
+                <p class="muted">Encomendas recebidas diretamente do site público.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">↻ Atualizar</button>
+            </div>
+            <div class="orders-kpi-grid">
+              <div class="mini-kpi">
+                <span>Pendentes</span>
+                <strong id="kpi-orders-pending">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Pagas / Em Produção</span>
+                <strong id="kpi-orders-active">0</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Total Recebido</span>
+                <strong id="kpi-orders-total">0,00 €</strong>
+              </div>
+            </div>
+            <p class="tiny-note" style="margin-top:14px;">
+              Quando confirmar o pagamento MB WAY de uma encomenda, altere o estado para <strong>Pago</strong> e clique em <strong>«Registar nas Vendas»</strong> para atualizar automaticamente o vosso lucro e o medidor dos 15.000 €/ano.
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header">
+              <div>
+                <h3>Lista de Encomendas do Site</h3>
+                <p class="muted">Gerir estado, contactar cliente por WhatsApp e enviar para as Finanças.</p>
+              </div>
+            </div>
+            <div id="web-orders-list" class="web-orders-list">
+              <p class="muted">Ainda não existem encomendas recebidas pelo site.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 2: HERO & PAGAMENTOS -->
+        <div class="orders-subpane" id="orders-pane-store">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configuração do Site, Hero &amp; Pagamentos</h3>
+                <p class="muted">Estes dados atualizam automaticamente o site público (WhatsApp, MB WAY, temática e imagem do topo).</p>
+              </div>
+            </div>
+            <form id="store-settings-form" class="store-settings-form">
+              <div class="form-row-2">
+                <label class="field-lbl">
+                  <span>WhatsApp do Atelier (com indicativo)</span>
+                  <input type="text" id="cfg-whatsapp" placeholder="Ex: 351912345678" />
+                </label>
+                <label class="field-lbl">
+                  <span>Número MB WAY (pagamentos manuais)</span>
+                  <input type="text" id="cfg-mbway" placeholder="Ex: 912 345 678" />
+                </label>
+              </div>
+              <label class="field-lbl">
+                <span>Nota de Envio exibida no Checkout</span>
+                <input type="text" id="cfg-shipping" placeholder="Ex: Envio CTT Registado (3–5 dias úteis)" />
+              </label>
+              <div class="settings-toggles">
+                <label class="toggle-line">
+                  <input type="checkbox" id="cfg-mbway-enabled" checked />
+                  <span><strong>Ativar Encomenda Pendente + MB WAY</strong> no site público</span>
+                </label>
+                <label class="toggle-line">
+                  <input type="checkbox" id="cfg-ifthenpay-enabled" />
+                  <span><strong>Modo Ifthenpay Automático</strong> <small class="muted">(ativar após abrir atividade e colocar a MBWAY_KEY na Edge Function)</small></span>
+                </label>
+              </div>
+              <div class="ifthenpay-ready-box">
+                <strong>Pré-configurado para Ifthenpay (pós-abertura de atividade):</strong>
+                <p class="tiny-note" style="margin:4px 0 0;">
+                  Assim que abrirem atividade e receberem a <code>MBWAY_KEY</code> da Ifthenpay, guardamo-la em segurança como segredo numa Edge Function do Supabase (nunca no código público) — as encomendas passam a confirmar o pagamento automaticamente!
+                </p>
+              </div>
+
+              <hr style="border:none;border-top:1px solid var(--border,rgba(0,0,0,0.08));margin:14px 0 6px;" />
+              <h4 style="margin:0 0 4px;font-size:0.95rem;">Temática Sazonal &amp; Hero do Site</h4>
+              <p class="tiny-note" style="margin:0 0 8px;">Mudem a época do ano do site público em 1 clique — cores, animações e texto do topo atualizam automaticamente.</p>
+
+              <label class="field-lbl">
+                <span>Temática Ativa no Topo do Site</span>
+                <select id="cfg-season" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border,rgba(0,0,0,0.14));background:#fff;font-size:15px;">
+                  <option value="natal">🎄 Natal (Paisagem de Inverno, Vermelho Bordô &amp; Neve)</option>
+                  <option value="namorados">💌 Dia dos Namorados (Rosa Antigo, Vinho &amp; Pétalas)</option>
+                  <option value="eventos">🌿 Casamentos &amp; Eventos (Verde Eucalipto &amp; Botânico)</option>
+                  <option value="atelier">✨ Atelier Todo o Ano (Creme, Dourado &amp; Minimalista)</option>
+                </select>
+              </label>
+
+              <label class="field-lbl">
+                <span>Título Personalizado do Hero (deixe vazio para usar o da temática)</span>
+                <input type="text" id="cfg-hero-title" placeholder="Ex: Histórias feitas à mão, para o Dia da Mãe." />
+              </label>
+
+              <div class="form-row-2">
+                <label class="field-lbl">
+                  <span>Subtítulo Personalizado (opcional)</span>
+                  <input type="text" id="cfg-hero-subtitle" placeholder="Ex: Edição limitada feita à mão em Portugal." />
+                </label>
+                <label class="field-lbl">
+                  <span>Texto do Botão Principal (opcional)</span>
+                  <input type="text" id="cfg-hero-cta" placeholder="Ex: Explorar Coleção" />
+                </label>
+              </div>
+
+              <div class="field-lbl">
+                <span>Imagem de Fundo do Hero (carregar do PC/telemóvel ou colar URL)</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label class="btn btn-outline btn-sm" for="cfg-hero-file" style="cursor:pointer;">📷 Carregar Nova Imagem</label>
+                  <input type="file" id="cfg-hero-file" accept="image/*" hidden />
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-clear-hero-img">Usar Padrão da Temática</button>
+                  <span id="cfg-hero-upload-status" class="tiny-note" style="margin:0;"></span>
+                </div>
+                <input type="url" id="cfg-hero-image" placeholder="https://... (preenchido automaticamente ao carregar imagem)" style="margin-top:6px;" />
+                <div id="cfg-hero-preview-wrap" class="hidden" style="margin-top:8px;">
+                  <img id="cfg-hero-preview" src="" alt="Pré-visualização do Hero" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--border,rgba(0,0,0,0.12));" />
+                </div>
+              </div>
+
+              <hr style="border:none;border-top:1px solid var(--border,rgba(0,0,0,0.08));margin:14px 0 6px;" />
+              <h4 style="margin:0 0 4px;font-size:0.95rem;">Redes Sociais (Rodapé do Site)</h4>
+              <p class="tiny-note" style="margin:0 0 8px;">Cola o link completo ou apenas o <code>@handle</code> — os ícones aparecem automaticamente no rodapé do site.</p>
+              <div class="form-row-2">
+                <label class="field-lbl">
+                  <span>Instagram</span>
+                  <input type="text" id="cfg-instagram" placeholder="Ex: @bellaedaniel.atelier ou https://instagram.com/..." />
+                </label>
+                <label class="field-lbl">
+                  <span>TikTok</span>
+                  <input type="text" id="cfg-tiktok" placeholder="Ex: @bellaedaniel.atelier ou https://tiktok.com/..." />
+                </label>
+              </div>
+              <label class="field-lbl">
+                <span>Facebook (opcional)</span>
+                <input type="text" id="cfg-facebook" placeholder="Ex: https://facebook.com/bellaedaniel.atelier" />
+              </label>
+
+              <button type="submit" class="btn btn-primary" style="margin-top:12px;">Guardar Configurações da Loja</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 3: ESTÚDIO DE PERSONALIZAÇÃO DINÂMICO -->
+        <div class="orders-subpane" id="orders-pane-studio">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configurador do Estúdio de Personalização (Dinâmico)</h3>
+                <p class="muted">Ative/desative peças sazonais, mude preços, adicione novas peças, apliques ou cores — tudo atualiza automaticamente no site.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-customizer-cfg">Guardar Estúdio no Site</button>
+            </div>
+
+            <div class="form-row-2" style="margin-bottom:16px;">
+              <label class="field-lbl">
+                <span>Preço por Nome Bordado (€ / peça)</span>
+                <input type="number" step="0.25" min="0" id="cfg-name-fee" value="1.5" />
+              </label>
+              <label class="field-lbl">
+                <span>Preço Caixa de Presente B&amp;D (€)</span>
+                <input type="number" step="0.25" min="0" id="cfg-giftbox-fee" value="2.5" />
+              </label>
+            </div>
+
+            <div class="cust-cfg-block">
+              <h4 class="cust-cfg-title">1. Peças Personalizáveis (Nome, Preço e Visibilidade)</h4>
+              <div id="cfg-shapes-list" class="cfg-items-list"></div>
+              <div class="cfg-add-row">
+                <input type="text" id="new-shape-label" placeholder="Nova peça (ex: Saco de Linho)" />
+                <input type="number" step="0.5" min="0" id="new-shape-price" placeholder="Preço €" style="max-width:110px;" />
+                <select id="new-shape-visual" style="max-width:150px;">
+                  <option value="heart">Silhueta: Coração</option>
+                  <option value="star">Silhueta: Estrela</option>
+                  <option value="keychain">Silhueta: Porta-Chaves</option>
+                  <option value="wreath">Silhueta: Coroa</option>
+                  <option value="stocking">Silhueta: Meia</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-shape">+ Adicionar Peça</button>
+              </div>
+            </div>
+
+            <div class="cust-cfg-block">
+              <h4 class="cust-cfg-title">2. Apliques &amp; Acabamentos Centrais</h4>
+              <div id="cfg-finishes-list" class="cfg-chips-wrap"></div>
+              <div class="cfg-add-row">
+                <input type="text" id="new-finish-label" placeholder="Novo aplique (ex: Flor Seca, Botão Madrepérola)" />
+                <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-finish">+ Adicionar Aplique</button>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top:14px;">
+              <div class="cust-cfg-block" style="margin:0;">
+                <h4 class="cust-cfg-title">3. Cores de Tecido / Base</h4>
+                <div id="cfg-basecolors-list" class="cfg-chips-wrap"></div>
+                <div class="cfg-add-row">
+                  <input type="color" id="new-base-hex" value="#6b4f3b" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
+                  <input type="text" id="new-base-name" placeholder="Nome da cor (ex: Terracota)" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-base">+</button>
+                </div>
+              </div>
+              <div class="cust-cfg-block" style="margin:0;">
+                <h4 class="cust-cfg-title">4. Cores de Laço de Cetim</h4>
+                <div id="cfg-ribboncolors-list" class="cfg-chips-wrap"></div>
+                <div class="cfg-add-row">
+                  <input type="color" id="new-ribbon-hex" value="#d6b89c" style="width:42px;height:36px;padding:2px;border-radius:8px;" />
+                  <input type="text" id="new-ribbon-name" placeholder="Nome do laço (ex: Bege Seda)" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-cfg-ribbon">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 4: PROMPTS IA -->
+        <div class="orders-subpane" id="orders-pane-prompts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Prompt Guidance — Fundos Profissionais (IA)</h3>
+                <p class="muted">Prompts prontos para melhorar o fundo das fotos de produto (telemóvel → estúdio) ou criar novos fundos para o Hero.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-hero-prompt">📋 Copiar Prompt</button>
+            </div>
+
+            <div class="prompt-presets" id="prompt-presets">
+              <button type="button" class="prompt-pill active" data-prompt-preset="produto_estudio">📸 Foto Produto (Estúdio)</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="produto_natal">🎁 Foto Produto (Natal)</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="natal">🎄 Hero Natal</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="namorados">💌 Hero Namorados</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="primavera">🌸 Hero Dia da Mãe</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="eventos">🌿 Hero Casamentos</button>
+              <button type="button" class="prompt-pill" data-prompt-preset="atelier">✨ Hero Atelier</button>
+            </div>
+
+            <textarea id="hero-prompt-output" class="prompt-textarea" rows="8" readonly></textarea>
+
+            <div class="prompt-tips">
+              <span><strong>Formato:</strong> 16:9 (≥ 2K)</span>
+              <span><strong>Topo:</strong> 55% livre em creme <code>#F7F2EA</code></span>
+              <span><strong>Regra:</strong> Sem texto nem molduras</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Barra de navegação fixa no telemóvel -->
+  <nav class="mobile-bottom-nav" aria-label="Menu rápido telemóvel">
+    <button class="mnav-item active" data-tab="overview">
+      <span class="mnav-icon">◈</span>
+      <span>Início</span>
+    </button>
+    <button class="mnav-item" data-tab="finance">
+      <span class="mnav-icon">€</span>
+      <span>Finanças</span>
+    </button>
+    <button class="mnav-item" data-tab="present">
+      <span class="mnav-icon">★</span>
+      <span>Peças</span>
+    </button>
+    <button class="mnav-item" data-tab="shopping">
+      <span class="mnav-icon">✂</span>
+      <span>Compras</span>
+    </button>
+    <button class="mnav-item" id="btn-open-more" type="button">
+      <span class="mnav-icon">☰</span>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+  <!-- Gaveta "Mais" para telemóvel (menus agrupados sem confusão) -->
+  <div class="modal-backdrop hidden" id="more-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Todas as Áreas</h3>
+        <button class="btn-icon" id="btn-close-more" aria-label="Fechar">✕</button>
+      </div>
+      <div class="more-grid">
+        <button class="more-btn" data-more-tab="orders" type="button">
+          <span>✉</span><strong>Encomendas Site</strong>
+        </button>
+        <button class="more-btn" data-more-tab="business" type="button">
+          <span>⊞</span><strong>Preçário &amp; Clientes</strong>
+        </button>
+        <button class="more-btn" data-more-tab="checklist" type="button">
+          <span>✓</span><strong>Checklist &amp; Plano</strong>
+        </button>
+        <button class="more-btn" data-more-tab="patterns" type="button">
+          <span>◫</span><strong>Futuro: Moldes</strong>
+        </button>
+        <button class="more-btn" data-more-tab="legal" type="button">
+          <span>§</span><strong>Guia: Abrir Atividade</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal rápido de Registar Venda -->
+  <div class="modal-backdrop hidden" id="sale-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Registar Venda</h3>
+        <button class="btn-icon" id="btn-close-sale" aria-label="Fechar">✕</button>
+      </div>
+      <form class="sale-modal-form" id="sale-form">
+        <label>
+          <span>O que venderam?</span>
+          <select id="sale-product" required></select>
+        </label>
+        <label id="sale-custom-wrap" class="hidden">
+          <span>Nome da peça (personalizada)</span>
+          <input type="text" id="sale-custom-name" placeholder="Ex: Encomenda especial de Natal" />
+        </label>
+        <label>
+          <span>Quem comprou?</span>
+          <input type="text" id="sale-buyer" placeholder="Ex: Tia Maria, Ana (Instagram)..." required />
+        </label>
+        <div class="sale-row-2">
+          <label>
+            <span>Quantidade</span>
+            <input type="number" id="sale-qty" value="1" min="1" step="1" required />
+          </label>
+          <label>
+            <span>Valor Total (€)</span>
+            <input type="number" id="sale-total" value="0" min="0" step="0.5" required />
+          </label>
+        </div>
+        <div class="sale-row-2">
+          <label>
+            <span>Pagamento</span>
+            <select id="sale-method">
+              <option value="MB WAY">MB WAY</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Transferência">Transferência</option>
+              <option value="Vinted / Online">Vinted / Online</option>
+            </select>
+          </label>
+          <label>
+            <span>Estado</span>
+            <select id="sale-paid">
+              <option value="Pago">Pago ✓</option>
+              <option value="Por pagar">Por pagar</option>
+            </select>
+          </label>
+        </div>
+        <p class="tiny-note" id="sale-stock-hint" style="margin-top:0;">O stock desta peça será atualizado automaticamente.</p>
+        <button type="submit" class="btn btn-primary btn-lg">Guardar Venda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal simples de partilha/sincronização para telemóvel -->
+  <div class="modal-backdrop hidden" id="sync-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Partilhar entre vocês</h3>
+        <button class="btn-icon" id="btn-close-sync" aria-label="Fechar">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom: 14px;">
+        Tudo o que marcas fica guardado automaticamente neste telemóvel. Para enviares as tuas alterações ao Daniel (ou carregar as dele):
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-lg" id="btn-export-mobile" type="button">1. Guardar ficheiro p/ enviar</button>
+        <label class="btn btn-outline-dark btn-lg" for="input-import">2. Carregar ficheiro recebido</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
