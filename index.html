@@ -17,11 +17,30 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Brand",
-      "name": "Bella & Daniel",
-      "url": "https://bellaedaniel.pt/",
-      "logo": "https://bellaedaniel.pt/assets/logo.jpg",
-      "description": "Atelier artesanal português de peças decorativas, lembranças personalizadas e criações têxteis feitas à mão em Portugal."
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Bella & Daniel",
+          "url": "https://bellaedaniel.pt/"
+        },
+        {
+          "@type": "Brand",
+          "name": "Bella & Daniel",
+          "url": "https://bellaedaniel.pt/",
+          "logo": "https://bellaedaniel.pt/assets/logo.jpg",
+          "description": "Atelier artesanal português de peças decorativas, lembranças personalizadas e criações têxteis feitas à mão em Portugal."
+        },
+        {
+          "@type": "ItemList",
+          "name": "Navegação Principal Bella & Daniel",
+          "itemListElement": [
+            { "@type": "SiteNavigationElement", "position": 1, "name": "Enfeites de Natal", "url": "https://bellaedaniel.pt/enfeites-natal-artesanais.html" },
+            { "@type": "SiteNavigationElement", "position": 2, "name": "Estúdio de Personalização", "url": "https://bellaedaniel.pt/personalizar.html" },
+            { "@type": "SiteNavigationElement", "position": 3, "name": "Lembranças & Eventos", "url": "https://bellaedaniel.pt/lembrancas-casamento-batizado.html" },
+            { "@type": "SiteNavigationElement", "position": 4, "name": "O Nosso Atelier & FAQ", "url": "https://bellaedaniel.pt/atelier.html" }
+          ]
+        }
+      ]
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,10 +85,10 @@
       <img src="assets/logo-header.png" alt="Bella & Daniel" class="header-logo-img" />
     </a>
     <nav class="header-nav">
-      <a href="#colecao">Coleção</a>
-      <a href="#materiais">Personalizar</a>
-      <a href="#processo">Atelier</a>
-      <a href="#eventos">Eventos</a>
+      <a href="enfeites-natal-artesanais.html">Enfeites de Natal</a>
+      <a href="personalizar.html">Personalizar</a>
+      <a href="lembrancas-casamento-batizado.html">Eventos</a>
+      <a href="atelier.html">Atelier</a>
     </nav>
     <button class="btn-encomenda" id="btn-header-order" type="button">Encomendar</button>
   </header>
@@ -444,8 +463,10 @@
         <span>Atelier Artesanal • Feito à Mão em Portugal</span>
       </div>
       <div class="footer-links">
-        <a href="#colecao">Coleção</a>
-        <a href="personalizar.html">Estúdio de Personalização</a>
+        <a href="enfeites-natal-artesanais.html">Enfeites de Natal</a>
+        <a href="personalizar.html">Personalizar</a>
+        <a href="lembrancas-casamento-batizado.html">Lembranças &amp; Eventos</a>
+        <a href="atelier.html">Atelier &amp; FAQ</a>
         <a href="legal.html#termos">Termos e Condições</a>
         <a href="legal.html#privacidade">Privacidade</a>
         <a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a>
