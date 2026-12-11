@@ -8,14 +8,14 @@ const SEASON_CONFIGS = {
     lead: "Peças artesanais desenhadas e criadas à mão em Portugal, pensadas para oferecer com alma.",
     caption: "Feito à mão em Portugal • Edição de Natal",
     particleMode: "snow",
-    // Graceful golden pencil flourishes in the open sky (never clipped by navbar, never crossing the cottage!)
+    // Graceful golden pencil flourishes in the open RIGHT sky (never overlapping the centered headline!)
     strokes: [
-      { d: "M 760 220 C 830 165, 920 265, 1020 195 C 1075 158, 1135 178, 1175 162", color: "#b58943", width: 2, duration: 1150 },
-      { d: "M 835 155 L 835 193 M 816 174 L 854 174 M 822 161 L 848 187 M 848 161 L 822 187", color: "#b58943", width: 1.7, duration: 540 },
-      { d: "M 975 268 L 975 294 M 962 281 L 988 281", color: "#b58943", width: 1.5, duration: 360 }
+      { d: "M 940 228 C 1000 175, 1075 260, 1155 198 C 1200 165, 1245 180, 1280 166", color: "#b58943", width: 2, duration: 1150 },
+      { d: "M 1020 158 L 1020 194 M 1002 176 L 1038 176 M 1007 163 L 1033 189 M 1033 163 L 1007 189", color: "#b58943", width: 1.7, duration: 540 },
+      { d: "M 1135 270 L 1135 294 M 1123 282 L 1147 282", color: "#b58943", width: 1.5, duration: 360 }
     ],
     bloomSvg: `
-      <circle cx="835" cy="174" r="42" fill="url(#watercolor-glow)" />
+      <circle cx="1020" cy="176" r="42" fill="url(#watercolor-glow)" />
     `
   },
 

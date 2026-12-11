@@ -432,11 +432,11 @@ em {
 /* HERO — FINE-ART LAYERED CHRISTMAS REVEAL */
 .storybook-hero {
   position: relative;
-  min-height: 100vh;
+  min-height: clamp(640px, 86vh, 840px);
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 104px 32px 44px;
+  padding: 96px 32px 44px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -582,10 +582,10 @@ html[data-season="atelier"] .layer-bg {
 .storybook-content {
   position: relative;
   z-index: 5;
-  max-width: 900px;
+  max-width: 920px;
   width: 100%;
   margin: 0 auto;
-  padding-top: 38px;
+  padding-top: clamp(22px, 4.5vh, 52px);
   text-align: center;
 }
 
@@ -2571,7 +2571,7 @@ html[data-season="atelier"] .layer-bg {
 
 .privacy-banner {
   position: fixed;
-  left: 22px;
+  right: 22px;
   bottom: 22px;
   z-index: 60;
   max-width: 420px;
