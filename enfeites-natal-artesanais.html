@@ -16,10 +16,35 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://bellaedaniel.pt/" },
-        { "@type": "ListItem", "position": 2, "name": "Enfeites de Natal", "item": "https://bellaedaniel.pt/enfeites-natal-artesanais.html" }
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://bellaedaniel.pt/" },
+            { "@type": "ListItem", "position": 2, "name": "Enfeites de Natal", "item": "https://bellaedaniel.pt/enfeites-natal-artesanais.html" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Fazem enfeites de árvore de Natal personalizados com nomes ou «O Meu 1.º Natal»?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sim! Personalizamos estrelas, corações e etiquetas de cortiça com nomes individuais de toda a família, iniciais ou «O Meu 1.º Natal», com envio rápido CTT para todo o país."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "De que material são feitos os pendentes de Natal Bella & Daniel?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Os nossos pendentes artesanais são feitos em cortiça com acabamento em espuma brilhante, laço de cetim e pérola simples opcional."
+              }
+            }
+          ]
+        }
       ]
     }
   </script>

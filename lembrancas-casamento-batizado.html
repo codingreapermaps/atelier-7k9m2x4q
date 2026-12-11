@@ -16,10 +16,35 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://bellaedaniel.pt/" },
-        { "@type": "ListItem", "position": 2, "name": "Lembranças & Eventos", "item": "https://bellaedaniel.pt/lembrancas-casamento-batizado.html" }
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://bellaedaniel.pt/" },
+            { "@type": "ListItem", "position": 2, "name": "Lembranças & Eventos", "item": "https://bellaedaniel.pt/lembrancas-casamento-batizado.html" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Qual é a quantidade mínima para lembranças de batizado ou casamento personalizadas?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Pode encomendar a partir de 10 unidades com −10% de desconto, 20 unidades com −15% ou 40+ unidades com −20% de desconto automático."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Com quanta antecedência devo encomendar lembranças de batizado ou comunhão?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Recomendamos reservar com 2 a 4 semanas de antecedência para eventos de 20 a 60 convidados, garantindo tempo confortável para personalização artesanal e envio CTT Registado."
+              }
+            }
+          ]
+        }
       ]
     }
   </script>
