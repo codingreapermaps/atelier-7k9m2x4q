@@ -2157,8 +2157,8 @@ function renderWebOrders() {
                 .map(([k, lbl]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${lbl}</option>`)
                 .join("")}
             </select>
-            <input type="text" class="order-status-select" style="max-width:165px;" placeholder="Código CTT (opcional)" value="${escapeHtml(o.tracking_code || "")}" data-web-order-tracking="${o.id}" />
-            <button type="button" class="btn btn-outline btn-sm" data-copy-track-link="${escapeHtml(o.order_code)}">📋 Link Cliente</button>
+            <input type="text" class="order-status-select" style="max-width:190px;" placeholder="Código CTT ou link envio" value="${escapeHtml(o.tracking_code || "")}" data-web-order-tracking="${o.id}" />
+            <button type="button" class="btn btn-outline btn-sm" data-copy-track-link="${escapeHtml(o.order_code)}" data-copy-track-phone="${escapeHtml(cleanPhone.slice(-4))}">📋 Link Direto Cliente</button>
             <a class="btn btn-outline btn-sm" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Cliente ↗</a>
             ${
               o.synced_to_sales
@@ -2353,12 +2353,13 @@ function initWebOrdersEvents() {
     const copyTrack = e.target.closest("[data-copy-track-link]");
     if (copyTrack) {
       const ref = copyTrack.dataset.copyTrackLink;
-      const url = `https://bellaedaniel.pt/encomenda.html?ref=${encodeURIComponent(ref)}`;
+      const k = copyTrack.dataset.copyTrackPhone || "";
+      const url = `https://bellaedaniel.pt/encomenda.html?ref=${encodeURIComponent(ref)}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
       try {
         await navigator.clipboard.writeText(url);
-        showToast("Link de acompanhamento copiado! Cola no WhatsApp da cliente.");
+        showToast("Link direto copiado! A cliente abre logo o estado sem escrever nada.");
       } catch {
-        prompt("Copia este link para enviar à cliente:", url);
+        prompt("Copia este link direto para enviar à cliente:", url);
       }
       return;
     }

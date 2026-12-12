@@ -260,14 +260,17 @@
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const refParam = params.get("ref");
+      const keyParam = params.get("k");
       const codeInp = document.getElementById("trk-code");
+      const last4Inp = document.getElementById("trk-last4");
       if (refParam && codeInp) codeInp.value = refParam.trim();
+      if (keyParam && last4Inp) last4Inp.value = keyParam.replace(/\D+/g, "").slice(-4);
 
       const STEPS = [
         { key: "pendente", title: "Recebida", sub: "A aguardar pagamento" },
         { key: "pago", title: "Confirmada", sub: "Pagamento recebido" },
         { key: "em_producao", title: "Em Produção", sub: "Feita à mão no atelier" },
-        { key: "enviado", title: "Enviada", sub: "A caminho via CTT" },
+        { key: "enviado", title: "Enviada", sub: "A caminho da sua morada" },
         { key: "concluido", title: "Entregue", sub: "Encomenda concluída" }
       ];
 
@@ -276,13 +279,10 @@
       const resEl = document.getElementById("track-result");
       const btn = document.getElementById("btn-track-submit");
 
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
+      async function lookupOrder(code, last4, isAutoLink) {
         errEl.classList.add("hidden");
         resEl.classList.add("hidden");
 
-        const code = codeInp.value.trim();
-        const last4 = document.getElementById("trk-last4").value.replace(/\D+/g, "").slice(-4);
         if (last4.length !== 4) {
           errEl.textContent = "Por favor introduza exatamente os últimos 4 dígitos do seu telemóvel.";
           errEl.classList.remove("hidden");
@@ -307,9 +307,16 @@
           const order = Array.isArray(rows) ? rows[0] : null;
 
           if (!order) {
-            errEl.textContent = "Não encontrámos nenhuma encomenda com essa referência e últimos 4 dígitos. Verifique os dados ou fale connosco por WhatsApp.";
+            errEl.textContent = "Não encontrámos nenhuma encomenda com essa referência. Verifique os dados ou fale connosco por WhatsApp.";
             errEl.classList.remove("hidden");
             return;
+          }
+
+          if (isAutoLink) {
+            form.style.display = "none";
+            resEl.style.marginTop = "0";
+            resEl.style.paddingTop = "0";
+            resEl.style.borderTop = "none";
           }
 
           const cancelled = order.status === "cancelado";
@@ -335,13 +342,18 @@
                 }).join("")}
               </div>`;
 
-          const cttHtml = order.tracking_code
+          const rawTrack = String(order.tracking_code || "").trim();
+          const isTrackUrl = /^https?:\/\//i.test(rawTrack);
+          const trackHref = isTrackUrl
+            ? rawTrack
+            : `https://appserver.ctt.pt/CustomerArea/PublicArea_Detail?ObjectCodeInput=${encodeURIComponent(rawTrack)}`;
+          const cttHtml = rawTrack
             ? `<div class="track-ctt-box">
                 <div>
-                  <span style="display:block;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);font-weight:600;">Código de Seguimento CTT</span>
-                  <strong style="font-family:monospace;font-size:1.05rem;">${order.tracking_code.replace(/[<>&"]/g, "")}</strong>
+                  <span style="display:block;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);font-weight:600;">${isTrackUrl ? "Acompanhamento do Envio" : "Código de Seguimento CTT"}</span>
+                  <strong style="font-family:monospace;font-size:1rem;">${isTrackUrl ? "Link de seguimento disponível" : rawTrack.replace(/[<>&"]/g, "")}</strong>
                 </div>
-                <a class="btn-editorial small" href="https://appserver.ctt.pt/CustomerArea/PublicArea_Detail?ObjectCodeInput=${encodeURIComponent(order.tracking_code)}" target="_blank" rel="noopener noreferrer">Seguir nos CTT ↗</a>
+                <a class="btn-editorial small" href="${trackHref}" target="_blank" rel="noopener noreferrer">${isTrackUrl ? "Acompanhar Envio ↗" : "Seguir nos CTT ↗"}</a>
               </div>`
             : "";
 
@@ -382,7 +394,17 @@
           btn.disabled = false;
           btn.textContent = "Consultar →";
         }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        lookupOrder(codeInp.value.trim(), last4Inp.value.replace(/\D+/g, "").slice(-4), false);
       });
+
+      // 1-click magic link: opens straight into the order status with zero typing!
+      if (refParam && keyParam && keyParam.replace(/\D+/g, "").length === 4) {
+        lookupOrder(refParam.trim(), keyParam.replace(/\D+/g, "").slice(-4), true);
+      }
     });
   </script>
 </body>
