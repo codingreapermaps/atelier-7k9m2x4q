@@ -1746,9 +1746,24 @@ function initEvents() {
 
     const delSale = e.target.closest("[data-del-sale]");
     if (delSale) {
+      const removed = state.sales.find((s) => s.id === delSale.dataset.delSale);
       state.sales = state.sales.filter((s) => s.id !== delSale.dataset.delSale);
       saveState("Venda removida");
       renderAll();
+
+      // If this sale came from a website order ([BD-...]), unlock "Registar nas Vendas" again
+      const match = removed && removed.productName ? removed.productName.match(/\[(BD-[A-Z0-9-]+)\]/i) : null;
+      if (match) {
+        const refCode = match[1];
+        const ord = webOrders.find((o) => o.order_code === refCode);
+        if (ord) {
+          ord.synced_to_sales = false;
+          renderWebOrders();
+        }
+        if (supabaseClient) {
+          supabaseClient.from("web_orders").update({ synced_to_sales: false }).eq("order_code", refCode);
+        }
+      }
       return;
     }
 
