@@ -1242,14 +1242,86 @@ function renderFinance() {
     vatPill.className = "pill pill-media";
   }
 
-  // Sales Table
+  // Break-Even Recovery Progress
+  const beText = document.getElementById("fin-breakeven-text");
+  const bePill = document.getElementById("fin-breakeven-pill");
+  const beBar = document.getElementById("fin-breakeven-bar");
+  if (beText && bePill && beBar) {
+    if (stats.totalExpenses <= 0) {
+      beText.textContent = "Sem despesas registadas ainda";
+      bePill.textContent = "100%";
+      beBar.style.width = "100%";
+    } else {
+      const recPct = Math.min(100, Math.round((stats.totalRevenue / stats.totalExpenses) * 100));
+      const missing = Math.max(0, stats.totalExpenses - stats.totalRevenue);
+      beText.textContent =
+        missing > 0
+          ? `${fmtEUR2(stats.totalRevenue)} de ${fmtEUR2(stats.totalExpenses)} — faltam ${fmtEUR2(missing)} p/ lucro positivo`
+          : `Investimento recuperado! Lucro positivo de +${fmtEUR2(stats.realNetProfit)}`;
+      bePill.textContent = `${recPct}%`;
+      bePill.className = missing > 0 ? "pill pill-owner" : "pill pill-media";
+      beBar.style.width = `${recPct}%`;
+      beBar.style.background = missing > 0 ? "var(--gold, #b58943)" : "var(--forest, #183127)";
+    }
+  }
+
+  // Expenses by Category Visual Breakdown
+  const catBarsEl = document.getElementById("fin-cat-bars");
+  if (catBarsEl) {
+    if (!state.expenses.length) {
+      catBarsEl.innerHTML = `<span class="muted" style="font-size:0.84rem;">Ainda sem despesas registadas.</span>`;
+    } else {
+      const byCat = {};
+      state.expenses.forEach((ex) => {
+        const c = ex.cat || "Outros";
+        byCat[c] = (byCat[c] || 0) + (Number(ex.amount) || 0);
+      });
+      const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const maxVal = Math.max(1, stats.totalExpenses);
+      catBarsEl.innerHTML = sorted
+        .map(([cat, val]) => {
+          const pct = Math.round((val / maxVal) * 100);
+          return `
+            <div class="fin-cat-row">
+              <div class="fin-cat-top">
+                <span>${escapeHtml(cat)}</span>
+                <strong>${fmtEUR2(val)} <small class="muted">(${pct}%)</small></strong>
+              </div>
+              <div class="progress-bar" style="height:7px;">
+                <div class="progress-fill" style="width:${pct}%;background:#8b2626;"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+  }
+
+  // Filtered Sales Table with 1-tap Pills + Edit Button
+  const sSearch = (document.getElementById("filter-sales-search")?.value || "").trim().toLowerCase();
+  const sStatus = document.getElementById("filter-sales-status")?.value || "all";
+  const sMethod = document.getElementById("filter-sales-method")?.value || "all";
+
+  const filteredSales = state.sales.filter((s) => {
+    if (sSearch) {
+      const hay = `${s.buyer || ""} ${s.productName || ""} ${s.date || ""}`.toLowerCase();
+      if (!hay.includes(sSearch)) return false;
+    }
+    if (sStatus === "unpaid" && s.paid === "Pago") return false;
+    if (sStatus === "paid" && s.paid !== "Pago") return false;
+    if (sStatus === "uninvoiced" && s.invoiced === "Sim") return false;
+    if (sMethod !== "all" && s.method !== sMethod) return false;
+    return true;
+  });
+
   const salesTbody = document.getElementById("sales-tbody");
-  if (!state.sales.length) {
-    salesTbody.innerHTML = `<tr><td colspan="9" class="muted">Ainda sem vendas registadas. Toque em "+ Registar Nova Venda" para começar!</td></tr>`;
+  if (!filteredSales.length) {
+    salesTbody.innerHTML = `<tr><td colspan="9" class="muted">${state.sales.length ? "Nenhuma venda corresponde aos filtros." : 'Ainda sem vendas registadas. Toque em "+ Registar Nova Venda" para começar!'}</td></tr>`;
   } else {
-    salesTbody.innerHTML = state.sales
-      .map(
-        (s) => `
+    salesTbody.innerHTML = filteredSales
+      .map((s) => {
+        const isPaid = s.paid === "Pago";
+        const isInv = s.invoiced === "Sim";
+        return `
         <tr>
           <td data-label="Data">${escapeHtml(s.date)}</td>
           <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(s.buyer)}</strong></td>
@@ -1257,42 +1329,65 @@ function renderFinance() {
           <td data-label="Qtd">${s.qty}</td>
           <td data-label="Pagamento">${escapeHtml(s.method)}</td>
           <td data-label="Estado">
-            <select data-sale-paid="${s.id}">
-              <option value="Pago" ${s.paid === "Pago" ? "selected" : ""}>Pago ✓</option>
-              <option value="Por pagar" ${s.paid !== "Pago" ? "selected" : ""}>Por pagar</option>
-            </select>
+            <button type="button" class="tap-pill ${isPaid ? "tap-ok" : "tap-warn"}" data-toggle-sale-paid="${s.id}" title="Clique para alternar Pago / Por pagar">
+              ${isPaid ? "Pago ✓" : "Por pagar"}
+            </button>
           </td>
           <td data-label="Fatura AT">
-            <select data-sale-invoiced="${s.id}">
-              <option value="Sim" ${s.invoiced === "Sim" ? "selected" : ""}>Emitida ✓</option>
-              <option value="Não" ${s.invoiced !== "Sim" ? "selected" : ""}>Por emitir</option>
-            </select>
+            <button type="button" class="tap-pill ${isInv ? "tap-ok" : "tap-muted"}" data-toggle-sale-invoiced="${s.id}" title="Clique para alternar Fatura AT">
+              ${isInv ? "Emitida ✓" : "Por emitir"}
+            </button>
           </td>
           <td data-label="Total"><strong>${fmtEUR2(s.total)}</strong></td>
-          <td class="cell-del"><button class="btn-icon" data-del-sale="${s.id}" title="Apagar venda">✕</button></td>
-        </tr>`
-      )
+          <td class="cell-del" style="white-space:nowrap;">
+            <button class="btn-icon" data-edit-sale="${s.id}" title="Editar venda">✏️</button>
+            <button class="btn-icon" data-del-sale="${s.id}" title="Apagar venda">✕</button>
+          </td>
+        </tr>`;
+      })
       .join("");
   }
 
-  // Expenses Table
+  // Filtered Expenses Table with 1-tap NIF Pill + Edit Button
+  const eSearch = (document.getElementById("filter-exp-search")?.value || "").trim().toLowerCase();
+  const eCat = document.getElementById("filter-exp-cat")?.value || "all";
+  const eNif = document.getElementById("filter-exp-nif")?.value || "all";
+
+  const filteredExpenses = state.expenses.filter((ex) => {
+    if (eSearch) {
+      const hay = `${ex.desc || ""} ${ex.cat || ""} ${ex.who || ""} ${ex.date || ""}`.toLowerCase();
+      if (!hay.includes(eSearch)) return false;
+    }
+    if (eCat !== "all" && ex.cat !== eCat) return false;
+    if (eNif !== "all" && (ex.nif === "Sim" ? "Sim" : "Não") !== eNif) return false;
+    return true;
+  });
+
   const expTbody = document.getElementById("expenses-tbody");
-  if (!state.expenses.length) {
-    expTbody.innerHTML = `<tr><td colspan="7" class="muted">Ainda sem despesas registadas. Registem aqui compras de materiais, CTT, software ou seguro.</td></tr>`;
+  if (!filteredExpenses.length) {
+    expTbody.innerHTML = `<tr><td colspan="7" class="muted">${state.expenses.length ? "Nenhuma despesa corresponde aos filtros." : "Ainda sem despesas registadas. Registem aqui compras de materiais, CTT, software ou seguro."}</td></tr>`;
   } else {
-    expTbody.innerHTML = state.expenses
-      .map(
-        (ex) => `
+    expTbody.innerHTML = filteredExpenses
+      .map((ex) => {
+        const hasNif = ex.nif === "Sim";
+        return `
         <tr>
           <td data-label="Data">${escapeHtml(ex.date)}</td>
           <td class="cell-main" style="padding-left:0;"><strong>${escapeHtml(ex.desc)}</strong></td>
           <td data-label="Categoria"><span class="pill pill-owner">${escapeHtml(ex.cat)}</span></td>
           <td data-label="Pago por">${escapeHtml(ex.who)}</td>
-          <td data-label="Fatura NIF">${ex.nif === "Sim" ? '<span class="pill pill-media">Com NIF ✓</span>' : '<span class="pill pill-baixa">Sem NIF</span>'}</td>
+          <td data-label="Fatura NIF">
+            <button type="button" class="tap-pill ${hasNif ? "tap-ok" : "tap-muted"}" data-toggle-exp-nif="${ex.id}" title="Clique para alternar Com NIF / Sem NIF">
+              ${hasNif ? "Com NIF ✓" : "Sem NIF"}
+            </button>
+          </td>
           <td data-label="Valor"><strong style="color:var(--danger);">−${fmtEUR2(ex.amount)}</strong></td>
-          <td class="cell-del"><button class="btn-icon" data-del-expense="${ex.id}" title="Apagar despesa">✕</button></td>
-        </tr>`
-      )
+          <td class="cell-del" style="white-space:nowrap;">
+            <button class="btn-icon" data-edit-expense="${ex.id}" title="Editar despesa">✏️</button>
+            <button class="btn-icon" data-del-expense="${ex.id}" title="Apagar despesa">✕</button>
+          </td>
+        </tr>`;
+      })
       .join("");
   }
 }
@@ -1383,25 +1478,84 @@ function initEvents() {
   });
 
   document.getElementById("toggle-expense-form").addEventListener("click", () => {
-    document.getElementById("expense-form").classList.toggle("hidden");
+    const form = document.getElementById("expense-form");
+    document.getElementById("exp-edit-id").value = "";
+    document.getElementById("btn-save-expense").textContent = "Guardar Despesa";
+    document.getElementById("btn-cancel-expense-edit").classList.add("hidden");
+    form.reset();
+    document.getElementById("exp-date").value = new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" });
+    form.classList.toggle("hidden");
   });
+
+  const cancelExpBtn = document.getElementById("btn-cancel-expense-edit");
+  if (cancelExpBtn) {
+    cancelExpBtn.addEventListener("click", () => {
+      const form = document.getElementById("expense-form");
+      document.getElementById("exp-edit-id").value = "";
+      form.reset();
+      form.classList.add("hidden");
+      cancelExpBtn.classList.add("hidden");
+    });
+  }
 
   document.getElementById("expense-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.expenses.unshift({
-      id: uid("exp"),
-      date: new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "short" }),
+    const editId = document.getElementById("exp-edit-id").value;
+    const payload = {
+      date: document.getElementById("exp-date").value.trim() || new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" }),
       desc: document.getElementById("exp-desc").value.trim(),
       cat: document.getElementById("exp-cat").value,
       amount: Math.max(0, Number(document.getElementById("exp-amount").value) || 0),
       who: document.getElementById("exp-who").value,
       nif: document.getElementById("exp-nif").value
-    });
-    e.target.reset();
-    e.target.classList.add("hidden");
-    saveState("Despesa registada!");
+    };
+
+    if (editId) {
+      const existing = state.expenses.find((x) => x.id === editId);
+      if (existing) Object.assign(existing, payload);
+      document.getElementById("exp-edit-id").value = "";
+      document.getElementById("btn-save-expense").textContent = "Guardar Despesa";
+      if (cancelExpBtn) cancelExpBtn.classList.add("hidden");
+      e.target.reset();
+      e.target.classList.add("hidden");
+      saveState("Despesa atualizada!");
+    } else {
+      state.expenses.unshift({ id: uid("exp"), ...payload });
+      e.target.reset();
+      e.target.classList.add("hidden");
+      saveState("Despesa registada!");
+    }
     renderAll();
   });
+
+  // Live Finance filters & CSV Export
+  ["filter-sales-search", "filter-sales-status", "filter-sales-method", "filter-exp-search", "filter-exp-cat", "filter-exp-nif"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(el.tagName === "INPUT" ? "input" : "change", renderFinance);
+  });
+
+  const exportCsvBtn = document.getElementById("btn-export-fin-csv");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = ["Tipo;Data;Entidade/Descrição;Categoria/Peça;Qtd;Método/Pago Por;Estado/NIF;Fatura AT;Valor (€)"];
+      state.sales.forEach((s) => {
+        lines.push(["Venda", s.date, s.buyer, s.productName, s.qty, s.method, s.paid, s.invoiced === "Sim" ? "Emitida" : "Por emitir", Number(s.total || 0).toFixed(2).replace(".", ",")].map(esc).join(";"));
+      });
+      state.expenses.forEach((ex) => {
+        lines.push(["Despesa", ex.date, ex.desc, ex.cat, 1, ex.who, ex.nif === "Sim" ? "Com NIF" : "Sem NIF", "-", (-Math.abs(Number(ex.amount || 0))).toFixed(2).replace(".", ",")].map(esc).join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bella-daniel-financas-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exportado! Pode abrir diretamente no Excel.");
+    });
+  }
 
   // Phase switcher in Shopping
   document.querySelectorAll("[data-shop-phase]").forEach((btn) => {
@@ -1449,10 +1603,14 @@ function initEvents() {
     document.getElementById("client-form").classList.toggle("hidden");
   });
 
-  // Sale modal logic
-  function openSaleModal(preselectId) {
+  // Sale modal logic (supports both New Sale and Edit Existing Sale)
+  function openSaleModal(preselectId, editSaleId) {
     const modal = document.getElementById("sale-modal");
     const select = document.getElementById("sale-product");
+    const titleEl = document.getElementById("sale-modal-title");
+    const editInp = document.getElementById("sale-edit-id");
+    const dateInp = document.getElementById("sale-date");
+
     select.innerHTML =
       state.presentProducts
         .map(
@@ -1461,12 +1619,31 @@ function initEvents() {
         )
         .join("") + `<option value="__custom__">Outra peça / Encomenda personalizada</option>`;
 
-    if (preselectId) {
-      select.value = preselectId;
+    if (editSaleId) {
+      const existing = state.sales.find((s) => s.id === editSaleId);
+      if (!existing) return;
+      editInp.value = existing.id;
+      if (titleEl) titleEl.textContent = "Editar Venda";
+      const hasProd = state.presentProducts.some((p) => p.id === existing.productId);
+      select.value = hasProd ? existing.productId : "__custom__";
+      document.getElementById("sale-custom-wrap").classList.toggle("hidden", hasProd);
+      document.getElementById("sale-custom-name").value = hasProd ? "" : existing.productName || "";
+      document.getElementById("sale-buyer").value = existing.buyer || "";
+      if (dateInp) dateInp.value = existing.date || "";
+      document.getElementById("sale-qty").value = existing.qty || 1;
+      document.getElementById("sale-total").value = Number(existing.total || 0).toFixed(2);
+      document.getElementById("sale-method").value = existing.method || "MB WAY";
+      document.getElementById("sale-paid").value = existing.paid === "Pago" ? "Pago" : "Por pagar";
+      document.getElementById("sale-stock-hint").textContent = "Modo edição: altera os dados da venda sem descontar stock novamente.";
+    } else {
+      editInp.value = "";
+      if (titleEl) titleEl.textContent = "Registar Venda";
+      if (preselectId) select.value = preselectId;
+      document.getElementById("sale-buyer").value = "";
+      if (dateInp) dateInp.value = new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" });
+      document.getElementById("sale-qty").value = 1;
+      syncSaleModalPrice();
     }
-    document.getElementById("sale-buyer").value = "";
-    document.getElementById("sale-qty").value = 1;
-    syncSaleModalPrice();
     modal.classList.remove("hidden");
   }
 
@@ -1506,8 +1683,10 @@ function initEvents() {
 
   document.getElementById("sale-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    const editId = document.getElementById("sale-edit-id").value;
     const selVal = document.getElementById("sale-product").value;
     const buyer = document.getElementById("sale-buyer").value.trim();
+    const dateVal = document.getElementById("sale-date").value.trim() || new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" });
     const qty = Math.max(1, Number(document.getElementById("sale-qty").value) || 1);
     const total = Math.max(0, Number(document.getElementById("sale-total").value) || 0);
     const method = document.getElementById("sale-method").value;
@@ -1521,25 +1700,45 @@ function initEvents() {
       if (prod) {
         productName = prod.name;
         unitCost = Number(prod.cost) || 0;
-        prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+        if (!editId) {
+          prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+        }
       }
     }
 
-    state.sales.unshift({
-      id: uid("sale"),
-      date: new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "short" }),
-      buyer,
-      productId: selVal,
-      productName,
-      qty,
-      unitCost,
-      total,
-      method,
-      paid
-    });
-
-    document.getElementById("sale-modal").classList.add("hidden");
-    saveState(`Venda registada (${buyer} • ${fmtEUR2(total)})`);
+    if (editId) {
+      const existing = state.sales.find((s) => s.id === editId);
+      if (existing) {
+        existing.date = dateVal;
+        existing.buyer = buyer;
+        existing.productId = selVal;
+        existing.productName = productName;
+        existing.qty = qty;
+        existing.unitCost = unitCost;
+        existing.total = total;
+        existing.method = method;
+        existing.paid = paid;
+      }
+      document.getElementById("sale-edit-id").value = "";
+      document.getElementById("sale-modal").classList.add("hidden");
+      saveState(`Venda atualizada (${buyer} • ${fmtEUR2(total)})`);
+    } else {
+      state.sales.unshift({
+        id: uid("sale"),
+        date: dateVal,
+        buyer,
+        productId: selVal,
+        productName,
+        qty,
+        unitCost,
+        total,
+        method,
+        paid,
+        invoiced: "Não"
+      });
+      document.getElementById("sale-modal").classList.add("hidden");
+      saveState(`Venda registada (${buyer} • ${fmtEUR2(total)})`);
+    }
     renderAll();
   });
 
@@ -1741,6 +1940,65 @@ function initEvents() {
     const sellBtn = e.target.closest("[data-sell-product]");
     if (sellBtn) {
       openSaleModal(sellBtn.dataset.sellProduct);
+      return;
+    }
+
+    const editSale = e.target.closest("[data-edit-sale]");
+    if (editSale) {
+      openSaleModal(null, editSale.dataset.editSale);
+      return;
+    }
+
+    const togPaid = e.target.closest("[data-toggle-sale-paid]");
+    if (togPaid) {
+      const s = state.sales.find((x) => x.id === togPaid.dataset.toggleSalePaid);
+      if (s) {
+        s.paid = s.paid === "Pago" ? "Por pagar" : "Pago";
+        saveState(s.paid === "Pago" ? "Venda marcada como Paga ✓" : "Venda marcada como Por pagar");
+        renderAll();
+      }
+      return;
+    }
+
+    const togInv = e.target.closest("[data-toggle-sale-invoiced]");
+    if (togInv) {
+      const s = state.sales.find((x) => x.id === togInv.dataset.toggleSaleInvoiced);
+      if (s) {
+        s.invoiced = s.invoiced === "Sim" ? "Não" : "Sim";
+        saveState(s.invoiced === "Sim" ? "Fatura AT marcada como Emitida ✓" : "Fatura AT marcada como Por emitir");
+        renderAll();
+      }
+      return;
+    }
+
+    const togExpNif = e.target.closest("[data-toggle-exp-nif]");
+    if (togExpNif) {
+      const ex = state.expenses.find((x) => x.id === togExpNif.dataset.toggleExpNif);
+      if (ex) {
+        ex.nif = ex.nif === "Sim" ? "Não" : "Sim";
+        saveState(ex.nif === "Sim" ? "Despesa marcada Com NIF ✓" : "Despesa marcada Sem NIF");
+        renderAll();
+      }
+      return;
+    }
+
+    const editExp = e.target.closest("[data-edit-expense]");
+    if (editExp) {
+      const ex = state.expenses.find((x) => x.id === editExp.dataset.editExpense);
+      if (ex) {
+        const form = document.getElementById("expense-form");
+        document.getElementById("exp-edit-id").value = ex.id;
+        document.getElementById("exp-date").value = ex.date || "";
+        document.getElementById("exp-desc").value = ex.desc || "";
+        document.getElementById("exp-cat").value = ex.cat || "Materiais";
+        document.getElementById("exp-amount").value = Number(ex.amount || 0).toFixed(2);
+        document.getElementById("exp-who").value = ex.who || "Conta Projeto";
+        document.getElementById("exp-nif").value = ex.nif === "Sim" ? "Sim" : "Não";
+        document.getElementById("btn-save-expense").textContent = "Atualizar Despesa";
+        document.getElementById("btn-cancel-expense-edit").classList.remove("hidden");
+        form.classList.remove("hidden");
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       return;
     }
 

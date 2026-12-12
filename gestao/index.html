@@ -519,18 +519,42 @@
           </div>
         </div>
 
-        <!-- Medidor de Limite IVA (Artigo 53.º — 15.000 €/ano) -->
-        <div class="card vat-card" style="margin-bottom: 20px;">
-          <div class="vat-header">
-            <div>
-              <strong>Medidor de Isenção de IVA (Artigo 53.º — Limite 15.000 €/ano)</strong>
-              <span class="muted" id="fin-vat-text">0,00 € faturados de 15.000 € (0%)</span>
+        <!-- Medidor de Limite IVA + Recuperação do Investimento -->
+        <div class="two-col" style="margin-bottom:20px;">
+          <div class="card vat-card" style="margin-bottom:0;">
+            <div class="vat-header">
+              <div>
+                <strong>Medidor de Isenção de IVA (Artigo 53.º)</strong>
+                <span class="muted" id="fin-vat-text">0,00 € faturados de 15.000 € (0%)</span>
+              </div>
+              <span class="pill pill-media" id="fin-vat-pill">Dentro da Isenção</span>
             </div>
-            <span class="pill pill-media" id="fin-vat-pill">Dentro da Isenção</span>
+            <div class="progress-bar" style="height:10px;margin-top:10px;">
+              <div class="progress-fill green" id="fin-vat-bar"></div>
+            </div>
           </div>
-          <div class="progress-bar" style="height:10px;margin-top:10px;">
-            <div class="progress-fill green" id="fin-vat-bar"></div>
+
+          <div class="card vat-card" style="margin-bottom:0;">
+            <div class="vat-header">
+              <div>
+                <strong>Recuperação do Investimento (Break-Even)</strong>
+                <span class="muted" id="fin-breakeven-text">0,00 € de 0,00 € recuperados</span>
+              </div>
+              <span class="pill pill-owner" id="fin-breakeven-pill">0%</span>
+            </div>
+            <div class="progress-bar" style="height:10px;margin-top:10px;">
+              <div class="progress-fill" id="fin-breakeven-bar" style="background:var(--gold,#b58943);"></div>
+            </div>
           </div>
+        </div>
+
+        <!-- Distribuição Visual de Despesas por Categoria -->
+        <div class="card" id="fin-cat-card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <strong style="font-size:0.9rem;">Onde foi investido o dinheiro (Despesas por Categoria)</strong>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-fin-csv">📥 Exportar Finanças (CSV / Excel)</button>
+          </div>
+          <div id="fin-cat-bars" class="fin-cat-bars"></div>
         </div>
 
         <!-- Sub-navegação limpa: Vendas vs Despesas -->
@@ -544,9 +568,25 @@
           <div class="toolbar">
             <div>
               <h3>Faturação &amp; Vendas</h3>
-              <p class="muted">Registem vendas, controlem quem pagou e marquem se a Fatura-Recibo já foi emitida no Vendus/AT.</p>
+              <p class="muted">Toque em <strong>Pago / Por pagar</strong> ou <strong>Emitida / Por emitir</strong> para alterar em 1 clique, ou em <strong>✏️</strong> para editar.</p>
             </div>
             <button class="btn btn-primary" id="btn-open-sale-biz" type="button">+ Registar Nova Venda</button>
+          </div>
+          <div class="fin-filters-bar">
+            <input type="search" id="filter-sales-search" placeholder="Pesquisar comprador ou peça..." />
+            <select id="filter-sales-status">
+              <option value="all">Todos os estados</option>
+              <option value="unpaid">Só Por pagar</option>
+              <option value="paid">Só Pagas ✓</option>
+              <option value="uninvoiced">Por faturar AT</option>
+            </select>
+            <select id="filter-sales-method">
+              <option value="all">Todos os pagamentos</option>
+              <option value="MB WAY">MB WAY</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Transferência">Transferência</option>
+              <option value="Vinted / Online">Vinted / Online</option>
+            </select>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -560,7 +600,7 @@
                   <th>Estado</th>
                   <th>Fatura AT?</th>
                   <th>Total</th>
-                  <th style="width:44px;"></th>
+                  <th style="width:78px;"></th>
                 </tr>
               </thead>
               <tbody id="sales-tbody"></tbody>
@@ -573,12 +613,14 @@
           <div class="toolbar">
             <div>
               <h3>Registo de Despesas</h3>
-              <p class="muted">Controlo interno real de materiais, envios CTT, software, seguro e marketing (mesmo em Regime Simplificado).</p>
+              <p class="muted">Toque em <strong>Com NIF / Sem NIF</strong> para alternar em 1 clique, ou em <strong>✏️</strong> para editar qualquer despesa.</p>
             </div>
             <button class="btn btn-primary" id="toggle-expense-form" type="button">+ Nova Despesa</button>
           </div>
 
           <form class="add-form hidden" id="expense-form">
+            <input type="hidden" id="exp-edit-id" value="" />
+            <input type="text" id="exp-date" placeholder="Data (ex: 12/12)" style="max-width:110px;" />
             <input type="text" id="exp-desc" placeholder="Descrição (ex: Feltro e fitas, CTT, Vendus...)" required />
             <select id="exp-cat">
               <option value="Materiais">Materiais &amp; Tecidos</option>
@@ -598,8 +640,27 @@
               <option value="Sim">Fatura c/ NIF ✓</option>
               <option value="Não">Sem fatura NIF</option>
             </select>
-            <button type="submit" class="btn btn-primary">Guardar Despesa</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-expense">Guardar Despesa</button>
+            <button type="button" class="btn btn-outline hidden" id="btn-cancel-expense-edit">Cancelar</button>
           </form>
+
+          <div class="fin-filters-bar">
+            <input type="search" id="filter-exp-search" placeholder="Pesquisar despesa..." />
+            <select id="filter-exp-cat">
+              <option value="all">Todas as categorias</option>
+              <option value="Materiais">Materiais</option>
+              <option value="Equipamento">Equipamento</option>
+              <option value="Envios / CTT">Envios / CTT</option>
+              <option value="Software & Seguro">Software &amp; Seguro</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <select id="filter-exp-nif">
+              <option value="all">NIF: Todas</option>
+              <option value="Sim">Só Com NIF ✓</option>
+              <option value="Não">Só Sem NIF</option>
+            </select>
+          </div>
 
           <div class="table-wrap">
             <table class="data-table">
@@ -611,7 +672,7 @@
                   <th>Pago por</th>
                   <th>Fatura NIF</th>
                   <th>Valor</th>
-                  <th style="width:44px;"></th>
+                  <th style="width:78px;"></th>
                 </tr>
               </thead>
               <tbody id="expenses-tbody"></tbody>
@@ -1286,14 +1347,15 @@
     </div>
   </div>
 
-  <!-- Modal rápido de Registar Venda -->
+  <!-- Modal rápido de Registar / Editar Venda -->
   <div class="modal-backdrop hidden" id="sale-modal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3>Registar Venda</h3>
+        <h3 id="sale-modal-title">Registar Venda</h3>
         <button class="btn-icon" id="btn-close-sale" aria-label="Fechar">✕</button>
       </div>
       <form class="sale-modal-form" id="sale-form">
+        <input type="hidden" id="sale-edit-id" value="" />
         <label>
           <span>O que venderam?</span>
           <select id="sale-product" required></select>
@@ -1302,10 +1364,16 @@
           <span>Nome da peça (personalizada)</span>
           <input type="text" id="sale-custom-name" placeholder="Ex: Encomenda especial de Natal" />
         </label>
-        <label>
-          <span>Quem comprou?</span>
-          <input type="text" id="sale-buyer" placeholder="Ex: Tia Maria, Ana (Instagram)..." required />
-        </label>
+        <div class="sale-row-2">
+          <label>
+            <span>Quem comprou?</span>
+            <input type="text" id="sale-buyer" placeholder="Ex: Tia Maria, Ana (Instagram)..." required />
+          </label>
+          <label>
+            <span>Data</span>
+            <input type="text" id="sale-date" placeholder="Ex: 12/12" />
+          </label>
+        </div>
         <div class="sale-row-2">
           <label>
             <span>Quantidade</span>
