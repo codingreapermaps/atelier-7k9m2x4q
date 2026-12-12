@@ -2165,6 +2165,7 @@ function renderWebOrders() {
                 ? `<span class="synced-pill">✓ Já nas Finanças</span>`
                 : `<button type="button" class="btn btn-primary btn-sm" data-web-order-tosale="${o.id}">Registar nas Vendas</button>`
             }
+            <button type="button" class="btn btn-outline btn-sm" style="color:#a4243b;border-color:rgba(164,36,59,0.28);" data-del-web-order="${o.id}" title="Apagar encomenda">✕ Apagar</button>
           </div>
         </div>`;
     })
@@ -2350,6 +2351,23 @@ function initWebOrdersEvents() {
   });
 
   document.addEventListener("click", async (e) => {
+    const delOrd = e.target.closest("[data-del-web-order]");
+    if (delOrd) {
+      const id = delOrd.dataset.delWebOrder;
+      if (!confirm("Apagar esta encomenda do site?")) return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("web_orders").delete().eq("id", id);
+        if (error) {
+          showToast("Erro ao apagar encomenda.");
+          return;
+        }
+      }
+      webOrders = webOrders.filter((o) => o.id !== id);
+      renderWebOrders();
+      showToast("Encomenda apagada!");
+      return;
+    }
+
     const copyTrack = e.target.closest("[data-copy-track-link]");
     if (copyTrack) {
       const ref = copyTrack.dataset.copyTrackLink;
