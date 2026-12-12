@@ -1647,6 +1647,9 @@ function initOrderDrawer() {
               <span>Enviar Comprovativo por WhatsApp</span>
               <span>→</span>
             </a>
+            <a class="bag-add-more-link" href="encomenda.html?ref=${encodeURIComponent(orderCode)}" style="margin-top:10px;">
+              Acompanhar estado desta encomenda →
+            </a>
           `;
           mbwaySuccess.classList.remove("hidden");
         }

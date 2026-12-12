@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-season="atelier">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Acompanhar Encomenda — Bella &amp; Daniel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    .track-main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 122px 24px 80px;
+      position: relative;
+      z-index: 4;
+    }
+    .track-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 32px;
+      box-shadow: 0 18px 42px rgba(24, 22, 20, 0.06);
+    }
+    .track-form {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr auto;
+      gap: 12px;
+      margin-top: 22px;
+      align-items: end;
+    }
+    .track-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    .track-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .track-result {
+      margin-top: 28px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+    .track-result.hidden,
+    .track-error.hidden {
+      display: none;
+    }
+    .track-error {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(164, 36, 59, 0.08);
+      color: #8b2626;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .track-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .track-ref-badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #181614;
+      color: #faf4e4;
+      padding: 4px 10px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+    }
+    .track-timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 26px 0 28px;
+      position: relative;
+    }
+    .tstep {
+      text-align: center;
+      position: relative;
+      padding: 0 4px;
+    }
+    .tstep-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 2px solid rgba(24, 22, 20, 0.16);
+      background: #fff;
+      color: var(--ink-soft);
+      transition: all 0.3s ease;
+    }
+    .tstep.done .tstep-dot {
+      background: #183127;
+      border-color: #183127;
+      color: #faf4e4;
+    }
+    .tstep.current .tstep-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #faf4e4;
+      box-shadow: 0 0 0 5px rgba(139, 38, 38, 0.16);
+    }
+    .tstep strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .tstep small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+      line-height: 1.3;
+    }
+    .track-ctt-box {
+      background: var(--cream);
+      border: 1px solid rgba(181, 137, 67, 0.35);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .track-items-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .track-items-box ul {
+      margin: 8px 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (max-width: 720px) {
+      .track-form {
+        grid-template-columns: 1fr;
+      }
+      .track-timeline {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        text-align: left;
+      }
+      .tstep {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+      }
+      .tstep-dot {
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .track-card {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body class="studio-page-body">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="site-header scrolled" id="site-header">
+    <a href="index.html" class="header-brand" aria-label="Bella & Daniel — Início">
+      <img src="assets/logo-header.png" alt="Bella & Daniel" class="header-logo-img" />
+    </a>
+    <nav class="header-nav">
+      <a href="enfeites-natal-artesanais.html">Enfeites de Natal</a>
+      <a href="personalizar.html">Personalizar</a>
+      <a href="lembrancas-casamento-batizado.html">Eventos</a>
+      <a href="atelier.html">Atelier</a>
+    </nav>
+    <a class="btn-encomenda" href="personalizar.html" style="text-decoration:none;">Personalizar</a>
+  </header>
+
+  <main class="track-main">
+    <a href="index.html" class="studio-breadcrumb">← Voltar à página inicial</a>
+    <span class="eyebrow">ATELIER BELLA &amp; DANIEL</span>
+    <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.2rem,4.4vw,3.3rem);line-height:1.08;margin:6px 0 10px;">
+      Acompanhe a sua <em>encomenda</em>
+    </h1>
+    <p class="muted" style="margin-bottom:24px;">
+      Introduza a referência da sua encomenda e os últimos 4 dígitos do seu telemóvel para ver em tempo real em que fase se encontra no nosso atelier.
+    </p>
+
+    <div class="track-card">
+      <form id="track-form" class="track-form">
+        <div class="track-field">
+          <label for="trk-code">Referência da Encomenda</label>
+          <input type="text" id="trk-code" placeholder="Ex: BD-2026-4821" required />
+        </div>
+        <div class="track-field">
+          <label for="trk-last4">Últimos 4 dígitos do telemóvel</label>
+          <input type="tel" id="trk-last4" maxlength="4" pattern="[0-9]{4}" placeholder="Ex: 0125" required />
+        </div>
+        <button type="submit" class="btn-editorial" id="btn-track-submit">Consultar →</button>
+      </form>
+
+      <div class="track-error hidden" id="track-error"></div>
+      <div class="track-result hidden" id="track-result"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-header.png" alt="Bella & Daniel" class="footer-logo-img" />
+        <span>Atelier Artesanal • Feito à Mão em Portugal</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Início</a>
+        <a href="personalizar.html">Personalizar</a>
+        <a href="atelier.html">Atelier &amp; FAQ</a>
+        <a href="legal.html#termos">Termos</a>
+        <a href="legal.html#privacidade">Privacidade</a>
+      </div>
+      <div class="footer-socials" id="footer-socials" aria-label="Redes Sociais Bella & Daniel"></div>
+      <p class="footer-copy">© 2026 Bella &amp; Daniel — Atelier Artesanal</p>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const refParam = params.get("ref");
+      const codeInp = document.getElementById("trk-code");
+      if (refParam && codeInp) codeInp.value = refParam.trim();
+
+      const STEPS = [
+        { key: "pendente", title: "Recebida", sub: "A aguardar pagamento" },
+        { key: "pago", title: "Confirmada", sub: "Pagamento recebido" },
+        { key: "em_producao", title: "Em Produção", sub: "Feita à mão no atelier" },
+        { key: "enviado", title: "Enviada", sub: "A caminho via CTT" },
+        { key: "concluido", title: "Entregue", sub: "Encomenda concluída" }
+      ];
+
+      const form = document.getElementById("track-form");
+      const errEl = document.getElementById("track-error");
+      const resEl = document.getElementById("track-result");
+      const btn = document.getElementById("btn-track-submit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.classList.add("hidden");
+        resEl.classList.add("hidden");
+
+        const code = codeInp.value.trim();
+        const last4 = document.getElementById("trk-last4").value.replace(/\D+/g, "").slice(-4);
+        if (last4.length !== 4) {
+          errEl.textContent = "Por favor introduza exatamente os últimos 4 dígitos do seu telemóvel.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "A consultar...";
+
+        try {
+          const res = await fetch("https://trqrqpclbxtnjzpljpay.supabase.co/rest/v1/rpc/track_web_order", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: "sb_publishable_wQ8_L_BFNSx2knpkDC8lBA_bv8XfVr7",
+              Authorization: "Bearer sb_publishable_wQ8_L_BFNSx2knpkDC8lBA_bv8XfVr7"
+            },
+            body: JSON.stringify({ p_code: code, p_phone_last4: last4 })
+          });
+          if (!res.ok) throw new Error("Erro ao consultar a encomenda.");
+          const rows = await res.json();
+          const order = Array.isArray(rows) ? rows[0] : null;
+
+          if (!order) {
+            errEl.textContent = "Não encontrámos nenhuma encomenda com essa referência e últimos 4 dígitos. Verifique os dados ou fale connosco por WhatsApp.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+
+          const cancelled = order.status === "cancelado";
+          const currentIdx = Math.max(0, STEPS.findIndex((s) => s.key === order.status));
+          const items = Array.isArray(order.items) ? order.items : [];
+          const fmtEur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(Number(order.total) || 0);
+          const dateStr = order.created_at ? new Date(order.created_at).toLocaleDateString("pt-PT") : "";
+
+          const timelineHtml = cancelled
+            ? `<div class="track-error" style="margin-top:0;">Esta encomenda foi marcada como <strong>Cancelada</strong>. Se tiver alguma dúvida, fale connosco por WhatsApp.</div>`
+            : `<div class="track-timeline">
+                ${STEPS.map((st, idx) => {
+                  const cls = idx < currentIdx ? "done" : idx === currentIdx ? "current" : "";
+                  const icon = idx < currentIdx ? "✓" : idx + 1;
+                  return `
+                    <div class="tstep ${cls}">
+                      <div class="tstep-dot">${icon}</div>
+                      <div>
+                        <strong>${st.title}</strong>
+                        <small>${st.sub}</small>
+                      </div>
+                    </div>`;
+                }).join("")}
+              </div>`;
+
+          const cttHtml = order.tracking_code
+            ? `<div class="track-ctt-box">
+                <div>
+                  <span style="display:block;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);font-weight:600;">Código de Seguimento CTT</span>
+                  <strong style="font-family:monospace;font-size:1.05rem;">${order.tracking_code.replace(/[<>&"]/g, "")}</strong>
+                </div>
+                <a class="btn-editorial small" href="https://appserver.ctt.pt/CustomerArea/PublicArea_Detail?ObjectCodeInput=${encodeURIComponent(order.tracking_code)}" target="_blank" rel="noopener noreferrer">Seguir nos CTT ↗</a>
+              </div>`
+            : "";
+
+          const itemsHtml = items
+            .map((it) => {
+              const safeTitle = String(it.title || "Peça Artesanal").replace(/[<>&"]/g, "");
+              const safeNames = Array.isArray(it.names) && it.names.length ? ` — Nomes: ${it.names.join(", ").replace(/[<>&"]/g, "")}` : "";
+              return `<li><strong>${safeTitle}</strong> (${it.qty || 1} un)${safeNames}</li>`;
+            })
+            .join("");
+
+          resEl.innerHTML = `
+            <div class="track-header-row">
+              <div>
+                <span class="track-ref-badge">${order.order_code}</span>
+                <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.75rem;margin:0;">
+                  Olá${order.customer_first_name ? `, ${order.customer_first_name.replace(/[<>&"]/g, "")}` : ""}!
+                </h3>
+                <span class="muted" style="font-size:0.84rem;">Registada em ${dateStr}</span>
+              </div>
+              <div style="text-align:right;">
+                <span style="display:block;font-size:0.74rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.08em;">Total</span>
+                <strong style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;">${fmtEur}</strong>
+              </div>
+            </div>
+            ${timelineHtml}
+            ${cttHtml}
+            <div class="track-items-box">
+              <strong style="font-size:0.84rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);">Resumo das Peças</strong>
+              <ul>${itemsHtml || "<li>Peça artesanal personalizada Bella &amp; Daniel</li>"}</ul>
+            </div>
+          `;
+          resEl.classList.remove("hidden");
+        } catch (err) {
+          errEl.textContent = err.message || "Não foi possível consultar agora. Tente novamente.";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Consultar →";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

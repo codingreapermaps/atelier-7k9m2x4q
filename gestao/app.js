@@ -2157,6 +2157,8 @@ function renderWebOrders() {
                 .map(([k, lbl]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${lbl}</option>`)
                 .join("")}
             </select>
+            <input type="text" class="order-status-select" style="max-width:165px;" placeholder="Código CTT (opcional)" value="${escapeHtml(o.tracking_code || "")}" data-web-order-tracking="${o.id}" />
+            <button type="button" class="btn btn-outline btn-sm" data-copy-track-link="${escapeHtml(o.order_code)}">📋 Link Cliente</button>
             <a class="btn btn-outline btn-sm" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Cliente ↗</a>
             ${
               o.synced_to_sales
@@ -2311,6 +2313,24 @@ function initWebOrdersEvents() {
   }
 
   document.addEventListener("change", async (e) => {
+    if (e.target.matches("[data-web-order-tracking]")) {
+      const id = e.target.dataset.webOrderTracking;
+      const code = e.target.value.trim();
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient
+        .from("web_orders")
+        .update({ tracking_code: code, updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) {
+        showToast("Erro ao guardar código CTT.");
+        return;
+      }
+      const found = webOrders.find((o) => o.id === id);
+      if (found) found.tracking_code = code;
+      showToast("Código CTT guardado!");
+      return;
+    }
+
     if (!e.target.matches("[data-web-order-status]")) return;
     const id = e.target.dataset.webOrderStatus;
     const newStatus = e.target.value;
@@ -2330,6 +2350,19 @@ function initWebOrdersEvents() {
   });
 
   document.addEventListener("click", async (e) => {
+    const copyTrack = e.target.closest("[data-copy-track-link]");
+    if (copyTrack) {
+      const ref = copyTrack.dataset.copyTrackLink;
+      const url = `https://bellaedaniel.pt/encomenda.html?ref=${encodeURIComponent(ref)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link de acompanhamento copiado! Cola no WhatsApp da cliente.");
+      } catch {
+        prompt("Copia este link para enviar à cliente:", url);
+      }
+      return;
+    }
+
     const btn = e.target.closest("[data-web-order-tosale]");
     if (!btn) return;
     const id = btn.dataset.webOrderTosale;
