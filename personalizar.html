@@ -118,8 +118,18 @@
               <input type="text" id="cust-text" maxlength="16" placeholder="Escreve um nome e carrega Enter ou +" />
               <button type="button" class="btn-add-name" id="btn-add-name">+ Adicionar</button>
             </div>
+            <div class="name-import-bar">
+              <label class="btn-import-names" for="cust-names-file">📄 Importar lista (.txt / .csv)</label>
+              <input type="file" id="cust-names-file" accept=".txt,.csv,text/plain,text/csv" hidden />
+              <button type="button" class="btn-import-names" id="btn-toggle-paste-names">📋 Colar vários nomes</button>
+              <button type="button" class="btn-import-clear hidden" id="btn-clear-all-names">Limpar lista</button>
+            </div>
+            <div class="name-paste-box hidden" id="name-paste-box">
+              <textarea id="cust-names-paste" rows="3" placeholder="Cola aqui a lista (1 nome por linha ou separados por vírgula)..."></textarea>
+              <button type="button" class="btn-add-name" id="btn-apply-paste-names" style="padding:8px 14px;">Adicionar lista</button>
+            </div>
             <div class="name-chips" id="name-chips"></div>
-            <span class="tiny-hint" id="names-hint">Opcional: adicione 1 nome por cada peça que quiser personalizar.</span>
+            <span class="tiny-hint" id="names-hint">Opcional: adicione 1 nome por cada peça ou importe uma lista (.txt / .csv).</span>
           </div>
         </div>
 

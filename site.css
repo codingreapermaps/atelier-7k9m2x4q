@@ -2718,3 +2718,72 @@ html[data-season="atelier"] .layer-bg {
   border-color: var(--accent);
   transform: translateY(-1px);
 }
+
+
+/* Bulk Name List Import (.txt / .csv & Paste Box) in Customizer Studio */
+.name-import-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+  align-items: center;
+}
+
+.btn-import-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed rgba(24, 22, 20, 0.24);
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.btn-import-names:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(139, 38, 38, 0.04);
+}
+
+.btn-import-clear {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: auto;
+  text-decoration: underline;
+}
+
+.btn-import-clear.hidden,
+.name-paste-box.hidden {
+  display: none;
+}
+
+.name-paste-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.name-paste-box textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  resize: vertical;
+}

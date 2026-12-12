@@ -980,9 +980,11 @@ function renderNameChips() {
   if (!wrap) return;
 
   if (counter) counter.textContent = `${customState.names.length} / ${customState.qty} peças`;
+  const clearAllBtn = document.getElementById("btn-clear-all-names");
+  if (clearAllBtn) clearAllBtn.classList.toggle("hidden", customState.names.length === 0);
   if (!customState.names.length) {
     wrap.innerHTML = "";
-    if (hint) hint.textContent = "Opcional: adicione 1 nome por cada peça que quiser personalizar.";
+    if (hint) hint.textContent = "Opcional: adicione 1 nome por cada peça ou importe uma lista (.txt / .csv).";
     return;
   }
 
@@ -1282,6 +1284,84 @@ function initSwatches() {
         e.preventDefault();
         addCurrentName();
       }
+    });
+  }
+
+  // Bulk import names from .txt / .csv file or pasted text (ideal for 10/20/40 event orders!)
+  function importNamesFromText(rawText) {
+    const IGNORED_HEADERS = new Set(["nome", "nomes", "name", "names", "convidado", "convidados", "lista"]);
+    const tokens = String(rawText || "")
+      .replace(/\r/g, "\n")
+      .split(/[\n,;/|]+/)
+      .map((s) =>
+        s
+          .replace(/^[\s"'\u2022\-*•]+/, "")
+          .replace(/^\d+[\.\)\-\s]+/, "")
+          .replace(/["'\s]+$/, "")
+          .trim()
+      )
+      .filter((s) => s.length > 0 && !IGNORED_HEADERS.has(s.toLowerCase()));
+
+    let added = 0;
+    for (const token of tokens) {
+      if (customState.names.length >= customState.qty) break;
+      customState.names.push(token.slice(0, 16));
+      added++;
+    }
+    if (added > 0) {
+      customState.activeNameIdx = Math.max(0, customState.names.length - 1);
+      renderCustomizer();
+    }
+    const hint = document.getElementById("names-hint");
+    if (hint) {
+      if (tokens.length > added && customState.names.length >= customState.qty) {
+        hint.textContent = `Importados ${added} nomes (limite atual do pack: ${customState.qty} peças).`;
+      } else if (added > 0) {
+        hint.textContent = `✓ ${added} nome(s) importado(s)! Clique num nome para o pré-visualizar na peça.`;
+      } else {
+        hint.textContent = "Nenhum nome novo adicionado (verifique o ficheiro ou o limite do pack).";
+      }
+    }
+  }
+
+  const namesFileInp = document.getElementById("cust-names-file");
+  if (namesFileInp) {
+    namesFileInp.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => importNamesFromText(reader.result);
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    });
+  }
+
+  const togglePasteBtn = document.getElementById("btn-toggle-paste-names");
+  const pasteBox = document.getElementById("name-paste-box");
+  const pasteArea = document.getElementById("cust-names-paste");
+  const applyPasteBtn = document.getElementById("btn-apply-paste-names");
+  const clearAllBtn = document.getElementById("btn-clear-all-names");
+
+  if (togglePasteBtn && pasteBox) {
+    togglePasteBtn.addEventListener("click", () => {
+      pasteBox.classList.toggle("hidden");
+      if (!pasteBox.classList.contains("hidden") && pasteArea) pasteArea.focus();
+    });
+  }
+
+  if (applyPasteBtn && pasteArea) {
+    applyPasteBtn.addEventListener("click", () => {
+      importNamesFromText(pasteArea.value);
+      pasteArea.value = "";
+      if (pasteBox) pasteBox.classList.add("hidden");
+    });
+  }
+
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener("click", () => {
+      customState.names = [];
+      customState.activeNameIdx = 0;
+      renderCustomizer();
     });
   }
 
