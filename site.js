@@ -782,7 +782,39 @@ function renderProductDetailPage() {
 
         <div class="prod-config-card">
           <div class="prod-field">
-            <label for="prod-qty-select">Quantidade / Pack</label>
+            <label>1. Cor Principal — <strong id="prod-color-label">Cor da Foto</strong></label>
+            <div class="color-dots" id="prod-color-group">
+              <button type="button" class="cdot active" data-hex="#b68b5e" data-name="Cor da Foto" style="background:linear-gradient(135deg,#d8c3a5,#9e2a2b);" title="Cor da Foto"></button>
+              <button type="button" class="cdot" data-hex="#9e2a2b" data-name="Vermelho Brilho" style="background:#9e2a2b;" title="Vermelho Brilho"></button>
+              <button type="button" class="cdot" data-hex="#c79a4b" data-name="Dourado Brilho" style="background:#c79a4b;" title="Dourado Brilho"></button>
+              <button type="button" class="cdot" data-hex="#1f4a38" data-name="Verde Natal Brilho" style="background:#1f4a38;" title="Verde Natal Brilho"></button>
+              <button type="button" class="cdot" data-hex="#b9bec5" data-name="Prateado Brilho" style="background:#b9bec5;" title="Prateado Brilho"></button>
+              <button type="button" class="cdot" data-hex="#f5f1ea" data-name="Branco Neve" style="background:#f5f1ea;" title="Branco Neve"></button>
+            </div>
+          </div>
+
+          <div class="prod-field">
+            <label>2. Laço de Cetim — <strong id="prod-ribbon-label">Creme</strong></label>
+            <div class="color-dots" id="prod-ribbon-group">
+              <button type="button" class="cdot active" data-name="Creme" style="background:#e8dcc9;" title="Creme"></button>
+              <button type="button" class="cdot" data-name="Dourado" style="background:#b58943;" title="Dourado"></button>
+              <button type="button" class="cdot" data-name="Vermelho" style="background:#8b2626;" title="Vermelho"></button>
+              <button type="button" class="cdot" data-name="Verde" style="background:#1f382e;" title="Verde"></button>
+              <button type="button" class="cdot" data-name="Branco" style="background:#ffffff;" title="Branco"></button>
+              <button type="button" class="cdot" data-name="Sem laço" style="background:repeating-linear-gradient(45deg,#eee,#eee 4px,#ddd 4px,#ddd 8px);" title="Sem laço"></button>
+            </div>
+          </div>
+
+          <div class="prod-field">
+            <label>3. Detalhe / Pérola</label>
+            <div class="prod-pills" id="prod-pearl-group">
+              <button type="button" class="prod-pill active" data-val="Pérola Simples">Pérola Simples</button>
+              <button type="button" class="prod-pill" data-val="Sem Pérola">Sem Pérola</button>
+            </div>
+          </div>
+
+          <div class="prod-field">
+            <label for="prod-qty-select">4. Quantidade / Pack</label>
             <select id="prod-qty-select">
               <option value="1" data-disc="0">1 unidade</option>
               <option value="4" data-disc="0">Pack 4 unidades</option>
@@ -793,12 +825,32 @@ function renderProductDetailPage() {
           </div>
 
           <div class="prod-field">
-            <label for="prod-note-input">Nomes, cores ou nota especial (opcional)</label>
-            <input type="text" id="prod-note-input" placeholder="Ex: Maria, João — laço vermelho ou dourado..." />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label for="prod-name-input" style="margin:0;">5. Nomes / Iniciais (opcional, +1,50 €/nome)</label>
+              <span class="prod-chip-counter" id="prod-names-counter">0 / 1 peça</span>
+            </div>
+            <div class="prod-name-row">
+              <input type="text" id="prod-name-input" placeholder="Escreve um nome e carrega Enter ou +" maxlength="22" />
+              <button type="button" class="prod-name-add" id="btn-prod-add-name">+ Adicionar</button>
+            </div>
+            <div class="prod-name-chips" id="prod-name-chips"></div>
+          </div>
+
+          <label class="prod-gift-toggle">
+            <input type="checkbox" id="prod-giftbox-chk" />
+            <span><strong>Embalagem Presente B&amp;D</strong> (papel de seda + selo + cartão) <em style="color:var(--accent);font-style:normal;font-weight:600;">+2,50 €</em></span>
+          </label>
+
+          <div class="prod-field">
+            <label for="prod-note-input">Nota extra para o atelier (opcional)</label>
+            <input type="text" id="prod-note-input" placeholder="Ex: 2 vermelhas e 2 douradas, ou data de entrega pretendida..." />
           </div>
 
           <div class="prod-total-bar">
-            <span id="prod-total-label">Total estimado (1 un)</span>
+            <div>
+              <span id="prod-total-label">Total estimado (1 un)</span>
+              <small id="prod-summary-mini" style="display:block;font-size:0.75rem;color:var(--ink-soft);margin-top:2px;">Cor da Foto • Laço Creme • Pérola Simples</small>
+            </div>
             <strong id="prod-total-val">${formatEur(unitPrice)}</strong>
           </div>
 
@@ -808,7 +860,7 @@ function renderProductDetailPage() {
               <span>→</span>
             </button>
             <a href="/personalizar" class="btn-outline-dark full" style="text-align:center;text-decoration:none;">
-              Personalizar Cores &amp; Lista de Nomes no Estúdio
+              Abrir Estúdio Completo (Importar Lista .txt / .csv)
             </a>
             <a href="https://wa.me/${waRaw}?text=${waMsg}" target="_blank" rel="noopener noreferrer" style="text-align:center;font-size:0.84rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0;">
               Tirar dúvida sobre esta peça por WhatsApp ↗
@@ -841,35 +893,138 @@ function renderProductDetailPage() {
   const qtySelect = document.getElementById("prod-qty-select");
   const totalLbl = document.getElementById("prod-total-label");
   const totalVal = document.getElementById("prod-total-val");
+  const summaryMini = document.getElementById("prod-summary-mini");
   const noteInput = document.getElementById("prod-note-input");
+  const giftChk = document.getElementById("prod-giftbox-chk");
   const addBtn = document.getElementById("btn-prod-add-bag");
+  const colorGroup = document.getElementById("prod-color-group");
+  const colorLabel = document.getElementById("prod-color-label");
+  const ribbonGroup = document.getElementById("prod-ribbon-group");
+  const ribbonLabel = document.getElementById("prod-ribbon-label");
+  const pearlGroup = document.getElementById("prod-pearl-group");
+  const nameInput = document.getElementById("prod-name-input");
+  const addNameBtn = document.getElementById("btn-prod-add-name");
+  const chipsBox = document.getElementById("prod-name-chips");
+  const namesCounter = document.getElementById("prod-names-counter");
+
+  const prodState = {
+    baseName: "Cor da Foto",
+    baseHex: "#b68b5e",
+    ribbonName: "Creme",
+    finishLabel: "Pérola Simples",
+    names: []
+  };
+
+  function renderProdNameChips() {
+    const qty = Number(qtySelect.value) || 1;
+    if (prodState.names.length > qty) prodState.names = prodState.names.slice(0, qty);
+    namesCounter.textContent = `${prodState.names.length} / ${qty} ${qty === 1 ? "peça" : "peças"}`;
+    chipsBox.innerHTML = prodState.names
+      .map(
+        (n, idx) =>
+          `<span class="prod-name-chip">${n.replace(/[<>&"]/g, "")} <button type="button" data-rm-name="${idx}" aria-label="Remover">×</button></span>`
+      )
+      .join("");
+  }
+
+  function addProdName() {
+    const qty = Number(qtySelect.value) || 1;
+    const raw = (nameInput.value || "").trim();
+    if (!raw) return;
+    const parts = raw.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+    for (const part of parts) {
+      if (prodState.names.length >= qty) break;
+      prodState.names.push(part.slice(0, 22));
+    }
+    nameInput.value = "";
+    renderProdNameChips();
+    computeProdTotal();
+  }
 
   function computeProdTotal() {
     const qty = Number(qtySelect.value) || 1;
     const disc = Number(qtySelect.selectedOptions[0]?.dataset?.disc) || 0;
-    const subtotal = unitPrice * qty * (1 - disc);
+    const namesExtra = prodState.names.length * 1.5;
+    const giftExtra = giftChk.checked ? 2.5 : 0;
+    const subtotal = (unitPrice * qty + namesExtra) * (1 - disc) + giftExtra;
     totalLbl.textContent = disc > 0
       ? `Total estimado (${qty} un • −${Math.round(disc * 100)}%)`
-      : `Total estimado (${qty} ${qty === 1 ? "un" : "un"})`;
+      : `Total estimado (${qty} un)`;
     totalVal.textContent = formatEur(subtotal);
+    const parts = [prodState.baseName, `Laço ${prodState.ribbonName}`, prodState.finishLabel];
+    if (prodState.names.length) parts.push(`${prodState.names.length} ${prodState.names.length === 1 ? "nome" : "nomes"}`);
+    if (giftChk.checked) parts.push("Embalagem Presente");
+    summaryMini.textContent = parts.join(" • ");
     return { qty, subtotal };
   }
 
-  qtySelect.addEventListener("change", computeProdTotal);
+  colorGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cdot");
+    if (!btn) return;
+    colorGroup.querySelectorAll(".cdot").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    prodState.baseName = btn.dataset.name || "Cor da Foto";
+    prodState.baseHex = btn.dataset.hex || "#b68b5e";
+    colorLabel.textContent = prodState.baseName;
+    computeProdTotal();
+  });
+
+  ribbonGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cdot");
+    if (!btn) return;
+    ribbonGroup.querySelectorAll(".cdot").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    prodState.ribbonName = btn.dataset.name || "Creme";
+    ribbonLabel.textContent = prodState.ribbonName;
+    computeProdTotal();
+  });
+
+  pearlGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".prod-pill");
+    if (!btn) return;
+    pearlGroup.querySelectorAll(".prod-pill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    prodState.finishLabel = btn.dataset.val || "Pérola Simples";
+    computeProdTotal();
+  });
+
+  addNameBtn.addEventListener("click", addProdName);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addProdName();
+    }
+  });
+  chipsBox.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-rm-name]");
+    if (!rm) return;
+    prodState.names.splice(Number(rm.dataset.rmName), 1);
+    renderProdNameChips();
+    computeProdTotal();
+  });
+
+  qtySelect.addEventListener("change", () => {
+    renderProdNameChips();
+    computeProdTotal();
+  });
+  giftChk.addEventListener("change", computeProdTotal);
+  renderProdNameChips();
+  computeProdTotal();
+
   addBtn.addEventListener("click", () => {
     const { qty, subtotal } = computeProdTotal();
     const note = (noteInput.value || "").trim();
     addToOrderBag({
       title: piece.title,
       qty,
-      baseName: piece.cat,
-      baseHex: "#8b2626",
+      baseName: prodState.baseName,
+      baseHex: prodState.baseHex,
       patternName: "Artesanal",
       stitchName: "",
-      ribbonName: "",
-      finishLabel: "",
-      names: [],
-      giftbox: false,
+      ribbonName: prodState.ribbonName,
+      finishLabel: prodState.finishLabel,
+      names: [...prodState.names],
+      giftbox: Boolean(giftChk.checked),
       note,
       total: subtotal
     });

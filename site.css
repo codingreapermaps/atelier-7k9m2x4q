@@ -2801,3 +2801,108 @@ html[data-season="atelier"] .layer-bg {
   color: var(--ink);
   resize: vertical;
 }
+
+/* ============================================================
+   DYNAMIC PRODUCT PAGE CONFIGURATOR CONTROLS
+   ============================================================ */
+.prod-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prod-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.prod-pill:hover {
+  border-color: var(--ink);
+}
+.prod-pill.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.prod-chip-counter {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: rgba(31, 41, 55, 0.06);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.prod-name-row {
+  display: flex;
+  gap: 8px;
+}
+.prod-name-row input {
+  flex: 1;
+}
+.prod-name-add {
+  padding: 0 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prod-name-add:hover {
+  background: var(--accent);
+}
+.prod-name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.prod-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.prod-name-chip button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0;
+}
+.prod-name-chip button:hover {
+  color: #fff;
+}
+.prod-gift-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(181, 137, 67, 0.07);
+  border: 1px solid rgba(181, 137, 67, 0.2);
+  font-size: 0.84rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.prod-gift-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
