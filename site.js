@@ -559,6 +559,17 @@ function fallbackImageForCat(cat, idx) {
   return "assets/logo.jpg";
 }
 
+function slugifyProduct(name) {
+  return (
+    String(name || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "peca"
+  );
+}
+
 function renderCollection(filter = "all", expandAll = showAllPieces) {
   const grid = document.getElementById("editorial-grid");
   if (!grid) return;
@@ -582,7 +593,7 @@ function renderCollection(filter = "all", expandAll = showAllPieces) {
     .map((p) => {
       const isPadded = p.image && p.image.endsWith(".png");
       const isFav = savedFavs.has(p.id);
-      const detailUrl = `produto.html?id=${encodeURIComponent(p.id)}`;
+      const detailUrl = `/produto/${slugifyProduct(p.title)}`;
       return `
         <article class="feat-card">
           <div class="feat-media ${isPadded ? "feat-padded" : ""}">
@@ -679,8 +690,23 @@ function renderProductDetailPage() {
 
   const params = new URLSearchParams(window.location.search);
   const reqId = (params.get("id") || "").trim();
-  const piece = activePieces.find((p) => String(p.id) === reqId) || activePieces[0];
+  const pathMatch = window.location.pathname.match(/^\/produto\/([^\/?#]+)\/?$/i);
+  const pathSlug = pathMatch ? decodeURIComponent(pathMatch[1]).toLowerCase() : "";
+
+  let piece = null;
+  if (pathSlug) {
+    piece = activePieces.find((p) => slugifyProduct(p.title) === pathSlug || String(p.id).toLowerCase() === pathSlug);
+  }
+  if (!piece && reqId) {
+    piece = activePieces.find((p) => String(p.id) === reqId);
+  }
+  if (!piece) piece = activePieces[0];
   if (!piece) return;
+
+  // Keep clean /produto/{slug} URL in address bar when on https://bellaedaniel.pt
+  if (window.location.protocol.startsWith("http") && !pathSlug && window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", `/produto/${slugifyProduct(piece.title)}`);
+  }
 
   const unitPrice = Number(piece.priceNum) || QUICK_PRICES[piece.orderOption] || 0;
   const isPadded = piece.image && piece.image.endsWith(".png");
@@ -726,9 +752,9 @@ function renderProductDetailPage() {
 
   root.innerHTML = `
     <nav class="prod-breadcrumb" aria-label="Navegação">
-      <a href="index.html">Início</a>
+      <a href="/">Início</a>
       <span>/</span>
-      <a href="index.html#colecao">Coleção</a>
+      <a href="/#colecao">Coleção</a>
       <span>/</span>
       <span>${safeTitle}</span>
     </nav>
@@ -781,7 +807,7 @@ function renderProductDetailPage() {
               <span>+ Adicionar à Encomenda</span>
               <span>→</span>
             </button>
-            <a href="personalizar.html" class="btn-outline-dark full" style="text-align:center;text-decoration:none;">
+            <a href="/personalizar" class="btn-outline-dark full" style="text-align:center;text-decoration:none;">
               Personalizar Cores &amp; Lista de Nomes no Estúdio
             </a>
             <a href="https://wa.me/${waRaw}?text=${waMsg}" target="_blank" rel="noopener noreferrer" style="text-align:center;font-size:0.84rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0;">
@@ -797,7 +823,7 @@ function renderProductDetailPage() {
             <li><span class="prod-spec-key">Categoria</span><span class="prod-spec-val">${safeCat}</span></li>
             <li><span class="prod-spec-key">Produção</span><span class="prod-spec-val">Montado e acabado à mão em Vila Nova de Gaia, Portugal</span></li>
             <li><span class="prod-spec-key">Prazo de Preparação</span><span class="prod-spec-val">2 a 5 dias úteis (ou prazo acordado para grandes quantidades)</span></li>
-            <li><span class="prod-spec-key">Envio &amp; Tracking</span><span class="prod-spec-val">Envio CTT para Portugal Continental e Ilhas, com acompanhamento em <a href="encomenda.html" style="color:var(--accent);">encomenda.html</a></span></li>
+            <li><span class="prod-spec-key">Envio &amp; Tracking</span><span class="prod-spec-val">Envio CTT para Portugal Continental e Ilhas, com acompanhamento em <a href="/encomenda" style="color:var(--accent);">Acompanhar Encomenda</a></span></li>
             <li><span class="prod-spec-key">Faturação</span><span class="prod-spec-val">Fatura disponível com ou sem NIF</span></li>
             <li><span class="prod-spec-key">Devoluções</span><span class="prod-spec-val">14 dias em artigos padrão; peças personalizadas sob medida não são reembolsáveis</span></li>
           </ul>
@@ -859,7 +885,7 @@ function renderProductDetailPage() {
     relatedGrid.innerHTML = others
       .map((p) => {
         const padded = p.image && p.image.endsWith(".png");
-        const url = `produto.html?id=${encodeURIComponent(p.id)}`;
+        const url = `/produto/${slugifyProduct(p.title)}`;
         return `
           <article class="feat-card">
             <div class="feat-media ${padded ? "feat-padded" : ""}">
@@ -1937,7 +1963,7 @@ function initOrderDrawer() {
               <span>Enviar Comprovativo por WhatsApp</span>
               <span>→</span>
             </a>
-            <a class="bag-add-more-link" href="encomenda.html?ref=${encodeURIComponent(orderCode)}" style="margin-top:10px;">
+            <a class="bag-add-more-link" href="/encomenda?ref=${encodeURIComponent(orderCode)}" style="margin-top:10px;">
               Acompanhar estado desta encomenda →
             </a>
           `;
@@ -2107,7 +2133,7 @@ function initPrivacyBanner() {
       <strong>Privacidade &amp; Transparência</strong>
       <p>
         Usamos armazenamento essencial para o saco de encomenda e estatísticas anónimas (Google Analytics/Tag Manager) apenas com o seu consentimento.
-        Consulte a nossa <a href="legal.html#privacidade">Política de Privacidade</a> e <a href="legal.html#termos">Termos e Condições</a>.
+        Consulte a nossa <a href="/legal#privacidade">Política de Privacidade</a> e <a href="/legal#termos">Termos e Condições</a>.
       </p>
     </div>
     <div class="privacy-banner-actions">

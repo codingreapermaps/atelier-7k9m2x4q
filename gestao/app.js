@@ -2645,7 +2645,7 @@ function initWebOrdersEvents() {
     if (copyTrack) {
       const ref = copyTrack.dataset.copyTrackLink;
       const k = copyTrack.dataset.copyTrackPhone || "";
-      const url = `https://bellaedaniel.pt/encomenda.html?ref=${encodeURIComponent(ref)}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
+      const url = `https://bellaedaniel.pt//encomenda?ref=${encodeURIComponent(ref)}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
       try {
         await navigator.clipboard.writeText(url);
         showToast("Link direto copiado! A cliente abre logo o estado sem escrever nada.");

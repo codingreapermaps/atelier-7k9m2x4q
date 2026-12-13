@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-season="natal">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+  <meta name="description" content="Descubra os detalhes, materiais artesanais, especificações e opções de personalização desta peça feita à mão em Portugal pela Bella & Daniel." />
+  <meta property="og:type" content="product" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:site_name" content="Bella & Daniel" />
+  <meta property="og:title" content="Detalhe da Peça Artesanal — Bella & Daniel" />
+  <meta property="og:description" content="Peça artesanal feita à mão em Vila Nova de Gaia, Portugal. Envio CTT para todo o país e Fatura-Recibo oficial." />
+  <meta property="og:image" content="https://bellaedaniel.pt/assets/logo.jpg" />
+  <title>Peça Artesanal — Bella &amp; Daniel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    .prod-main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 112px 24px 80px;
+      position: relative;
+      z-index: 4;
+    }
+    .prod-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 26px;
+    }
+    .prod-breadcrumb a {
+      color: var(--ink-soft);
+      text-decoration: none;
+    }
+    .prod-breadcrumb a:hover {
+      color: var(--accent);
+    }
+    .prod-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+    .prod-media-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      position: sticky;
+      top: 96px;
+    }
+    .prod-media-frame {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      background: #f3eee6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .prod-media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .prod-media-frame.is-padded img {
+      object-fit: contain;
+      padding: 36px;
+    }
+    .prod-origin-pill {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .prod-info h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 500;
+      line-height: 1.08;
+      margin: 8px 0 12px;
+      color: var(--ink);
+    }
+    .prod-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .prod-price-main {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .prod-price-tax {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+    .prod-lead {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: var(--ink-soft);
+      margin: 0 0 22px;
+    }
+    .prod-config-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .prod-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    .prod-field select,
+    .prod-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+    .prod-total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(181, 137, 67, 0.09);
+      border: 1px solid rgba(181, 137, 67, 0.22);
+    }
+    .prod-total-bar span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .prod-total-bar strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--ink);
+    }
+    .prod-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prod-specs {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+    .prod-specs h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .prod-spec-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .prod-spec-list li {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 12px;
+      font-size: 0.88rem;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(31, 41, 55, 0.1);
+    }
+    .prod-spec-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .prod-spec-key {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .prod-spec-val {
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    .prod-trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .prod-trust-pill {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+    .prod-trust-pill strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+    .prod-related {
+      margin-top: 68px;
+      padding-top: 44px;
+      border-top: 1px solid var(--border);
+    }
+    .prod-related h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin: 6px 0 22px;
+      color: var(--ink);
+    }
+    @media (max-width: 860px) {
+      .prod-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .prod-media-card {
+        position: static;
+      }
+      .prod-spec-list li {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      .prod-trust-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="studio-page-body">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="site-header scrolled" id="site-header">
+    <a href="/" class="header-brand" aria-label="Bella & Daniel — Início">
+      <img src="assets/logo-header.png" alt="Bella & Daniel" class="header-logo-img" />
+    </a>
+    <nav class="header-nav">
+      <a href="/enfeites-natal-artesanais">Enfeites de Natal</a>
+      <a href="/personalizar">Personalizar</a>
+      <a href="/lembrancas-casamento-batizado">Eventos</a>
+      <a href="/brindes-empresas-portugal">Empresas</a>
+      <a href="/atelier">Atelier</a>
+    </nav>
+    <button class="btn-encomenda" id="btn-header-order" type="button">Encomendar</button>
+  </header>
+
+  <main class="prod-main">
+    <div id="product-detail-root">
+      <p class="muted" style="padding:40px 0;">A carregar detalhes da peça artesanal...</p>
+    </div>
+    <div id="not-found-root" style="display:none;max-width:620px;margin:40px auto 60px;text-align:center;background:var(--paper);border:1px solid var(--border);border-radius:24px;padding:48px 28px;">
+      <span class="eyebrow">404 • PÁGINA NÃO ENCONTRADA</span>
+      <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2rem,4vw,2.9rem);margin:10px 0 12px;">Não encontrámos esta página</h1>
+      <p class="muted" style="margin-bottom:24px;line-height:1.65;">O endereço que procurou pode ter mudado ou já não existir. Volte ao início para explorar a coleção Bella &amp; Daniel.</p>
+      <a href="/" class="btn-editorial" style="text-decoration:none;"><span>Voltar à Página Inicial</span><span>→</span></a>
+    </div>
+    <script>
+      if (!/^\/produto\/[^\/?#]+\/?$/i.test(window.location.pathname)) {
+        document.getElementById('product-detail-root').style.display = 'none';
+        document.getElementById('not-found-root').style.display = 'block';
+        document.title = 'Página não encontrada — Bella & Daniel';
+      }
+    </script>
+
+    <section class="prod-related" id="prod-related-section" style="display:none;">
+      <span class="eyebrow">CONTINUE A EXPLORAR</span>
+      <h2>Também poderá <em>gostar</em></h2>
+      <div class="featured-grid" id="prod-related-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-header.png" alt="Bella & Daniel" class="footer-logo-img" />
+        <span>Atelier Artesanal • Feito à Mão em Portugal</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Início</a>
+        <a href="/enfeites-natal-artesanais">Enfeites de Natal</a>
+        <a href="/prendas-personalizadas-portugal">Prendas Personalizadas</a>
+        <a href="/personalizar">Personalizar</a>
+        <a href="/lembrancas-casamento-batizado">Eventos</a>
+        <a href="/brindes-empresas-portugal">Empresas &amp; B2B</a>
+        <a href="/encomenda">Acompanhar Encomenda</a>
+        <a href="/atelier">Atelier &amp; FAQ</a>
+        <a href="/legal#termos">Termos e Condições</a>
+        <a href="/legal#privacidade">Privacidade</a>
+        <a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a>
+      </div>
+      <div class="footer-socials" id="footer-socials" aria-label="Redes Sociais Bella & Daniel"></div>
+      <p class="footer-copy">© 2026 Bella &amp; Daniel — Atelier Artesanal • Vila Nova de Gaia, Portugal</p>
+    </div>
+  </footer>
+
+  <!-- SMART ORDER BAG DRAWER -->
+  <div class="drawer-backdrop hidden" id="order-drawer">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">ATELIER BELLA &amp; DANIEL</span>
+          <h3 id="drawer-title">A Sua Encomenda</h3>
+        </div>
+        <button class="drawer-close" id="btn-close-drawer" aria-label="Fechar">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="dtab active" id="drawer-tab-bag">O Seu Saco <span class="dtab-count" id="drawer-tab-bag-count">0</span></button>
+        <button type="button" class="dtab" id="drawer-tab-quick">Encomenda Rápida</button>
+      </div>
+      <div class="drawer-pane" id="drawer-pane-bag">
+        <div class="mbway-success-box hidden" id="mbway-success-box"></div>
+        <div class="bag-empty" id="bag-empty-state">
+          <div class="bag-empty-icon">✦</div>
+          <h4>O seu saco está vazio</h4>
+          <p>Adicione esta peça ou personalize a sua criação no Estúdio.</p>
+          <div class="bag-empty-actions">
+            <a href="/personalizar" class="btn-editorial full"><span>Abrir Estúdio de Personalização</span><span>→</span></a>
+            <button type="button" class="btn-outline-dark full" id="btn-empty-quick">Fazer Encomenda Rápida</button>
+          </div>
+        </div>
+        <div class="bag-items-list" id="bag-items-list"></div>
+        <div class="bag-checkout-footer hidden" id="bag-checkout-footer">
+          <div class="bag-total-row"><span>Total Estimado</span><strong id="bag-total-value">0,00 €</strong></div>
+          <label class="bag-name-field"><span>O seu nome (opcional)</span><input type="text" id="bag-customer-name" placeholder="Como devemos tratá-lo(a)?" /></label>
+          <button type="button" class="btn-editorial full" id="btn-bag-whatsapp"><span>Finalizar via WhatsApp</span><span>→</span></button>
+          <button type="button" class="btn-mbway full" id="btn-toggle-mbway"><span>Encomendar no Site (MB WAY)</span><span>→</span></button>
+          <form id="mbway-checkout-form" class="mbway-checkout-form hidden">
+            <p class="mbway-form-intro" id="mbway-shipping-note">Envio CTT Registado para todo o país (3–5 dias úteis)</p>
+            <input type="text" id="mbway-name" placeholder="O seu nome completo *" required />
+            <input type="tel" id="mbway-phone" placeholder="Telemóvel MB WAY (ex: 912 345 678) *" required />
+            <input type="email" id="mbway-email" placeholder="Email (opcional, para recibo)" />
+            <input type="text" id="mbway-address" placeholder="Morada / Código Postal / Localidade *" required />
+            <label class="mbway-consent"><input type="checkbox" id="mbway-consent-chk" required /><span>Li e aceito os <a href="/legal#termos" target="_blank" rel="noopener">Termos e Condições</a> e a <a href="/legal#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+            <p class="mbway-error hidden" id="mbway-error"></p>
+            <button type="submit" class="btn-editorial full" id="btn-submit-mbway">Confirmar Encomenda Pendente (MB WAY) →</button>
+          </form>
+        </div>
+      </div>
+      <div class="drawer-pane hidden" id="drawer-pane-quick">
+        <form id="order-form" class="drawer-form">
+          <label><span>Peça ou Pack</span><select id="ord-product"><option value="Pack 4 Estrelas de Cortiça (15 €)">Pack 4 Estrelas de Cortiça — 15 €</option></select></label>
+          <div class="quick-color-block">
+            <span class="quick-lbl">Cor Principal — <strong id="quick-color-label">Vermelho Brilho</strong></span>
+            <div class="color-dots">
+              <button type="button" class="cdot active" data-quick-hex="#9e2a2b" data-quick-name="Vermelho Brilho" style="background:#9e2a2b;"></button>
+              <button type="button" class="cdot" data-quick-hex="#b68b5e" data-quick-name="Cortiça Natural" style="background:#b68b5e;"></button>
+              <button type="button" class="cdot" data-quick-hex="#c79a4b" data-quick-name="Dourado Brilho" style="background:#c79a4b;"></button>
+            </div>
+          </div>
+          <label><span>Nomes / Iniciais ou notas (opcional)</span><input type="text" id="ord-custom" placeholder="Ex: Maria, João, Sofia..." /></label>
+          <div class="quick-price-row"><span>Estimativa</span><strong id="quick-price-preview">15,00 €</strong></div>
+          <button type="submit" class="btn-editorial full"><span>+ Adicionar ao Saco de Encomenda</span><span>→</span></button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <script src="site.js"></script>
+</body>
+</html>
