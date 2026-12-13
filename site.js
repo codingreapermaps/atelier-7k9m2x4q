@@ -695,7 +695,7 @@ function renderProductDetailPage() {
   if (metaDesc) {
     metaDesc.setAttribute(
       "content",
-      `${piece.title} (${piece.price}) — Peça montada e acabada à mão em Vila Nova de Gaia pela Bella & Daniel. Envio CTT para todo o Portugal e Fatura-Recibo oficial.`
+      `${piece.title} (${piece.price}) — Peça montada e acabada à mão em Vila Nova de Gaia pela Bella & Daniel. Envio CTT para todo o Portugal.`
     );
   }
   const existingLd = document.getElementById("dynamic-product-ld");
@@ -747,7 +747,7 @@ function renderProductDetailPage() {
 
         <div class="prod-price-row">
           <span class="prod-price-main">${piece.price}</span>
-          <span class="prod-price-tax">Preço final por unidade • Isento de IVA (Art.º 53.º CIVA)</span>
+          <span class="prod-price-tax">Preço final por unidade</span>
         </div>
 
         <p class="prod-lead">
@@ -798,15 +798,15 @@ function renderProductDetailPage() {
             <li><span class="prod-spec-key">Produção</span><span class="prod-spec-val">Montado e acabado à mão em Vila Nova de Gaia, Portugal</span></li>
             <li><span class="prod-spec-key">Prazo de Preparação</span><span class="prod-spec-val">2 a 5 dias úteis (ou prazo acordado para grandes quantidades)</span></li>
             <li><span class="prod-spec-key">Envio &amp; Tracking</span><span class="prod-spec-val">Envio CTT para Portugal Continental e Ilhas, com acompanhamento em <a href="encomenda.html" style="color:var(--accent);">encomenda.html</a></span></li>
-            <li><span class="prod-spec-key">Faturação</span><span class="prod-spec-val">Fatura-Recibo oficial da Autoridade Tributária (com NIF se desejar • Isento de IVA Art.º 53.º)</span></li>
-            <li><span class="prod-spec-key">Devoluções</span><span class="prod-spec-val">14 dias em artigos padrão; peças personalizadas sob medida isentas de devolução (DL n.º 24/2014)</span></li>
+            <li><span class="prod-spec-key">Faturação</span><span class="prod-spec-val">Fatura disponível com ou sem NIF</span></li>
+            <li><span class="prod-spec-key">Devoluções</span><span class="prod-spec-val">14 dias em artigos padrão; peças personalizadas sob medida não são reembolsáveis</span></li>
           </ul>
         </div>
 
         <div class="prod-trust-strip">
-          <div class="prod-trust-pill"><strong>Fatura Oficial AT</strong>Emitida com ou sem NIF</div>
-          <div class="prod-trust-pill"><strong>Envio CTT Seguro</strong>Portugal e Ilhas</div>
           <div class="prod-trust-pill"><strong>Feito à Mão</strong>Pequenas séries em Gaia</div>
+          <div class="prod-trust-pill"><strong>Envio CTT Seguro</strong>Portugal e Ilhas</div>
+          <div class="prod-trust-pill"><strong>Personalizável</strong>Nomes e cores à medida</div>
         </div>
       </div>
     </div>
