@@ -582,15 +582,18 @@ function renderCollection(filter = "all", expandAll = showAllPieces) {
     .map((p) => {
       const isPadded = p.image && p.image.endsWith(".png");
       const isFav = savedFavs.has(p.id);
+      const detailUrl = `produto.html?id=${encodeURIComponent(p.id)}`;
       return `
-        <article class="feat-card" data-order-piece="${p.orderOption}">
+        <article class="feat-card">
           <div class="feat-media ${isPadded ? "feat-padded" : ""}">
-            ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" />` : p.svg}
+            <a href="${detailUrl}" class="feat-media-link" aria-label="Ver detalhes de ${p.title.replace(/"/g, "&quot;")}">
+              ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" />` : p.svg}
+            </a>
             <button type="button" class="feat-fav ${isFav ? "saved" : ""}" data-fav-id="${p.id}" aria-label="Guardar favorito">
               ${isFav ? "♥" : "♡"}
             </button>
           </div>
-          <div class="feat-title">${p.title}</div>
+          <a href="${detailUrl}" class="feat-title feat-title-link">${p.title}</a>
           <div class="feat-bottom-row">
             <div class="feat-price">${p.price}</div>
             <button type="button" class="feat-add-btn" data-quick-add-id="${p.id}">+ Adicionar</button>
@@ -663,8 +666,215 @@ async function loadPublicCatalog() {
     }
 
     renderCollection(currentCatFilter, showAllPieces);
+    renderProductDetailPage();
   } catch {
+    renderProductDetailPage();
     // Keep static fallback gracefully if offline
+  }
+}
+
+function renderProductDetailPage() {
+  const root = document.getElementById("product-detail-root");
+  if (!root || !activePieces.length) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const reqId = (params.get("id") || "").trim();
+  const piece = activePieces.find((p) => String(p.id) === reqId) || activePieces[0];
+  if (!piece) return;
+
+  const unitPrice = Number(piece.priceNum) || QUICK_PRICES[piece.orderOption] || 0;
+  const isPadded = piece.image && piece.image.endsWith(".png");
+  const safeTitle = String(piece.title || "Peça Artesanal").replace(/[<>&"]/g, "");
+  const safeCat = String(piece.cat || "Atelier Artesanal").replace(/[<>&"]/g, "");
+  const hasCustomMaterials = Boolean(piece.materials && piece.materials.trim());
+  const materialsText = hasCustomMaterials ? piece.materials.trim().replace(/[<>&"]/g, "") : "";
+
+  // Update SEO metadata & Product JSON-LD dynamically
+  document.title = `${piece.title} — Bella & Daniel`;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute(
+      "content",
+      `${piece.title} (${piece.price}) — Peça montada e acabada à mão em Vila Nova de Gaia pela Bella & Daniel. Envio CTT para todo o Portugal e Fatura-Recibo oficial.`
+    );
+  }
+  const existingLd = document.getElementById("dynamic-product-ld");
+  if (existingLd) existingLd.remove();
+  const ldScript = document.createElement("script");
+  ldScript.type = "application/ld+json";
+  ldScript.id = "dynamic-product-ld";
+  ldScript.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: piece.title,
+    category: piece.cat || "Artesanato",
+    image: piece.image ? (piece.image.startsWith("http") ? piece.image : `https://bellaedaniel.pt/${piece.image}`) : "https://bellaedaniel.pt/assets/logo.jpg",
+    description: `${piece.title} — Peça artesanal montada e acabada à mão em Vila Nova de Gaia, Portugal.`,
+    brand: { "@type": "Brand", name: "Bella & Daniel" },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "EUR",
+      price: unitPrice.toFixed(2),
+      availability: "https://schema.org/InStock",
+      url: window.location.href
+    }
+  });
+  document.head.appendChild(ldScript);
+
+  const waRaw = (publicStoreSettings.whatsapp_phone || "351915310125").replace(/\D+/g, "");
+  const waMsg = encodeURIComponent(`Olá Bella & Daniel! Tenho uma dúvida sobre a peça "${piece.title}" (${piece.price}).`);
+
+  root.innerHTML = `
+    <nav class="prod-breadcrumb" aria-label="Navegação">
+      <a href="index.html">Início</a>
+      <span>/</span>
+      <a href="index.html#colecao">Coleção</a>
+      <span>/</span>
+      <span>${safeTitle}</span>
+    </nav>
+
+    <div class="prod-grid">
+      <div class="prod-media-card">
+        <div class="prod-media-frame ${isPadded ? "is-padded" : ""}">
+          ${piece.image ? `<img src="${piece.image}" alt="${safeTitle}" />` : (piece.svg || "")}
+          <span class="prod-origin-pill">✦ Feito à mão em Vila Nova de Gaia</span>
+        </div>
+      </div>
+
+      <div class="prod-info">
+        <span class="eyebrow">${safeCat.toUpperCase()}</span>
+        <h1>${safeTitle}</h1>
+
+        <div class="prod-price-row">
+          <span class="prod-price-main">${piece.price}</span>
+          <span class="prod-price-tax">Preço final por unidade • Isento de IVA (Art.º 53.º CIVA)</span>
+        </div>
+
+        <p class="prod-lead">
+          Peça artesanal montada e acabada à mão em pequenas séries no atelier <strong>Bella &amp; Daniel</strong> em Portugal. Ideal para oferecer no Natal, decorar a árvore ou personalizar como lembrança de evento ou empresa.
+        </p>
+
+        <div class="prod-config-card">
+          <div class="prod-field">
+            <label for="prod-qty-select">Quantidade / Pack</label>
+            <select id="prod-qty-select">
+              <option value="1" data-disc="0">1 unidade</option>
+              <option value="4" data-disc="0">Pack 4 unidades</option>
+              <option value="10" data-disc="0.10">Pack 10 unidades (−10%)</option>
+              <option value="20" data-disc="0.15">Evento / Empresa — 20 unidades (−15%)</option>
+              <option value="40" data-disc="0.20">Evento / Empresa — 40 unidades (−20%)</option>
+            </select>
+          </div>
+
+          <div class="prod-field">
+            <label for="prod-note-input">Nomes, cores ou nota especial (opcional)</label>
+            <input type="text" id="prod-note-input" placeholder="Ex: Maria, João — laço vermelho ou dourado..." />
+          </div>
+
+          <div class="prod-total-bar">
+            <span id="prod-total-label">Total estimado (1 un)</span>
+            <strong id="prod-total-val">${formatEur(unitPrice)}</strong>
+          </div>
+
+          <div class="prod-actions">
+            <button type="button" class="btn-editorial full" id="btn-prod-add-bag">
+              <span>+ Adicionar à Encomenda</span>
+              <span>→</span>
+            </button>
+            <a href="personalizar.html" class="btn-outline-dark full" style="text-align:center;text-decoration:none;">
+              Personalizar Cores &amp; Lista de Nomes no Estúdio
+            </a>
+            <a href="https://wa.me/${waRaw}?text=${waMsg}" target="_blank" rel="noopener noreferrer" style="text-align:center;font-size:0.84rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0;">
+              Tirar dúvida sobre esta peça por WhatsApp ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="prod-specs">
+          <h2>Especificações da Peça</h2>
+          <ul class="prod-spec-list">
+            ${hasCustomMaterials ? `<li><span class="prod-spec-key">Detalhes</span><span class="prod-spec-val">${materialsText}</span></li>` : ""}
+            <li><span class="prod-spec-key">Categoria</span><span class="prod-spec-val">${safeCat}</span></li>
+            <li><span class="prod-spec-key">Produção</span><span class="prod-spec-val">Montado e acabado à mão em Vila Nova de Gaia, Portugal</span></li>
+            <li><span class="prod-spec-key">Prazo de Preparação</span><span class="prod-spec-val">2 a 5 dias úteis (ou prazo acordado para grandes quantidades)</span></li>
+            <li><span class="prod-spec-key">Envio &amp; Tracking</span><span class="prod-spec-val">Envio CTT para Portugal Continental e Ilhas, com acompanhamento em <a href="encomenda.html" style="color:var(--accent);">encomenda.html</a></span></li>
+            <li><span class="prod-spec-key">Faturação</span><span class="prod-spec-val">Fatura-Recibo oficial da Autoridade Tributária (com NIF se desejar • Isento de IVA Art.º 53.º)</span></li>
+            <li><span class="prod-spec-key">Devoluções</span><span class="prod-spec-val">14 dias em artigos padrão; peças personalizadas sob medida isentas de devolução (DL n.º 24/2014)</span></li>
+          </ul>
+        </div>
+
+        <div class="prod-trust-strip">
+          <div class="prod-trust-pill"><strong>Fatura Oficial AT</strong>Emitida com ou sem NIF</div>
+          <div class="prod-trust-pill"><strong>Envio CTT Seguro</strong>Portugal e Ilhas</div>
+          <div class="prod-trust-pill"><strong>Feito à Mão</strong>Pequenas séries em Gaia</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const qtySelect = document.getElementById("prod-qty-select");
+  const totalLbl = document.getElementById("prod-total-label");
+  const totalVal = document.getElementById("prod-total-val");
+  const noteInput = document.getElementById("prod-note-input");
+  const addBtn = document.getElementById("btn-prod-add-bag");
+
+  function computeProdTotal() {
+    const qty = Number(qtySelect.value) || 1;
+    const disc = Number(qtySelect.selectedOptions[0]?.dataset?.disc) || 0;
+    const subtotal = unitPrice * qty * (1 - disc);
+    totalLbl.textContent = disc > 0
+      ? `Total estimado (${qty} un • −${Math.round(disc * 100)}%)`
+      : `Total estimado (${qty} ${qty === 1 ? "un" : "un"})`;
+    totalVal.textContent = formatEur(subtotal);
+    return { qty, subtotal };
+  }
+
+  qtySelect.addEventListener("change", computeProdTotal);
+  addBtn.addEventListener("click", () => {
+    const { qty, subtotal } = computeProdTotal();
+    const note = (noteInput.value || "").trim();
+    addToOrderBag({
+      title: piece.title,
+      qty,
+      baseName: piece.cat,
+      baseHex: "#8b2626",
+      patternName: "Artesanal",
+      stitchName: "",
+      ribbonName: "",
+      finishLabel: "",
+      names: [],
+      giftbox: false,
+      note,
+      total: subtotal
+    });
+    if (window.openSmartDrawer) window.openSmartDrawer("bag");
+  });
+
+  // Render related products
+  const relatedSec = document.getElementById("prod-related-section");
+  const relatedGrid = document.getElementById("prod-related-grid");
+  const others = activePieces.filter((p) => String(p.id) !== String(piece.id)).slice(0, 4);
+  if (relatedSec && relatedGrid && others.length) {
+    relatedSec.style.display = "";
+    relatedGrid.innerHTML = others
+      .map((p) => {
+        const padded = p.image && p.image.endsWith(".png");
+        const url = `produto.html?id=${encodeURIComponent(p.id)}`;
+        return `
+          <article class="feat-card">
+            <div class="feat-media ${padded ? "feat-padded" : ""}">
+              <a href="${url}" class="feat-media-link" aria-label="Ver detalhes de ${p.title.replace(/"/g, "&quot;")}">
+                ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" />` : (p.svg || "")}
+              </a>
+            </div>
+            <a href="${url}" class="feat-title feat-title-link">${p.title}</a>
+            <div class="feat-bottom-row">
+              <div class="feat-price">${p.price}</div>
+              <button type="button" class="feat-add-btn" data-quick-add-id="${p.id}">+ Adicionar</button>
+            </div>
+          </article>`;
+      })
+      .join("");
   }
 }
 
@@ -1944,6 +2154,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSketchTrail();
   renderCollection("all");
   loadPublicCatalog();
+  renderProductDetailPage();
   initFilters();
   initSwatches();
   initOrderDrawer();
